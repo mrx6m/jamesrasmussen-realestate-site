@@ -169,6 +169,7 @@ for (const p of pages) {
   }));
 }
 
+let teamSales = [];
 // ---------- Minchen Team sales ----------
 // Data: data/minchen-team-sales.tsv (price TAB full address), taken from the past-sales lists on
 // Steven Minchen's and Kelly Minchen's Compass profiles, with duplicates removed (Dec 17, 2026).
@@ -185,6 +186,7 @@ for (const p of pages) {
     const thumb = fs.existsSync(path.join(root, 'assets', 'sales', 'thumbs', slug + '.jpg')) ? `/assets/sales/thumbs/${slug}.jpg` : '';
     return { price: +price, street, city: m ? m[2].trim() : 'Other', thumb };
   });
+  teamSales = rows;
   const th = r => r.thumb ? `<img src="${r.thumb}" alt="${esc(r.street)}, ${esc(r.city)}" width="96" height="64" loading="lazy" decoding="async">` : '';
   const usd = n => '$' + n.toLocaleString('en-US');
   const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e8 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : usd(n);
@@ -201,9 +203,7 @@ for (const p of pages) {
   const pathName = '/minchen-team-sales/';
   urls.push(pathName);
   pages.push({ meta: { title: 'Minchen Team sales', slug: 'minchen-team-sales', description: 'Past home sales of the Minchen Team, Steven Minchen and Kelly Minchen, across San Francisco and the East Bay. James Rasmussen is a member of the team.' } });
-  const body = `<h1>Minchen Team sales</h1>
-<p>These are past sales of the Minchen Team, led by Steven Minchen (CA DRE #01367542) and Kelly Minchen (CA DRE #01811086). I'm a member of the team. They are team sales, not my own individual sales.</p>
-<p class="meta">The list comes from the past sales shown on Steven's and Kelly's Compass agent profiles, with sales that appear on both counted once. Some closed while they were with earlier brokerages. Prices are as shown on those profiles. Information is deemed reliable but not guaranteed.</p>
+  const body = `<h1>Past Minchen Team sales</h1>
 <div class="stats"><div><strong>${rows.length}</strong><span>homes sold</span></div><div><strong>${short(total)}</strong><span>in total sales</span></div><div><strong>${short(top.price)}</strong><span>top sale</span></div><div><strong>${cities.length}</strong><span>cities</span></div></div>
 <h2>Featured</h2>
 <div class="sale-feature">${featured.map(f => `<figure><img src="${f.img}" alt="${esc(f.alt)}" width="900" height="412" loading="lazy"><figcaption><strong>${esc(f.street)}, ${esc(f.city)}</strong><span>${usd(f.price)} - ${esc(f.note)}</span></figcaption></figure>`).join('')}</div>
@@ -211,7 +211,7 @@ for (const p of pages) {
 <ol class="sale-top">${topSales.map(r => `<li>${th(r)}<span>${esc(r.street)}, ${esc(r.city)}</span><b>${usd(r.price)}</b></li>`).join('')}</ol>
 <h2>All sales by area</h2>
 ${cities.map(c => `<details class="sale-city"${c.list.length >= 20 ? ' open' : ''}><summary>${esc(c.city)} <small>${c.list.length} ${c.list.length === 1 ? 'sale' : 'sales'} - ${short(c.sum)}</small></summary><ul class="sale-list">${c.list.map(r => `<li>${th(r)}<span>${esc(r.street)}</span><b>${usd(r.price)}</b></li>`).join('')}</ul></details>`).join('\n')}
-<p class="small">Photos from the Compass listing records. Thinking about buying or selling? Call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a> or email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>`;
+<p class="small">Thinking about buying or selling? Call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a> or email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>`;
   write('minchen-team-sales/index.html', articlePage({
     title: 'Minchen Team sales | James Rasmussen, Compass', description: pages[pages.length - 1].meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Minchen Team sales', description: pages[pages.length - 1].meta.description, about: { '@id': abs('/#agent') } }],
@@ -278,6 +278,11 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 <p class="eyebrow">About James</p><h2>Twenty years on land and water.</h2>
 <p>I've worked for about 20 years across real estate, vacation rentals, charter operations and technology. I'm the founder and CEO of The Cool Views, and I sell homes in the Bay Area with ${esc(cfg.brokerage)}. ${esc(cfg.licensedStates)}</p>
 <a class="btn ghost" href="/about/">More about James</a></div></section>
+
+<section class="chapter center" id="team-sales"><div class="panel wide">
+<p class="eyebrow">Minchen Team</p><h2>Past Minchen Team sales</h2>
+<div class="sale-strip">${teamSales.filter(r => r.thumb).sort((a, b) => b.price - a.price).slice(0, 14).map(r => `<a href="/minchen-team-sales/"><img src="${r.thumb}" alt="${esc(r.street)}, ${esc(r.city)}" width="240" height="160" loading="lazy" decoding="async"><b>$${r.price.toLocaleString('en-US')}</b><span>${esc(r.street)}, ${esc(r.city)}</span></a>`).join('')}</div>
+<a class="btn ghost" href="/minchen-team-sales/">See all team sales</a></div></section>
 
 <section class="chapter center" id="journal"><div class="panel wide">
 <p class="eyebrow">Journal</p><h2>Latest articles</h2>
