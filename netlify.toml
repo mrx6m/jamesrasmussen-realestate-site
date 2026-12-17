@@ -1,0 +1,8 @@
+# Netlify builds this site from GitHub on every push to main.
+[build]
+  command = "node build.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  SITE_URL = "https://jamesrasmussen-realestate.netlify.app"

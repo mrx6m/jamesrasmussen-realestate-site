@@ -1,0 +1,6 @@
+{
+  "name": "james-rasmussen-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" }
+}

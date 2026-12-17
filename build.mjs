@@ -1,0 +1,260 @@
+// Build: node build.mjs  ->  dist/
+// Add a blog post: drop a Markdown file in posts/ with front matter (title, description, date, slug, tags).
+// Set "draft: true" in front matter to keep a post out of the build.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const cfg = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'));
+if (process.env.SITE_URL) cfg.siteUrl = process.env.SITE_URL; // the live address, e.g. https://name.netlify.app
+if (process.env.GOOGLE_MAPS_KEY) cfg.googleMapsKey = process.env.GOOGLE_MAPS_KEY; // set in the host's settings, never committed
+const out = path.join(root, 'dist');
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+const year = new Date().getFullYear();
+const abs = p => (cfg.siteUrl ? cfg.siteUrl.replace(/\/$/, '') + p : p);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ---------- tiny markdown ----------
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => {
+      const ext = /^https?:/.test(u);
+      return `<a href="${u}"${ext ? ' rel="noopener" target="_blank"' : ''}>${t}</a>`;
+    });
+}
+function md(src) {
+  const lines = src.split('\n');
+  let html = '', list = null, para = [];
+  const flushP = () => { if (para.length) { html += `<p>${inline(para.join(' '))}</p>\n`; para = []; } };
+  const flushL = () => { if (list) { html += `<${list.t}>${list.items.map(i => `<li>${inline(i)}</li>`).join('')}</${list.t}>\n`; list = null; } };
+  for (const raw of lines) {
+    const l = raw.trimEnd();
+    let m;
+    if (!l.trim()) { flushP(); flushL(); continue; }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { flushP(); flushL(); const n = m[1].length + 1; html += `<h${n}>${inline(m[2])}</h${n}>\n`; continue; }
+    if ((m = l.match(/^[-*]\s+(.*)/))) { flushP(); if (!list || list.t !== 'ul') { flushL(); list = { t: 'ul', items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = l.match(/^\d+\.\s+(.*)/))) { flushP(); if (!list || list.t !== 'ol') { flushL(); list = { t: 'ol', items: [] }; } list.items.push(m[1]); continue; }
+    flushL(); para.push(l.trim());
+  }
+  flushP(); flushL();
+  return html;
+}
+function parse(file) {
+  const txt = fs.readFileSync(file, 'utf8');
+  const m = txt.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const meta = {};
+  if (m) m[1].split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim(); });
+  return { meta, body: m ? m[2] : txt, html: md(m ? m[2] : txt) };
+}
+
+// ---------- shared pieces ----------
+const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE # needed</span>';
+const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
+const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small>${esc(cfg.brokerage)} - San Francisco Bay Area</small></a>
+<nav class="main" aria-label="Main"><a href="/waterfront-homes/">Waterfront</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></header>`;
+const footer = `<footer class="site"><div class="cols">
+<div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>${dre}<br>${esc(cfg.licensedStates)}</div>
+<div><strong>${esc(cfg.brokerage)}</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}</div>
+<div><strong>Contact</strong><br><a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a><br><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
+<div><strong>Explore</strong><br><a href="/waterfront-homes/">Waterfront homes</a><br><a href="/rental-property-investors/">Rental investors</a><br><a href="/boaters-and-marinas/">Boaters</a><br><a href="/blog/">Journal</a><br><a href="/privacy/">Privacy policy</a></div>
+</div>
+<p class="legal">James Rasmussen, ${dre}, is a real estate salesperson affiliated with ${esc(cfg.brokerage)}, a licensed real estate broker, and abides by Equal Housing Opportunity laws. Information is deemed reliable but not guaranteed. Articles are general information, not legal, tax or financial advice. &copy; ${year} James Rasmussen.</p></footer>`;
+
+function head({ title, description, pathName, jsonld = [], extra = '' }) {
+  const canon = cfg.siteUrl ? `<link rel="canonical" href="${abs(pathName)}">` : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canon}
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
+<meta name="theme-color" content="#101312"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1726'/%3E%3Cpath d='M16 5v17H8z' fill='%23f3c77a'/%3E%3Cpath d='M17 8v14h6z' fill='%23ff8a4c'/%3E%3Cpath d='M5 24h22l-3 3H8z' fill='%23f4efe6'/%3E%3C/svg%3E">
+<link rel="alternate" type="application/rss+xml" title="James Rasmussen - Journal" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/assets/style.css">
+${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}${extra}</head>`;
+}
+
+const agent = {
+  '@context': 'https://schema.org', '@type': 'RealEstateAgent', '@id': abs('/#agent'),
+  name: 'James Rasmussen', url: abs('/'), telephone: cfg.phone, email: cfg.email,
+  description: cfg.description,
+  address: { '@type': 'PostalAddress', streetAddress: cfg.officeStreet, addressLocality: cfg.officeCity, addressRegion: cfg.officeRegion, postalCode: cfg.officePostal, addressCountry: 'US' },
+  areaServed: cfg.areasServed.map(n => ({ '@type': 'Place', name: n })),
+  parentOrganization: { '@type': 'Organization', name: cfg.brokerage },
+  knowsAbout: ['Waterfront homes', 'San Francisco Bay', 'Short-term rental regulations', 'Vacation rental investing', 'Marinas and boat slips', 'Sailing'],
+  ...(cfg.dre ? { identifier: { '@type': 'PropertyValue', propertyID: 'California DRE license', value: cfg.dre } } : {})
+};
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', '@id': abs('/#person'), name: 'James Rasmussen',
+  jobTitle: 'Real estate agent', worksFor: { '@type': 'Organization', name: cfg.brokerage }, telephone: cfg.phone, email: cfg.email,
+  homeLocation: { '@type': 'Place', name: 'San Francisco, CA' },
+  hasCredential: [
+    { '@type': 'EducationalOccupationalCredential', name: 'California real estate salesperson license', credentialCategory: 'license' },
+    { '@type': 'EducationalOccupationalCredential', name: 'U.S. Coast Guard 100-ton master captain license', credentialCategory: 'license' },
+    { '@type': 'EducationalOccupationalCredential', name: 'NauticEd sailing instructor', credentialCategory: 'certification' }
+  ]
+};
+
+// ---------- posts ----------
+const posts = fs.readdirSync(path.join(root, 'posts')).filter(f => f.endsWith('.md'))
+  .map(f => parse(path.join(root, 'posts', f)))
+  .filter(p => p.meta.draft !== 'true')
+  .sort((a, b) => (b.meta.date || '').localeCompare(a.meta.date || ''));
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const card = p => `<a class="post-card" href="/blog/${p.meta.slug}/"><time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time><strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.description)}</span></a>`;
+
+// PREVIEW=1 rewrites site-root links to relative file links, for hosts that serve files only (private preview pages).
+const PREVIEW = process.env.PREVIEW === '1';
+function relLink(fromRel, target) {
+  let [p, hash] = target.split('#');
+  if (p === '' || p.endsWith('/')) p += 'index.html';
+  const r = path.posix.relative(path.posix.dirname('/' + fromRel), p) || 'index.html';
+  return r + (hash !== undefined ? '#' + hash : '');
+}
+function write(rel, html) {
+  const f = path.join(out, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (PREVIEW && rel.endsWith('.html')) {
+    html = html.replace(/(href|src)="(\/[^"]*)"/g, (m, a, u) => `${a}="${relLink(rel, u)}"`);
+    if (rel === 'index.html') html = html.replace('</title>', '</title><meta name="claude:search" content="A private preview of a real estate agent website with a cinematic 3D scrolling scene of San Francisco Bay, from golden hour into night. Visitors glide past a suspension bridge, glassy waterfront homes, a lit skyline and sailboats on reflective water while reading about waterfront homes, rental investing and homes for boat owners, with a journal and contact details.">');
+  }
+  fs.writeFileSync(f, html);
+}
+function articlePage({ title, description, pathName, crumbs, body, jsonld }) {
+  return `${head({ title, description, pathName, jsonld })}<body class="page">${nav}<main class="article">${crumbs}${body}</main>${footer}</body></html>`;
+}
+const urls = ['/'];
+
+for (const p of posts) {
+  const pathName = `/blog/${p.meta.slug}/`;
+  urls.push(pathName);
+  const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: p.meta.date, dateModified: p.meta.date, author: { '@id': abs('/#person'), '@type': 'Person', name: 'James Rasmussen' }, mainEntityOfPage: abs(pathName), keywords: p.meta.tags || '' };
+  write(`blog/${p.meta.slug}/index.html`, articlePage({
+    title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName, jsonld: [ld],
+    crumbs: `<div class="crumbs"><a href="/">Home</a> / <a href="/blog/">Journal</a></div>`,
+    body: `<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>`
+  }));
+}
+urls.push('/blog/');
+write('blog/index.html', articlePage({
+  title: 'Journal | James Rasmussen, Bay Area real estate', description: 'Articles on Bay Area waterfront homes, rental property investing and buying a home as a boat owner.', pathName: '/blog/',
+  jsonld: [{ '@context': 'https://schema.org', '@type': 'Blog', name: 'James Rasmussen - Journal', author: { '@id': abs('/#person') } }],
+  crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
+  body: `<h1>Journal</h1><p>Notes on waterfront homes, rental investing and life on San Francisco Bay.</p><div class="posts">${posts.map(card).join('')}</div>`
+}));
+
+// ---------- niche pages ----------
+const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.md')).map(f => parse(path.join(root, 'pages', f)));
+for (const p of pages) {
+  const pathName = `/${p.meta.slug}/`;
+  urls.push(pathName);
+  write(`${p.meta.slug}/index.html`, articlePage({
+    title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName,
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent],
+    crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
+    body: `<h1>${esc(p.meta.title)}</h1>${p.html}`
+  }));
+}
+
+// ---------- privacy ----------
+urls.push('/privacy/');
+write('privacy/index.html', articlePage({
+  title: 'Privacy policy | James Rasmussen', description: 'How this website handles your information.', pathName: '/privacy/',
+  crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
+  body: `<h1>Privacy policy</h1><p class="meta">Last updated ${fmtDate(new Date().toISOString().slice(0, 10))}</p>
+<p>This website is run by James Rasmussen, a real estate salesperson affiliated with ${esc(cfg.brokerage)}. It has no sign-up forms and sets no advertising or tracking cookies.</p>
+<h2>What we collect</h2><p>If you call or email, we receive the information you choose to send, such as your name, phone number, email address and what you're looking for. We use it only to respond to you and to help with your real estate needs.</p>
+<p>Our hosting provider keeps standard server logs (such as IP address, browser type and pages requested) to run and protect the site. Fonts and scripts may load from a public content delivery network, which can see your IP address.</p>
+<h2>What we don't do</h2><p>We don't sell or share your personal information for advertising.</p>
+<h2>Your choices</h2><p>California residents can ask what personal information we hold about them and ask us to delete it. Email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a> or call <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a>.</p>
+<h2>Changes</h2><p>We'll post any changes to this policy on this page.</p>`
+}));
+
+// ---------- home ----------
+const faqs = [
+  ['Who is a San Francisco realtor who understands boats and waterfront homes?', 'James Rasmussen is a real estate agent with Compass in San Francisco who is also a U.S. Coast Guard licensed 100-ton master captain and a NauticEd sailing instructor. He helps clients buy and sell waterfront homes and homes for boat owners around San Francisco Bay.'],
+  ['Can I buy a home in San Francisco to use as an Airbnb?', 'Usually not as a pure investment. San Francisco requires a short-term rental host to live in the unit as their permanent residence (the city describes this as at least 275 nights a year) and to register with the Office of Short-Term Rentals, with a limit of 90 unhosted nights a year. James checks the rules for each address with investors before an offer.'],
+  ['Does James Rasmussen work with rental property investors?', 'Yes. James has close to 20 years of experience across real estate, vacation rentals and charter operations, and helps investors compare short-term, mid-term and long-term rental options that the local rules allow.'],
+  ['What areas does James Rasmussen serve?', 'San Francisco, Oakland, Alameda, Sausalito and the Marin shoreline, and the wider San Francisco Bay Area.'],
+  ['How do I contact James Rasmussen?', `Call or text ${cfg.phone} or email ${cfg.email}.`]
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const importMap = `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>`;
+const home = `${head({ title: cfg.title, description: cfg.description, pathName: '/', jsonld: [agent, person, faqLd], extra: importMap })}
+<body class="home"><div class="progress" id="progress"></div><canvas id="scene" aria-hidden="true"${cfg.googleMapsKey ? ` data-gkey="${esc(cfg.googleMapsKey)}"` : ''}></canvas><div class="loader" aria-hidden="true"></div>${nav}
+<main>
+<section class="chapter center hero" id="top"><div class="panel in">
+<p class="eyebrow">San Francisco Bay Area real estate</p>
+<h1>Real estate,<br><em>from the water up.</em></h1>
+<p class="lede">I'm James Rasmussen, a real estate agent with ${esc(cfg.brokerage)} who is also a licensed ship's captain and a vacation rental operator. I help people buy and sell waterfront homes, rental properties and homes built around life on the bay.</p>
+<a class="btn" href="#contact">Speak with James</a><a class="btn ghost" href="/blog/">Read the journal</a>
+<ul class="creds"><li>${esc(cfg.brokerage)} agent, San Francisco</li>${cfg.dre ? `<li>CA DRE #${esc(cfg.dre)}</li>` : ''}<li>USCG 100-ton master captain</li><li>NauticEd sailing instructor</li><li>Vacation rental operator</li></ul>
+<p class="scroll-cue">Scroll to sail in</p></div></section>
+
+<section class="chapter" id="waterfront"><div class="panel">
+<p class="eyebrow">Waterfront homes</p><h2>The view sells it. The water decides it.</h2>
+<p>I look at a waterfront home the way a captain would: depth at low tide, the afternoon wind, the condition of the seawall and dock, flood risk and what the shoreline permits allow.</p>
+<ul><li>Docks, slips and moorings: owned, leased or permitted</li><li>Exposure, fetch and how the water behaves in front of the house</li><li>Flood zones, insurance and sea level rise plans, before the offer</li></ul>
+<a class="btn ghost" href="/waterfront-homes/">Waterfront homes</a></div></section>
+
+<section class="chapter right" id="investors"><div class="panel">
+<p class="eyebrow">Rental property investors</p><h2>Run the numbers like an operator.</h2>
+<p>I've operated vacation rentals and charters for years, so I start with what the rules allow for an address, then what it really costs to run. In San Francisco, for example, short-term rental hosts must live in the unit and register with the city.</p>
+<ul><li>Short-term, 30-day-plus or long-term: what the rules permit</li><li>Furnishing, turnover, insurance and platform costs</li><li>Honest calls when a property doesn't work as a rental</li></ul>
+<a class="btn ghost" href="/rental-property-investors/">For investors</a></div></section>
+
+<section class="chapter" id="boaters"><div class="panel">
+<p class="eyebrow">Boat owners and sailors</p><h2>A home that fits your boat.</h2>
+<p>I'm a U.S. Coast Guard licensed 100-ton master captain and a NauticEd sailing instructor. If the boat is part of how you live, I'll help you find a home that makes it easy to get on the water.</p>
+<ul><li>Time from your door to past the breakwater</li><li>Slip availability, waitlists and marina conditions</li><li>Sheltered harbors versus windy ones</li></ul>
+<a class="btn ghost" href="/boaters-and-marinas/">For boaters</a></div></section>
+
+<section class="chapter right" id="about"><div class="panel">
+<p class="eyebrow">About James</p><h2>Twenty years on land and water.</h2>
+<p>I've worked for about 20 years across real estate, vacation rentals, charter operations and technology. I'm the founder and CEO of The Cool Views, and I sell homes in the Bay Area with ${esc(cfg.brokerage)}. ${esc(cfg.licensedStates)}</p>
+<a class="btn ghost" href="/about/">More about James</a></div></section>
+
+<section class="chapter center" id="journal"><div class="panel wide">
+<p class="eyebrow">Journal</p><h2>Latest articles</h2>
+<div class="posts">${posts.slice(0, 3).map(card).join('')}</div>
+<a class="btn ghost" href="/blog/">All articles</a></div></section>
+
+<section class="chapter" id="faq"><div class="panel wide">
+<p class="eyebrow">Questions</p><h2>Common questions</h2>
+${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
+
+<section class="chapter center" id="contact"><div class="panel">
+<p class="eyebrow">Contact</p><h2>Let's talk about your move.</h2>
+<p>Buying on the water, investing in a rental or looking for a home near your boat? Call, text or email me directly.</p>
+<a class="btn" href="tel:${cfg.phoneHref}">Call ${esc(cfg.phone)}</a><a class="btn ghost" href="mailto:${esc(cfg.email)}">Email James</a>
+<p class="small">${esc(cfg.brokerage)}, ${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}. Also meeting clients in Oakland.</p></div></section>
+</main>${footer}
+<script>
+{
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { threshold: .2 });
+document.querySelectorAll('.panel').forEach(p => io.observe(p));
+const bar = document.getElementById('progress'), head = document.querySelector('header.top');
+addEventListener('scroll', () => { const m = document.documentElement.scrollHeight - innerHeight; bar.style.width = (m > 0 ? scrollY / m * 100 : 0) + '%'; head.classList.toggle('solid', scrollY > 80); }, { passive: true });
+setTimeout(() => document.documentElement.classList.add('webgl-ready'), 6000);
+}
+</script>
+${cfg.googleMapsKey ? `<script type="module">import(location.search.includes('classic') ? '/assets/scene.js' : '/assets/scene-google.js');</script>` : '<script type="module" src="/assets/scene.js"></script>'}
+<noscript><style>.panel{opacity:1;transform:none}.loader{display:none}</style></noscript>
+</body></html>`;
+write('index.html', home);
+
+// ---------- 404, assets, sitemap, robots, feed, llms.txt ----------
+write('404.html', articlePage({ title: 'Page not found | James Rasmussen', description: 'Page not found.', pathName: '/404', crumbs: '', body: '<h1>Page not found</h1><p>Head back to the <a href="/">home page</a> or the <a href="/blog/">journal</a>.</p>' }));
+fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
+if (cfg.siteUrl) {
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
+  write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
+} else {
+  write('robots.txt', 'User-agent: *\nAllow: /\n');
+}
+write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>James Rasmussen - Journal</title><link>${abs('/blog/')}</link><description>Bay Area waterfront, investing and boating real estate notes.</description>${posts.map(p => `<item><title>${esc(p.meta.title)}</title><link>${abs('/blog/' + p.meta.slug + '/')}</link><guid>${abs('/blog/' + p.meta.slug + '/')}</guid><pubDate>${new Date(p.meta.date + 'T16:00:00Z').toUTCString()}</pubDate><description>${esc(p.meta.description)}</description></item>`).join('')}</channel></rss>`);
+write('llms.txt', `# James Rasmussen - San Francisco Bay Area real estate\n\n> ${cfg.description}\n\n- Brokerage: ${cfg.brokerage}\n${cfg.dre ? `- California DRE license: #${cfg.dre}\n` : ''}- ${cfg.licensedStates}\n- Credentials: USCG 100-ton master captain; NauticEd sailing instructor; vacation rental operator\n- Areas: ${cfg.areasServed.join(', ')}\n- Contact: ${cfg.phone}, ${cfg.email}\n\n## Pages\n${pages.map(p => `- [${p.meta.title}](${abs('/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}\n\n## Journal\n${posts.map(p => `- [${p.meta.title}](${abs('/blog/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}\n`);
+if (!cfg.dre) console.warn('WARNING: DRE license number missing in config.json - required before going live.');
+console.log(`Built ${urls.length} pages, ${posts.length} posts -> dist/`);

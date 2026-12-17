@@ -1,0 +1,23 @@
+---
+title: About James Rasmussen
+description: James Rasmussen is a San Francisco Bay Area real estate agent with Compass, a USCG 100-ton master captain, a NauticEd sailing instructor and a vacation rental operator.
+slug: about
+---
+I'm James Rasmussen, a real estate agent based in San Francisco with Compass. I've worked for about 20 years across real estate, vacation rentals, charter operations and technology.
+
+## Background
+
+- **Real estate.** California real estate salesperson with Compass in San Francisco (CA DRE #02433749). I also hold a Washington real estate broker license.
+- **On the water.** U.S. Coast Guard licensed 100-ton master captain and NauticEd sailing instructor.
+- **Operating rentals.** Founder and CEO of The Cool Views, where I oversee a portfolio of vacation rental and charter assets.
+- **Technology.** I build travel and booking technology, and I use it to make buying and selling simpler for my clients.
+
+## Who I work with
+
+- Buyers and sellers of [waterfront homes](/waterfront-homes/)
+- [Rental property investors](/rental-property-investors/)
+- [Boat owners and sailors](/boaters-and-marinas/) looking for a home that fits their life on the water
+
+I live in San Francisco and also work from Oakland. Outside work, I support Habitat for Humanity, youth baseball and muscular dystrophy causes.
+
+[Get in touch](/#contact).
