@@ -54,12 +54,12 @@ function parse(file) {
 const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE # needed</span>';
 const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
 const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small>${esc(cfg.brokerage)} - San Francisco Bay Area</small></a>
-<nav class="main" aria-label="Main"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></header>`;
+<nav class="main" aria-label="Main"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/minchen-team-sales/">Team Sales</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></header>`;
 const footer = `<footer class="site"><div class="cols">
 <div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>${dre}<br>${esc(cfg.licensedStates)}</div>
 <div><strong>${esc(cfg.brokerage)}</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}</div>
 <div><strong>Contact</strong><br><a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a><br><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
-<div><strong>Explore</strong><br><a href="/water-view-homes/">Bay-view homes</a><br><a href="/rental-property-investors/">Rental investors</a><br><a href="/boaters-and-marinas/">Boaters</a><br><a href="/blog/">Journal</a><br><a href="/privacy/">Privacy policy</a></div>
+<div><strong>Explore</strong><br><a href="/water-view-homes/">Bay-view homes</a><br><a href="/rental-property-investors/">Rental investors</a><br><a href="/boaters-and-marinas/">Boaters</a><br><a href="/minchen-team-sales/">Minchen Team sales</a><br><a href="/blog/">Journal</a><br><a href="/privacy/">Privacy policy</a></div>
 </div>
 <p class="legal">James Rasmussen, ${dre}, is a real estate salesperson affiliated with ${esc(cfg.brokerage)}, a licensed real estate broker, and abides by Equal Housing Opportunity laws. Information is deemed reliable but not guaranteed. Articles are general information, not legal, tax or financial advice. &copy; ${year} James Rasmussen.</p></footer>`;
 
@@ -166,6 +166,50 @@ for (const p of pages) {
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
     body: `<h1>${esc(p.meta.title)}</h1>${p.html}`
+  }));
+}
+
+// ---------- Minchen Team sales ----------
+// Data: data/minchen-team-sales.tsv (price TAB full address), taken from the past-sales lists on
+// Steven Minchen's and Kelly Minchen's Compass profiles, with duplicates removed (Dec 17, 2026).
+// These are TEAM sales. Never present them as James's own sales, and don't say which side the team represented.
+// Photos go in assets/sales/ (hosted here, never hotlinked). Only use a photo when the listing was the team's own.
+{
+  const rows = fs.readFileSync(path.join(root, 'data', 'minchen-team-sales.tsv'), 'utf8').trim().split('\n').map(l => {
+    const [price, addr] = l.split('\t');
+    const m = addr.match(/^(.*),\s*([^,]+),\s*CA\s*\d{5}$/);
+    return { price: +price, street: m ? m[1] : addr, city: m ? m[2].trim() : 'Other' };
+  });
+  const usd = n => '$' + n.toLocaleString('en-US');
+  const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e8 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : usd(n);
+  const total = rows.reduce((a, r) => a + r.price, 0);
+  const top = rows.reduce((a, r) => (r.price > a.price ? r : a), rows[0]);
+  const byCity = {};
+  for (const r of rows) (byCity[r.city] ||= []).push(r);
+  const cities = Object.entries(byCity).map(([city, list]) => ({ city, list: list.sort((a, b) => b.price - a.price), sum: list.reduce((a, r) => a + r.price, 0) }))
+    .sort((a, b) => b.list.length - a.list.length || b.sum - a.sum);
+  const featured = [
+    { img: '/assets/sales/morgan-territory-livermore.jpg', alt: 'Hillside estate at 7031-7033 Morgan Territory Road, Livermore', street: '7031-7033 Morgan Territory Road', city: 'Livermore', price: 6750000, note: 'Closed July 2026' }
+  ];
+  const topSales = [...rows].sort((a, b) => b.price - a.price).slice(0, 8);
+  const pathName = '/minchen-team-sales/';
+  urls.push(pathName);
+  pages.push({ meta: { title: 'Minchen Team sales', slug: 'minchen-team-sales', description: 'Past home sales of the Minchen Team, Steven Minchen and Kelly Minchen, across San Francisco and the East Bay. James Rasmussen is a member of the team.' } });
+  const body = `<h1>Minchen Team sales</h1>
+<p>These are past sales of the Minchen Team, led by Steven Minchen (CA DRE #01367542) and Kelly Minchen (CA DRE #01811086). I'm a member of the team. They are team sales, not my own individual sales.</p>
+<p class="meta">The list comes from the past sales shown on Steven's and Kelly's Compass agent profiles, with sales that appear on both counted once. Some closed while they were with earlier brokerages. Prices are as shown on those profiles. Information is deemed reliable but not guaranteed.</p>
+<div class="stats"><div><strong>${rows.length}</strong><span>homes sold</span></div><div><strong>${short(total)}</strong><span>in total sales</span></div><div><strong>${short(top.price)}</strong><span>top sale</span></div><div><strong>${cities.length}</strong><span>cities</span></div></div>
+<h2>Featured</h2>
+<div class="sale-feature">${featured.map(f => `<figure><img src="${f.img}" alt="${esc(f.alt)}" width="900" height="412" loading="lazy"><figcaption><strong>${esc(f.street)}, ${esc(f.city)}</strong><span>${usd(f.price)} - ${esc(f.note)}</span></figcaption></figure>`).join('')}</div>
+<h2>Top sales</h2>
+<ol class="sale-top">${topSales.map(r => `<li><span>${esc(r.street)}, ${esc(r.city)}</span><b>${usd(r.price)}</b></li>`).join('')}</ol>
+<h2>All sales by area</h2>
+${cities.map(c => `<details class="sale-city"${c.list.length >= 20 ? ' open' : ''}><summary>${esc(c.city)} <small>${c.list.length} ${c.list.length === 1 ? 'sale' : 'sales'} - ${short(c.sum)}</small></summary><ul class="sale-list">${c.list.map(r => `<li><span>${esc(r.street)}</span><b>${usd(r.price)}</b></li>`).join('')}</ul></details>`).join('\n')}
+<p class="small">Photo courtesy of the Minchen Team, Compass. Thinking about buying or selling? Call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a> or email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>`;
+  write('minchen-team-sales/index.html', articlePage({
+    title: 'Minchen Team sales | James Rasmussen, Compass', description: pages[pages.length - 1].meta.description, pathName,
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Minchen Team sales', description: pages[pages.length - 1].meta.description, about: { '@id': abs('/#agent') } }],
+    crumbs: `<div class="crumbs"><a href="/">Home</a></div>`, body
   }));
 }
 
