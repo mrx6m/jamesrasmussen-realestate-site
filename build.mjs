@@ -165,7 +165,7 @@ for (const p of pages) {
     title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
-    body: `<h1>${esc(p.meta.title)}</h1>${p.meta.slug === 'about' ? '<img class="portrait page-portrait" src="/assets/james-rasmussen.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="613" height="656" decoding="async">' : ''}${p.html}`
+    body: `<h1>${esc(p.meta.title)}</h1>${p.html}`
   }));
 }
 
@@ -276,7 +276,6 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 <a class="btn ghost" href="/boaters-and-marinas/">For boaters</a></div></section>
 
 <section class="chapter right" id="about"><div class="panel">
-<img class="portrait about-portrait" src="/assets/james-rasmussen.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="613" height="656" loading="lazy" decoding="async">
 <p class="eyebrow">About James</p><h2>Twenty years on land and water.</h2>
 <p>I've worked for about 20 years across real estate, vacation rentals, charter operations and technology. I'm the founder and CEO of The Cool Views, and I sell homes in the Bay Area with ${esc(cfg.brokerage)}. ${esc(cfg.licensedStates)}</p>
 <a class="btn ghost" href="/about/">More about James</a></div></section>
