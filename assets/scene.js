@@ -47,9 +47,9 @@ function fbm(x, y, o = 5) { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i+
 const sky = new Sky();
 sky.scale.setScalar(9000);
 const su = sky.material.uniforms;
-su.turbidity.value = 6;
+su.turbidity.value = 4.6; // a little less haze for a deeper, clearer sky
 su.rayleigh.value = 2.2;
-su.mieCoefficient.value = 0.006;
+su.mieCoefficient.value = 0.0048;
 su.mieDirectionalG.value = 0.86;
 scene.add(sky);
 const sunVec = new THREE.Vector3();
@@ -158,13 +158,14 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight 
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 0.9 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 0.9 }, rich: { value: 0 } },
   vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float time,vig;varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float time,vig,rich;varying vec2 vUv;
   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   void main(){vec2 d=vUv-0.5;float r=dot(d,d);
   vec3 c;c.r=texture2D(tDiffuse,vUv+d*0.0016).r;c.g=texture2D(tDiffuse,vUv).g;c.b=texture2D(tDiffuse,vUv-d*0.0016).b;
-  float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.06);
+  float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,1.06+rich*0.16);
+  c=clamp(c,0.0,1.0);c=mix(c,c*c*(3.0-2.0*c),rich*0.3);
   c=mix(c,c*vec3(1.03,1.0,0.96),0.6);
   c*=1.0-r*vig;
   c+=(h(vUv*1000.0+time)-0.5)*0.028;
@@ -236,6 +237,8 @@ function frame() {
 
   // golden hour at the top of the page, blue hour and city lights by the end
   const n = THREE.MathUtils.smoothstep(cur, 0.35, 0.9);
+  // the opening shot looks into the low sun, so it gets less exposure and haze and a richer grade
+  const o = 1 - THREE.MathUtils.smoothstep(cur, 0.0, 0.3);
   const elev = 3.2 - n * 7.5;
   setSun(elev, SUN_AZ);
   sunLight.position.copy(sunVec).multiplyScalar(2000);
@@ -243,12 +246,13 @@ function frame() {
   hemi.intensity = 0.35 - n * 0.2;
   water.material.uniforms.sunDirection.value.copy(sunVec).normalize();
   water.material.uniforms.time.value = t * 0.6;
-  renderer.toneMappingExposure = 0.5 + n * 0.35;
+  renderer.toneMappingExposure = 0.5 + n * 0.35 - o * 0.1;
   scene.fog.color.copy(duskFog).lerp(nightFog, n);
-  scene.fog.density = 0.00055 + n * 0.00025;
+  scene.fog.density = (0.00055 + n * 0.00025) * (1 - o * 0.35);
   starMat.opacity = Math.max(0, n * 1.2 - 0.2);
   stars.position.copy(camera.position);
-  bloom.strength = 0.45 + n * 0.5;
+  bloom.strength = 0.45 + n * 0.5 - o * 0.15;
+  grade.uniforms.rich.value = o;
   world.update(t, n, dt);
 
   grade.uniforms.time.value = t % 100;
