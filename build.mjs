@@ -173,13 +173,19 @@ for (const p of pages) {
 // Data: data/minchen-team-sales.tsv (price TAB full address), taken from the past-sales lists on
 // Steven Minchen's and Kelly Minchen's Compass profiles, with duplicates removed (Dec 17, 2026).
 // These are TEAM sales. Never present them as James's own sales, and don't say which side the team represented.
-// Photos go in assets/sales/ (hosted here, never hotlinked). Only use a photo when the listing was the team's own.
+// Photos go in assets/sales/ (hosted here, never hotlinked). Thumbnails: assets/sales/thumbs/<slug>.jpg, 480x320, slug = street
+// lowercased with non-letters/digits as hyphens. James (Dec 17): use the Compass listing photo for sales listed by Compass,
+// Coldwell Banker or Sotheby's International Realty. Sales listed by other brokerages stay text only.
 {
   const rows = fs.readFileSync(path.join(root, 'data', 'minchen-team-sales.tsv'), 'utf8').trim().split('\n').map(l => {
     const [price, addr] = l.split('\t');
     const m = addr.match(/^(.*),\s*([^,]+),\s*CA\s*\d{5}$/);
-    return { price: +price, street: m ? m[1] : addr, city: m ? m[2].trim() : 'Other' };
+    const street = m ? m[1] : addr;
+    const slug = street.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const thumb = fs.existsSync(path.join(root, 'assets', 'sales', 'thumbs', slug + '.jpg')) ? `/assets/sales/thumbs/${slug}.jpg` : '';
+    return { price: +price, street, city: m ? m[2].trim() : 'Other', thumb };
   });
+  const th = r => r.thumb ? `<img src="${r.thumb}" alt="${esc(r.street)}, ${esc(r.city)}" width="96" height="64" loading="lazy" decoding="async">` : '';
   const usd = n => '$' + n.toLocaleString('en-US');
   const short = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e8 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : usd(n);
   const total = rows.reduce((a, r) => a + r.price, 0);
@@ -202,10 +208,10 @@ for (const p of pages) {
 <h2>Featured</h2>
 <div class="sale-feature">${featured.map(f => `<figure><img src="${f.img}" alt="${esc(f.alt)}" width="900" height="412" loading="lazy"><figcaption><strong>${esc(f.street)}, ${esc(f.city)}</strong><span>${usd(f.price)} - ${esc(f.note)}</span></figcaption></figure>`).join('')}</div>
 <h2>Top sales</h2>
-<ol class="sale-top">${topSales.map(r => `<li><span>${esc(r.street)}, ${esc(r.city)}</span><b>${usd(r.price)}</b></li>`).join('')}</ol>
+<ol class="sale-top">${topSales.map(r => `<li>${th(r)}<span>${esc(r.street)}, ${esc(r.city)}</span><b>${usd(r.price)}</b></li>`).join('')}</ol>
 <h2>All sales by area</h2>
-${cities.map(c => `<details class="sale-city"${c.list.length >= 20 ? ' open' : ''}><summary>${esc(c.city)} <small>${c.list.length} ${c.list.length === 1 ? 'sale' : 'sales'} - ${short(c.sum)}</small></summary><ul class="sale-list">${c.list.map(r => `<li><span>${esc(r.street)}</span><b>${usd(r.price)}</b></li>`).join('')}</ul></details>`).join('\n')}
-<p class="small">Photo courtesy of the Minchen Team, Compass. Thinking about buying or selling? Call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a> or email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>`;
+${cities.map(c => `<details class="sale-city"${c.list.length >= 20 ? ' open' : ''}><summary>${esc(c.city)} <small>${c.list.length} ${c.list.length === 1 ? 'sale' : 'sales'} - ${short(c.sum)}</small></summary><ul class="sale-list">${c.list.map(r => `<li>${th(r)}<span>${esc(r.street)}</span><b>${usd(r.price)}</b></li>`).join('')}</ul></details>`).join('\n')}
+<p class="small">Photos from the Compass listing records. Thinking about buying or selling? Call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a> or email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>`;
   write('minchen-team-sales/index.html', articlePage({
     title: 'Minchen Team sales | James Rasmussen, Compass', description: pages[pages.length - 1].meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Minchen Team sales', description: pages[pages.length - 1].meta.description, about: { '@id': abs('/#agent') } }],

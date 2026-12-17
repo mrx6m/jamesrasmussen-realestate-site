@@ -101,5 +101,8 @@ body.page{background:radial-gradient(ellipse at top,#1c2433 0%,#07090c 60%)}
 .sale-top li::before{counter-increment:s;content:counter(s);color:var(--champ);min-width:1.6rem}
 .sale-top li span,.sale-list li span{flex:1}
 .sale-top b,.sale-list b{font-weight:500;color:var(--ink);white-space:nowrap}
+.sale-top li,.sale-list li{align-items:center}
+.sale-top img,.sale-list img{flex:none;width:96px;height:64px;object-fit:cover;border-radius:3px;border:1px solid var(--line)}
+@media (max-width:640px){.sale-top img,.sale-list img{width:72px;height:48px}}
 .sale-city summary small{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin-left:.5rem}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
