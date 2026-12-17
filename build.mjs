@@ -63,6 +63,17 @@ const footer = `<footer class="site"><div class="cols">
 </div>
 <p class="legal">James Rasmussen, ${dre}, is a real estate salesperson affiliated with ${esc(cfg.brokerage)}, a licensed real estate broker, and abides by Equal Housing Opportunity laws. Information is deemed reliable but not guaranteed. Articles are general information, not legal, tax or financial advice. &copy; ${year} James Rasmussen.</p></footer>`;
 
+// Google Ads conversion tag: counts calls and emails from people who clicked an ad.
+// Ad personalization signals are off, so the tag measures conversions only (no remarketing).
+function adsTag() {
+  const id = cfg.googleAdsTag, label = cfg.googleAdsContactLabel;
+  if (!id || !label) return '';
+  return `
+<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(id)}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(id)}',{allow_ad_personalization_signals:false});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"],a[href^="mailto:"]');if(a){gtag('event','conversion',{send_to:'${esc(id)}/${esc(label)}',event_callback:function(){}});}},true);</script>`;
+}
+
 function head({ title, description, pathName, jsonld = [], extra = '' }) {
   const canon = cfg.siteUrl ? `<link rel="canonical" href="${abs(pathName)}">` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -73,7 +84,7 @@ function head({ title, description, pathName, jsonld = [], extra = '' }) {
 <link rel="alternate" type="application/rss+xml" title="James Rasmussen - Journal" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/style.css">
-${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}${extra}</head>`;
+${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}${adsTag()}${extra}</head>`;
 }
 
 const agent = {
@@ -164,7 +175,8 @@ write('privacy/index.html', articlePage({
   title: 'Privacy policy | James Rasmussen', description: 'How this website handles your information.', pathName: '/privacy/',
   crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
   body: `<h1>Privacy policy</h1><p class="meta">Last updated ${fmtDate(new Date().toISOString().slice(0, 10))}</p>
-<p>This website is run by James Rasmussen, a real estate salesperson affiliated with ${esc(cfg.brokerage)}. It has no sign-up forms and sets no advertising or tracking cookies.</p>
+<p>This website is run by James Rasmussen, a real estate salesperson affiliated with ${esc(cfg.brokerage)}. It has no sign-up forms.${cfg.googleAdsTag ? '' : ' It sets no advertising or tracking cookies.'}</p>${cfg.googleAdsTag ? `
+<h2>Google Ads measurement</h2><p>We run Google search ads. When you arrive from one of our ads, Google sets a cookie so we can count whether you then tapped to call or email. We turned off ad personalization for this tag, so we don't use it to show you ads elsewhere. You can manage Google's ad settings at <a href="https://adssettings.google.com">adssettings.google.com</a>.</p>` : ''}
 <h2>What we collect</h2><p>If you call or email, we receive the information you choose to send, such as your name, phone number, email address and what you're looking for. We use it only to respond to you and to help with your real estate needs.</p>
 <p>Our hosting provider keeps standard server logs (such as IP address, browser type and pages requested) to run and protect the site. Fonts and scripts may load from a public content delivery network, which can see your IP address.</p>
 <h2>What we don't do</h2><p>We don't sell or share your personal information for advertising.</p>
