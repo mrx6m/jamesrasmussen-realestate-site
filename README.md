@@ -11,6 +11,7 @@ Hosting: Netlify Free, built from the GitHub repo mrx6m/jamesrasmussen-realestat
 Publishing a post: add the Markdown file here, then redeploy. Posts go public only after James says yes.
 
 ## Current state (Dec 17, 2026)
+- Brand: Compass wordmark and icon from James (Dec 17), originals in brand-originals/. Web copies in assets/brand/ have the black background made transparent; the marks are not recolored or reshaped. Favicon and touch icon keep the original black square so the white mark shows. James's portrait: assets/james-rasmussen.jpg (hero, About, contact, About page, share image); original in brand-originals/.
 - Google Ads tag (Dec 17, James approved): `adsTag()` in build.mjs plus `googleAdsTag` and `googleAdsContactLabel` in config.json count phone and email taps from ad visitors; the privacy page explains it. Keep these in every polish; removing them stops lead counting for his ads.
 - James chose the 3D home page in `assets/scene.js` ("Yes, let's keep this one, it looks great"). Keep polishing it; don't replace it with another style. Earlier tries he rejected: the first plain 3D looked "fake and video game ... cheap and old"; an editorial photo-led version was dropped because "the first site was better". Old files are in `archive/`.
 - Look: golden hour into night over the bay, physical sky, reflective water, bloom, film grade (vignette, grain). Luxury dark UI: Cormorant Garamond + Manrope, champagne accent, glass panels, rectangular buttons.

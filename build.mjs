@@ -53,11 +53,11 @@ function parse(file) {
 // ---------- shared pieces ----------
 const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE # needed</span>';
 const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
-const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small>${esc(cfg.brokerage)} - San Francisco Bay Area</small></a>
+const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small><img class="cmp-logo" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"><span>San Francisco Bay Area</span></small></a>
 <nav class="main" aria-label="Main"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/minchen-team-sales/">Team Sales</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></header>`;
 const footer = `<footer class="site"><div class="cols">
-<div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>${dre}<br>${esc(cfg.licensedStates)}</div>
-<div><strong>${esc(cfg.brokerage)}</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}</div>
+<div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>${dre}<br>${esc(cfg.licensedStates)}<br><img class="cmp-logo foot" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"></div>
+<div><strong>${esc(cfg.brokerage)}, Beach Street office</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}</div>
 <div><strong>Contact</strong><br><a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a><br><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a></div>
 <div><strong>Explore</strong><br><a href="/water-view-homes/">Bay-view homes</a><br><a href="/rental-property-investors/">Rental investors</a><br><a href="/boaters-and-marinas/">Boaters</a><br><a href="/minchen-team-sales/">Minchen Team sales</a><br><a href="/blog/">Journal</a><br><a href="/privacy/">Privacy policy</a></div>
 </div>
@@ -79,8 +79,8 @@ function head({ title, description, pathName, jsonld = [], extra = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canon}
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
-<meta name="theme-color" content="#101312"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1726'/%3E%3Cpath d='M16 5v17H8z' fill='%23f3c77a'/%3E%3Cpath d='M17 8v14h6z' fill='%23ff8a4c'/%3E%3Cpath d='M5 24h22l-3 3H8z' fill='%23f4efe6'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${abs('/assets/james-rasmussen.jpg')}"><meta property="og:image:width" content="613"><meta property="og:image:height" content="656"><meta property="og:image:alt" content="James Rasmussen, Compass real estate agent, San Francisco"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="${abs('/assets/james-rasmussen.jpg')}">
+<meta name="theme-color" content="#101312"><link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png"><link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="James Rasmussen - Journal" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/assets/style.css">
@@ -89,7 +89,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 
 const agent = {
   '@context': 'https://schema.org', '@type': 'RealEstateAgent', '@id': abs('/#agent'),
-  name: 'James Rasmussen', url: abs('/'), telephone: cfg.phone, email: cfg.email,
+  name: 'James Rasmussen', url: abs('/'), image: abs('/assets/james-rasmussen.jpg'), logo: abs('/assets/brand/compass-icon.png'), telephone: cfg.phone, email: cfg.email,
   description: cfg.description,
   address: { '@type': 'PostalAddress', streetAddress: cfg.officeStreet, addressLocality: cfg.officeCity, addressRegion: cfg.officeRegion, postalCode: cfg.officePostal, addressCountry: 'US' },
   areaServed: cfg.areasServed.map(n => ({ '@type': 'Place', name: n })),
@@ -98,7 +98,7 @@ const agent = {
   ...(cfg.dre ? { identifier: { '@type': 'PropertyValue', propertyID: 'California DRE license', value: cfg.dre } } : {})
 };
 const person = {
-  '@context': 'https://schema.org', '@type': 'Person', '@id': abs('/#person'), name: 'James Rasmussen',
+  '@context': 'https://schema.org', '@type': 'Person', '@id': abs('/#person'), name: 'James Rasmussen', image: abs('/assets/james-rasmussen.jpg'),
   jobTitle: 'Real estate agent', worksFor: { '@type': 'Organization', name: cfg.brokerage }, telephone: cfg.phone, email: cfg.email,
   homeLocation: { '@type': 'Place', name: 'San Francisco, CA' },
   hasCredential: [
@@ -165,7 +165,7 @@ for (const p of pages) {
     title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
-    body: `<h1>${esc(p.meta.title)}</h1>${p.html}`
+    body: `<h1>${esc(p.meta.title)}</h1>${p.meta.slug === 'about' ? '<img class="portrait page-portrait" src="/assets/james-rasmussen.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="613" height="656" decoding="async">' : ''}${p.html}`
   }));
 }
 
@@ -249,6 +249,7 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 <body class="home"><div class="progress" id="progress"></div><canvas id="scene" aria-hidden="true"${cfg.googleMapsKey ? ` data-gkey="${esc(cfg.googleMapsKey)}"` : ''}></canvas><div class="loader" aria-hidden="true"></div>${nav}
 <main>
 <section class="chapter center hero" id="top"><div class="panel in">
+<img class="portrait hero-portrait" src="/assets/james-rasmussen-240.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="240" height="257" fetchpriority="high">
 <p class="eyebrow">San Francisco Bay Area real estate</p>
 <h1>Real estate,<br><em>from the water up.</em></h1>
 <p class="lede">I'm James Rasmussen, a real estate agent with ${esc(cfg.brokerage)}'s San Francisco Beach Street office at Ghirardelli Square. I'm also a licensed USCG 100-Ton Master Captain and a vacation rental operator. I help people buy and sell homes in the Bay Area, and I have a passion for architecture with views of the water and the bay. From downtown to Tiburon, Belvedere and the East Bay, I can help with homes and rental properties built around life on the bay.</p>
@@ -275,6 +276,7 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 <a class="btn ghost" href="/boaters-and-marinas/">For boaters</a></div></section>
 
 <section class="chapter right" id="about"><div class="panel">
+<img class="portrait about-portrait" src="/assets/james-rasmussen.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="613" height="656" loading="lazy" decoding="async">
 <p class="eyebrow">About James</p><h2>Twenty years on land and water.</h2>
 <p>I've worked for about 20 years across real estate, vacation rentals, charter operations and technology. I'm the founder and CEO of The Cool Views, and I sell homes in the Bay Area with ${esc(cfg.brokerage)}. ${esc(cfg.licensedStates)}</p>
 <a class="btn ghost" href="/about/">More about James</a></div></section>
@@ -294,6 +296,7 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 ${faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>
 
 <section class="chapter center" id="contact"><div class="panel">
+<img class="portrait contact-portrait" src="/assets/james-rasmussen-240.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="240" height="257" loading="lazy" decoding="async">
 <p class="eyebrow">Contact</p><h2>Let's talk about your move.</h2>
 <p>Buying on the water, investing in a rental or looking for a home near your boat? Call, text or email me directly.</p>
 <a class="btn" href="tel:${cfg.phoneHref}">Call ${esc(cfg.phone)}</a><a class="btn ghost" href="mailto:${esc(cfg.email)}">Email James</a>

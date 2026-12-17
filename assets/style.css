@@ -113,3 +113,13 @@ body.page{background:radial-gradient(ellipse at top,#1c2433 0%,#07090c 60%)}
 .sale-strip b{display:block;margin-top:.6rem;font:400 1.25rem/1.2 var(--serif);color:var(--champ)}
 .sale-strip span{display:block;font-size:.82rem;color:var(--muted);line-height:1.4}
 @media(max-width:640px){.sale-strip a{flex-basis:11.5rem}}
+
+/* Compass wordmark and James's portrait */
+.cmp-logo{display:inline-block;height:.62rem;width:auto;vertical-align:-.02rem;margin-right:.55rem}
+.brand small span{vertical-align:middle}
+.cmp-logo.foot{height:.95rem;margin:1rem 0 0}
+.portrait{display:block;object-fit:cover;object-position:50% 12%}
+.hero-portrait{width:7.5rem;height:7.5rem;border-radius:50%;margin:0 auto 1.3rem;border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.about-portrait{width:100%;aspect-ratio:613/656;height:auto;border-radius:3px;margin:0 0 1.4rem;object-position:50% 30%}
+.contact-portrait{width:6.5rem;height:6.5rem;border-radius:50%;margin:0 auto 1.1rem;border:1px solid rgba(255,255,255,.3)}
+.page-portrait{width:min(100%,22rem);height:auto;border-radius:3px;margin:.4rem 0 1.6rem}
