@@ -142,3 +142,6 @@ body.page{background:radial-gradient(ellipse at top,#1c2433 0%,#07090c 60%)}
 .creds li+li::before{display:none}
 .creds{gap:.35rem 1.1rem}
 }
+.article h3{font-size:1.8rem;margin:2.4rem 0 .8rem;color:#fff}
+.article ul{padding-left:1.2rem}
+.article li{margin:.35rem 0}
