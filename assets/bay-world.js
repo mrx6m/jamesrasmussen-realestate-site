@@ -765,7 +765,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
   }
   const yacht = new THREE.Group(), yLights = [], navLights = [];
   {
-    const hg = loftHull({ L: 46, B: 9.2, sheerAft: 3.1, sheerBow: 4.9, depth: 2.1, transom: 0.86, maxAt: 0.38, p: 0.45, rake: 3.2, NS: 32, NR: 12, water: 0.5, top: 0xf7f7f5, bottom: 0x14202e });
+    const hg = loftHull({ L: 46, B: 9.2, sheerAft: 3.1, sheerBow: 4.9, depth: 2.6, transom: 0.86, maxAt: 0.38, p: 0.45, rake: 3.2, NS: 32, NR: 12, water: -0.62, top: 0xf7f7f5, bottom: 0x14202e });
     yacht.add(new THREE.Mesh(hg.hull, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.25 })));
     yacht.add(new THREE.Mesh(hg.deck, teak));
     const b = batch();
@@ -777,7 +777,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     for (const [px, pz] of [[-10.6, -2.9], [-10.6, 2.9], [-1.6, -2.9], [-1.6, 2.9]]) b.add(BOX, yWhite, M(px, 11.9, pz, 0, 0.2, 2, 0.2));
     b.add(BOX, yWhite, M(-4.4, 13.9, 0, 0, 1.4, 2.0, 3.4, 0, 0.2));                 // radar arch
     for (const z of [-1.0, 1.0]) b.add(new THREE.SphereGeometry(0.6, 14, 10), yWhite, M(-4.6, 15.2, z));
-    b.add(BOX, teak, M(-23.6, 0.5, 0, 0, 2.6, 0.35, 7.8));                          // swim platform
+    b.add(BOX, teak, M(-23.6, -0.4, 0, 0, 2.6, 0.35, 7.8));                          // swim platform
     b.add(sideProfile([[-14.4, 3.8], [-14.4, 5.4], [5.6, 5.4], [10.4, 3.8]], 8.3, 0), yGlass);
     b.add(sideProfile([[-10.4, 6.6], [-10.4, 8.1], [3.0, 8.1], [6.3, 6.6]], 7.5, 0), yGlass);
     b.add(sideProfile([[-7.5, 9.3], [-7.5, 10.4], [-0.8, 10.4], [1.6, 9.3]], 6.3, 0), yGlass);
@@ -804,13 +804,13 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
       for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(0,0,0,${hash(i, 1) * 0.6})`; c.fillRect(hash(i, 2) * w, hash(i, 3) * h, 3 + hash(i, 4) * 6, 2 + hash(i, 5) * 5); }
     }, false);
     if (wakeTex) {
-      const wake = new THREE.Mesh(new THREE.PlaneGeometry(13, 70), new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, depthWrite: false, opacity: 0.5, color: 0xdfe6ea }));
-      wake.rotation.x = -Math.PI / 2; wake.rotation.z = -Math.PI / 2; wake.position.set(-58, 0.25, 0); yacht.add(wake);
+      const wake = new THREE.Mesh(new THREE.PlaneGeometry(13, 70), new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, depthWrite: false, opacity: 0.62, color: 0xdfe6ea }));
+      wake.rotation.x = -Math.PI / 2; wake.rotation.z = -Math.PI / 2; wake.position.set(-58, -0.9, 0); yacht.add(wake);
     }
   }
   const glowTex = canvasTex(64, 64, (c, w, h) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }, false);
   const uwMat = new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(0, 0, 0), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, visible: !!glowTex });
-  { const uw = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), uwMat); uw.rotation.x = -Math.PI / 2; uw.position.set(-22, 0.2, 0); yacht.add(uw); }
+  { const uw = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), uwMat); uw.rotation.x = -Math.PI / 2; uw.position.set(-22, -0.95, 0); yacht.add(uw); }
   yacht.rotation.order = 'YXZ';
   yacht.scale.setScalar(0.52);
   scene.add(yacht);
@@ -905,7 +905,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     {
       const a = 0.4 + t * 0.03, A = 14, Bw = 5; // slow loop in Aquatic Park, framed with Ghirardelli
       const x = 15 + A * Math.cos(a), z = -62 + Bw * Math.sin(a), dx = -A * Math.sin(a), dz = Bw * Math.cos(a);
-      yacht.position.set(x, 0.1 + Math.sin(t * 0.9) * 0.05, z);
+      yacht.position.set(x, 0.55 + Math.sin(t * 0.9) * 0.03, z); // waterline sits about 1 hull unit up the white topsides
       yacht.rotation.set(Math.sin(t * 0.7) * 0.01, Math.atan2(-dz, dx), Math.sin(t * 0.55) * 0.012, 'YXZ');
     }
   }
