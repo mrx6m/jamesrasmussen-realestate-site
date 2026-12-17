@@ -190,7 +190,7 @@ const faqs = [
   ['Are there waterfront homes in San Francisco?', 'Very few homes in San Francisco sit right on the water, so most buyers who want to live by the bay look at homes with water or bay views. True waterfront homes, some with private docks, are found in places like Tiburon and Belvedere, with smaller pockets elsewhere around the bay.'],
   ['Can I buy a home in San Francisco to use as an Airbnb?', 'Usually not as a pure investment. San Francisco requires a short-term rental host to live in the unit as their permanent residence (the city describes this as at least 275 nights a year) and to register with the Office of Short-Term Rentals, with a limit of 90 unhosted nights a year. James checks the rules for each address with investors before an offer.'],
   ['Does James Rasmussen work with rental property investors?', 'Yes. James has close to 20 years of experience across real estate, vacation rentals and charter operations, and helps investors compare short-term, mid-term and long-term rental options that the local rules allow.'],
-  ['What areas does James Rasmussen serve?', 'San Francisco, Oakland, Alameda, Sausalito, Tiburon, Belvedere and the Marin shoreline, and the wider San Francisco Bay Area.'],
+  ['What areas does James Rasmussen serve?', 'San Francisco, Oakland, Alameda, Sausalito, Tiburon, Belvedere, San Rafael and the Marin shoreline, and the wider San Francisco Bay Area.'],
   ['How do I contact James Rasmussen?', `Call or text ${cfg.phone} or email ${cfg.email}.`]
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };

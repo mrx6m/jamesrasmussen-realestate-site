@@ -1,6 +1,6 @@
 ---
 title: Water-view and bay-view homes in the San Francisco Bay Area
-description: Buying or selling a home with views of the water and the bay around San Francisco, plus true waterfront in Tiburon and Belvedere, with an agent who is also a licensed USCG master captain.
+description: Buying or selling a home with views of the water and the bay around San Francisco, plus true waterfront in Tiburon and Belvedere and homes in San Rafael, with an agent who is also a licensed USCG master captain.
 slug: water-view-homes
 ---
 Around San Francisco, most people who want to live by the water are really looking for a home that looks at it. Homes right on the shoreline are rare here. Homes with a view of the bay, the Golden Gate or the city across the water are where most of the choice is. I'm a California real estate agent with Compass and a U.S. Coast Guard licensed 100-ton master captain, and I help buyers and sellers with both.
@@ -16,11 +16,11 @@ A view is a big part of what you pay for, so it deserves the same care as the ro
 
 ## Where the views are
 
-In San Francisco, view homes sit mostly on the hills and along the northern and eastern edges of the city. Across the bay, the hillsides of Sausalito, Tiburon and Belvedere, the Oakland and Berkeley hills and parts of Alameda and the East Bay look back at the water and the skyline. I'll help you compare what each view really looks like, not only what the listing photos show.
+In San Francisco, view homes sit mostly on the hills and along the northern and eastern edges of the city. Across the bay, the hillsides of Sausalito, Tiburon and Belvedere, the Oakland and Berkeley hills and parts of Alameda and the East Bay look back at the water and the skyline. Further north in Marin, San Rafael has hillside neighborhoods that look out over San Pablo Bay and the East Bay, and I work there from my base in San Francisco. I'll help you compare what each view really looks like, not only what the listing photos show.
 
 ## True waterfront: Tiburon, Belvedere and a few other spots
 
-Homes right on the water do exist around the bay, and Tiburon and Belvedere have some of the best known, along with smaller pockets in places like Sausalito and Alameda. A waterfront home is two purchases in one: the house, and its relationship with the water. This is where my time as a captain matters most.
+Homes right on the water do exist around the bay, and Tiburon and Belvedere have some of the best known, along with smaller pockets in places like Sausalito, Alameda and the homes along the San Rafael Canal. A waterfront home is two purchases in one: the house, and its relationship with the water. This is where my time as a captain matters most.
 
 - **Access by water.** Is there a dock, a slip or a mooring that comes with the home, and is it owned, leased or only permitted? How much water is there at low tide, and what boat can actually use it?
 - **Exposure.** Which way the home faces the prevailing afternoon wind, how much chop builds across the water in front of it, and what that means for a dock, windows and outdoor space.
