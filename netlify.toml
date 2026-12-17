@@ -6,3 +6,14 @@
 [build.environment]
   NODE_VERSION = "20"
   SITE_URL = "https://jamesrasmussen-realestate.netlify.app"
+
+# Old addresses from before the water-view refocus (Dec 17, 2026)
+[[redirects]]
+  from = "/waterfront-homes/*"
+  to = "/water-view-homes/"
+  status = 301
+
+[[redirects]]
+  from = "/blog/buying-a-waterfront-home-bay-area/*"
+  to = "/blog/buying-a-water-view-home-bay-area/"
+  status = 301
