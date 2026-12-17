@@ -1,8 +1,8 @@
 {
   "siteUrl": "",
   "name": "James Rasmussen",
-  "title": "James Rasmussen | Compass Real Estate Agent, SF Bay Area",
-  "description": "James Rasmussen is a San Francisco Bay Area real estate agent with Compass who is also a USCG 100-ton master captain and a vacation rental operator. He helps buyers and sellers of water-view and bay-view homes, true waterfront homes in places like Tiburon and Belvedere, rental property investors and boat owners.",
+  "title": "James Rasmussen | San Francisco Real Estate Agent, Compass",
+  "description": "James Rasmussen is a San Francisco real estate agent with Compass and a member of the Minchen Team. He helps buyers and sellers of homes in San Francisco and nearby communities and offers a free home valuation and selling strategy. He is also a USCG 100-ton master captain and a vacation rental operator, which gives him extra depth with water-view and bay-view homes, rental property investors and boat owners.",
   "brokerage": "Compass",
   "dre": "02433749",
   "googleMapsKey": "",
@@ -29,5 +29,8 @@
   ],
   "googleAdsTag": "AW-18639791847",
   "googleAdsContactLabel": "NSCSCM-Mlc4dEOfNkrhF",
-  "metaDescription": "Compass agent James Rasmussen helps Bay Area buyers and sellers of water-view and bay-view homes, rental investors and boat owners. USCG captain. DRE #02433749."
+  "metaDescription": "James Rasmussen, Compass agent on the Minchen Team (200+ team sales), helps San Francisco buyers and sellers. Free home valuation. DRE #02433749.",
+  "netlifyForms": true,
+  "bookingUrl": "",
+  "compassProfileUrl": ""
 }

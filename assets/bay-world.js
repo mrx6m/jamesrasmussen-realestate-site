@@ -9,9 +9,9 @@ export const CAMPATH = {
   cam: [[1480, 36, -175], [1190, 24, 60], [800, 15, -80], [260, 15, -440], [90, 16, -215], [30, 13, -110], [-430, 13, -185], [-990, 9, -165], [-1390, 24, -275]],
   look: [[880, 34, 470], [850, 20, 395], [500, 30, 126], [-10, 10, -760], [20, 14, 12], [19, 15, 16], [-900, 6, -70], [-1600, 40, -400], [-1640, 52, -480]]
 };
-export const SUN_AZ = 298; // west-southwest, where the winter sun sets
+export const SUN_AZ = 298; // three.js spherical angle (x east, z south): points to about 242 degrees from north, west-southwest, where the sun sets over SF in December
 
-export function buildWorld({ THREE, scene, mobile = false, canvasTex = () => null, merge }) {
+export function buildWorld({ THREE, scene, mobile = false, canvasTex = () => null, merge, season = null }) {
   // ---------- helpers ----------
   let seed = 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -57,6 +57,20 @@ export function buildWorld({ THREE, scene, mobile = false, canvasTex = () => nul
     return new THREE.Points(g, mat);
   }
   const glowPts = (color, size, opacity = 0) => new THREE.PointsMaterial({ color, size, sizeAttenuation: true, transparent: true, opacity, depthWrite: false });
+  // Holiday lights (James, Dec 17): warm white strings and a lit tree, only when scene.js passes a season
+  // (by the visitor's own date, Dec 1 to Jan 2). Warm white only, no colored bulbs, so it stays in the site's palette.
+  const holidayA = glowPts(new THREE.Color(5.0, 3.5, 1.7), 0.5), holidayB = glowPts(new THREE.Color(5.4, 4.0, 2.2), 0.42);
+  const treeStarMat = glowPts(new THREE.Color(9, 7, 3.2), 1.6);
+  // a string of lights from a to b, one bulb every `step`, sagging by `sag` in the middle of each span of `span`
+  function strand(out, a, b, step, sag = 0, span = 0) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz), N = Math.max(1, Math.round(L / step));
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, d = f * L, g = span > 0 ? (d % span) / span : f;
+      out[i & 1].push(a[0] + dx * f, a[1] + dy * f - sag * 4 * g * (1 - g), a[2] + dz * f);
+    }
+  }
+  const holidayPts = () => [[], []];
+  const holidayAdd = (parent, pp) => { if (pp[0].length) parent.add(detail(points(pp[0], holidayA))); if (pp[1].length) parent.add(detail(points(pp[1], holidayB))); };
 
   // Lit windows drawn in the shader from world position, so every building gets windows at a real floor height.
   function windowify(mat, { floor = 1.15, bay = 1.1, wx = 0.6, wy = 0.55, lit = 0.42, glass = 0.55 } = {}) {
@@ -200,6 +214,9 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
   const homeLightMat = glowPts(new THREE.Color(6, 4, 2), 0.9);
   const lampMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 0) });
   const lampWarm = new THREE.Color(9, 5.2, 2.2);
+  const carHeadMat = glowPts(new THREE.Color(8, 6.5, 4.5), 1.3);
+  const carTailMat = glowPts(new THREE.Color(7, 0.5, 0.3), 1.1);
+  const ggTraffic = [];
   const beaconMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(14, 0.6, 0.3) });
   const whiteBeacon = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 1, 1) });
   const concrete = new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 0.9 });
@@ -244,6 +261,18 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     let li = 0;
     for (let x = -half - 70; x < half + 70; x += 12) for (const dz of [-6.8, 6.8]) lamps.setMatrixAt(li++, M(x, DY + 3, dz));
     lamps.count = li; gg.add(lamps);
+    // Traffic on the Golden Gate (James, Dec 17: he liked the lights that "looked like cars passing through").
+    // Warm headlights run one way and red taillights the other, along the deck; they fade in with the dusk
+    // and glow at night. Two small point clouds on the detail layer, moved in update().
+    for (const [dir, mat, lanes] of [[1, carHeadMat, [-3.6, -1.4]], [-1, carTailMat, [1.4, 3.6]]]) {
+      const cars = [];
+      for (const dz of lanes) for (let k = 0; k < 18; k++) cars.push({ x0: rnd() * 800 - 400, v: 10 + rnd() * 4, dz });
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(cars.length * 3), 3));
+      const pts = new THREE.Points(g, mat);
+      pts.frustumCulled = false;
+      gg.add(detail(pts));
+      ggTraffic.push({ cars, dir, attr: g.attributes.position, y: DY + 1.4 });
+    }
     for (const tx of [-TX, TX]) for (const dz of [-6.2, 6.2]) { const bc = new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 8), beaconMat); bc.position.set(tx, H + 1.4, dz); gg.add(bc); }
   }
   gg.rotation.y = 1.676; // runs north from Fort Point to the Marin Headlands
@@ -544,6 +573,18 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
       b.add(BOX, pierMat, M((p.x + q2.x) / 2, 1.4, (p.z + q2.z) / 2, Math.atan2(-(q2.z - p.z), q2.x - p.x), p.distanceTo(q2) + 0.4, 1.4, 3.4));
       if (k % 3 === 0) ltPts.push(p.x, 3.6, p.z);
     }
+    if (season) {
+      const pp = holidayPts(), L = curve.getLength(), q = new THREE.Vector3();
+      // a sagging string along the pier rail, hung from post to post
+      for (let d = 0; d < L; d += 1.4) {
+        curve.getPointAt(d / L, q); const g = (d % 9) / 9;
+        pp[Math.round(d / 1.4) & 1].push(q.x, 3.2 - 0.6 * 4 * g * (1 - g), q.z);
+      }
+      // the Balclutha dressed overall: bow up over the three mastheads and down to the stern
+      const ship = [[82, 3.4, -114], [82, 19.4, -108], [82, 21.4, -100], [82, 17.4, -92], [82, 3.4, -86]];
+      for (let i = 0; i < ship.length - 1; i++) strand(pp, ship[i], ship[i + 1], 0.75, i === 0 || i === ship.length - 2 ? 0 : 1.1);
+      holidayAdd(scene, pp);
+    }
     // Balclutha, the square-rigger at Hyde Street Pier
     const hullDark = new THREE.MeshStandardMaterial({ color: 0x1d1c1b, roughness: 0.6 });
     b.add(BOX, hullDark, M(82, 1.2, -100, Math.PI / 2, 26, 3, 4.6));
@@ -622,6 +663,10 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     if ('letterSpacing' in c) c.letterSpacing = '6px';
     c.fillText('GHIRARDELLI', w / 2, h / 2 + 6, w - 20);
   });
+  // loaded from the site's own files (the module sits in assets/), only in a browser
+  const logoTex = typeof document !== 'undefined' ? new THREE.TextureLoader().load(new URL('./brand/compass-wordmark.png', import.meta.url).href, t => { t.needsUpdate = true; }) : null;
+  if (logoTex) { logoTex.colorSpace = THREE.SRGBColorSpace; logoTex.anisotropy = 8; }
+  const logoMat = new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, depthWrite: false, color: new THREE.Color(0.9, 0.9, 0.9) });
   const signMat = new THREE.MeshBasicMaterial({ map: signTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(1.2, 1.2, 1.2), visible: !!signTex });
   {
     const ghi = new THREE.Group();
@@ -644,9 +689,47 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     for (const y of [SY + 0.6, SY + 2.8]) ghiB.add(BOX, frameMat, M(3.2, y, 0, 0, 0.25, 0.25, 44));
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(42, 6.6), signMat);
     sign.rotation.y = Math.PI / 2; sign.position.set(3.45, SY + 5.6, 0); ghi.add(sign);
+    // Compass sign (James, Dec 17): the Compass Beach Street office, lower right third of the front as seen from Aquatic Park.
+    // Official white wordmark (assets/brand/compass-wordmark.png, not recolored) on a slim dark fascia panel.
+    // One extra draw call, kept on the detail layer so the water reflection skips it; brighter at night like a lit sign.
+    if (logoTex) {
+      const LW = 11, LH = LW * 69 / 458, LZ = -15.3, LY = 4.6;
+      ghiB.add(BOX, frameMat, M(6.6, LY, LZ, 0, 0.24, LH + 0.6, LW + 1.2));
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), logoMat);
+      logo.rotation.y = Math.PI / 2; logo.position.set(6.76, LY, LZ); ghi.add(detail(logo));
+    }
     const lampsG = [];
     for (let z = -24; z <= 40; z += 4) lampsG.push(8.5, 3.4, z);
     ghi.add(points(lampsG, homeLightMat));
+    if (season) {
+      const pp = holidayPts();
+      // along the top of each brick block, just under the stone cap
+      for (const [w, h, d, x, z] of [[13, 15, 46, 0, 0], [14, 19, 40, -17, -4], [12, 11, 16, -2, 31], [16, 13, 18, -16, 30]]) {
+        const X0 = x - w / 2 - 0.35, X1 = x + w / 2 + 0.35, Z0 = z - d / 2 - 0.35, Z1 = z + d / 2 + 0.35, y = h - 0.15;
+        strand(pp, [X1, y, Z0], [X1, y, Z1], 0.9);
+        strand(pp, [X0, y, Z0], [X1, y, Z0], 0.9);
+        strand(pp, [X0, y, Z1], [X1, y, Z1], 0.9);
+      }
+      // clock tower: round the belfry and down the four corners of the roof
+      for (const y of [30.15, 34.45]) {
+        const c = [[-7.6, 26.4], [1.6, 26.4], [1.6, 35.6], [-7.6, 35.6]];
+        for (let i = 0; i < 4; i++) strand(pp, [c[i][0], y, c[i][1]], [c[(i + 1) % 4][0], y, c[(i + 1) % 4][1]], 0.8);
+      }
+      for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) strand(pp, [-3 + sx * 4.67, 34.5, 31 + sz * 4.67], [-3, 43.3, 31], 0.8);
+      // swags between the plaza lamps along the front
+      strand(pp, [8.5, 3.3, -24], [8.5, 3.3, 40], 0.7, 0.7, 4);
+      // the tree in front of the clock tower: dark green tiers wrapped in a spiral of lights, a gold star on top
+      const TX = 6.8, TZ = 30, TB = 1.2, TH = 9, TR = 2.3;
+      const green = new THREE.MeshStandardMaterial({ color: 0x1d3527, roughness: 0.9 });
+      for (const [r, h, y] of [[TR, 4.2, TB + 2.1], [TR * 0.78, 3.6, TB + 4.4], [TR * 0.52, 3.2, TB + 6.6]]) ghiB.add(new THREE.ConeGeometry(r, h, 14), green, M(TX, y, TZ));
+      ghiB.add(new THREE.CylinderGeometry(0.25, 0.3, 0.8, 6), frameMat, M(TX, TB + 0.4, TZ));
+      for (let i = 0; i < 150; i++) {
+        const f = i / 150, a = f * Math.PI * 2 * 7 + (hash(i, 3.7) - 0.5) * 0.5, r = TR * (1 - f) * 1.03 + 0.12;
+        pp[i & 1].push(TX + Math.cos(a) * r, TB + 0.6 + f * (TH - 1.2), TZ + Math.sin(a) * r);
+      }
+      ghi.add(detail(points([TX, TB + TH - 0.1, TZ], treeStarMat)));
+      holidayAdd(ghi, pp);
+    }
     const plaza = new THREE.Mesh(new THREE.BoxGeometry(22, 8, 78), new THREE.MeshStandardMaterial({ color: 0x5b554d, roughness: 0.95 }));
     plaza.position.set(-1, -2.8, 8); ghi.add(plaza);
     ghiB.into(ghi);
@@ -751,7 +834,22 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
   const SAIL_COURSES = [[1300, -40, 90, 22, 0.011, 0], [960, -150, 110, 26, -0.009, 2], [700, -260, 120, 24, 0.010, 4], [520, -420, 90, 20, -0.012, 1],
     [220, -330, 100, 20, 0.010, 3.4], [-140, -300, 120, 25, -0.009, 5], [-330, -260, 80, 18, 0.012, 0.7], [-700, -300, 120, 24, 0.010, 2.6],
     [-1200, -330, 110, 22, -0.010, 4.2], [-1460, -560, 120, 26, 0.009, 1.5], [180, -560, 140, 30, 0.008, 3]];
-  const sailboats = SAIL_COURSES.filter((c, i) => [1, 3, 5, 8].includes(i)).slice(0, mobile ? 3 : 4).map((c, i) => ({ ...sailboat([0xffffff, 0xffffff, 0x1f2c44, 0xffffff, 0x23402f][i % 5], i % 4 === 3 ? sailMat2 : sailMat), c }));
+  // The fleet (James, Dec 17: "just a few" more, after asking for fewer earlier). Every boat sits where the scroll camera
+  // actually sees it, spread along the route so no shot is crowded: two off the Embarcadero in the opening shot
+  // (north of the Bay Bridge, clear of the piers), one west of Alcatraz (off to the side, never in front of the island),
+  // two off Aquatic Park and Crissy Field, one toward the Golden Gate in the last shots. Phones get the first three.
+  // The last two hide as soon as the automatic quality drop starts (level 1, also older laptops from the start), so a
+  // slower machine keeps full sharpness and bloom with the same 4 boats as before (see setQuality). [course, hull, sails]
+  const FLEET = [
+    [[950, 120, 60, 16, 0.011, 1.2], 0xffffff, sailMat],            // off the Embarcadero, opening shot
+    [[-300, -690, 90, 20, -0.010, 2.2], 0x1f2c44, sailMat],         // west of Alcatraz
+    [SAIL_COURSES[8], 0xffffff, sailMat],                           // off Crissy Field
+    [SAIL_COURSES[5], 0xffffff, sailMat2],                          // off Aquatic Park and Fort Mason
+    [[1100, 250, 50, 14, -0.012, 3.1], 0x23402f, sailMat],          // toward the Bay Bridge, opening shot
+    [SAIL_COURSES[9], 0xffffff, sailMat]                            // toward the Golden Gate, last shots
+  ];
+  const sailboats = FLEET.slice(0, mobile ? 3 : FLEET.length).map(([c, hc, sm]) => ({ ...sailboat(hc, sm), c }));
+  const EXTRA_BOATS = 4; // boats from this index on are the first to go on a struggling machine
 
   // luxury motor yacht
   const yWhite = new THREE.MeshPhysicalMaterial({ color: 0xf7f7f5, roughness: 0.18, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.2 });
@@ -878,22 +976,38 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
   function update(t, n, dt = 0.016) {
     for (const [m, day, nite] of nightMats) m.emissiveIntensity = day + (nite - day) * n;
     lampMat.color.copy(lampWarm).multiplyScalar(0.15 + n * 0.85);
+    carHeadMat.opacity = carTailMat.opacity = Math.min(1, Math.max(0, n * 1.6 - 0.1));
+    if (carHeadMat.opacity > 0) for (const { cars, dir, attr, y } of ggTraffic) {
+      cars.forEach((c, i) => {
+        const x = ((((c.x0 + dir * c.v * t) + 400) % 800) + 800) % 800 - 400; // wraps from one end of the bridge to the other
+        attr.setXYZ(i, x, y, c.dz);
+      });
+      attr.needsUpdate = true;
+    }
     beaconMat.color.setRGB(Math.sin(t * 2.6) > -0.3 ? 14 : 0.4, 0.6, 0.3);
     whiteBeacon.color.setScalar(Math.sin(t * 1.7) > 0 ? 3 + n * 9 : 0.5);
     alcBeacon.color.setScalar((t % 5) < 0.3 ? 4 + n * 16 : 0.2 * n);
     homeLightMat.opacity = Math.min(1, n * 1.5);
+    if (season) {
+      const on = 0.18 + 0.82 * Math.min(1, n * 1.6); // faint in the golden-hour opening, full once the sky goes dark
+      holidayA.opacity = on * (0.88 + 0.12 * Math.sin(t * 1.3));
+      holidayB.opacity = on * (0.88 + 0.12 * Math.sin(t * 1.3 + 2.1));
+      treeStarMat.opacity = on * (0.9 + 0.1 * Math.sin(t * 2.4));
+    }
     streetMat.opacity = Math.min(1, n * 1.3);
     bayLightMat.opacity = Math.min(1, n * 1.4) * (0.75 + 0.25 * Math.sin(t * 2.1));
     ecLineMat.color.setScalar(n * 5);
     crownMat.emissiveIntensity = n * (2.2 + 0.6 * Math.sin(t * 0.8));
     mastLight.color.setScalar(n * 8);
     signMat.color.setScalar(1.1 + n * 5.5);
+    logoMat.color.setScalar(0.9 + n * 2.6);
     clockMat.color.setScalar(0.8 + n * 1.6);
     for (const m of ghiMats) m.emissiveIntensity = 0.05 + n * 2.2;
     yGlass.emissiveIntensity = 0.02 + n * 1.4;
     uwMat.color.setRGB(0.1 * n, 0.9 * n, 2.4 * n);
     for (const [m, c] of navLights) m.color.copy(c).multiplyScalar(n);
     for (const b of sailboats) {
+      if (!b.g.visible) continue;
       const [cx, cz, A, Bw, sp, ph] = b.c, s = sail(b, cx, cz, A, Bw, sp, ph, t, dt, 0.12, 0.2);
       b.boom.rotation.y = s * 0.38; b.main.scale.z = s; b.jibP.rotation.y = s * 0.22; b.jib.scale.z = s;
     }
@@ -909,5 +1023,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
       yacht.rotation.set(Math.sin(t * 0.7) * 0.01, Math.atan2(-dz, dx), Math.sin(t * 0.55) * 0.012, 'YXZ');
     }
   }
-  return { update, landH, shoreDist, DETAIL };
+  // called by scene.js when the automatic quality drop steps down; any step leaves the extra boats out
+  function setQuality(level) { sailboats.forEach((b, i) => { b.g.visible = !(level >= 1 && i >= EXTRA_BOATS); }); }
+  return { update, landH, shoreDist, DETAIL, setQuality };
 }
