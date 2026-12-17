@@ -6,8 +6,8 @@
 // past the Ferry Building, Coit Tower and Pier 39 (Alcatraz offshore), Ghirardelli Square at mid scroll,
 // the Marina and the windsurfers off Crissy Field, ending at the Golden Gate Bridge at night.
 export const CAMPATH = {
-  cam: [[1480, 36, -175], [1190, 24, 60], [800, 15, -80], [260, 15, -440], [40, 9, -95], [-430, 13, -185], [-990, 9, -165], [-1390, 24, -275]],
-  look: [[880, 34, 470], [850, 20, 395], [500, 30, 126], [-10, 10, -760], [12, 12, 12], [-900, 6, -70], [-1600, 40, -400], [-1640, 52, -480]]
+  cam: [[1480, 36, -175], [1190, 24, 60], [800, 15, -80], [260, 15, -440], [90, 16, -215], [30, 13, -110], [-430, 13, -185], [-990, 9, -165], [-1390, 24, -275]],
+  look: [[880, 34, 470], [850, 20, 395], [500, 30, 126], [-10, 10, -760], [20, 14, 12], [19, 15, 16], [-900, 6, -70], [-1600, 40, -400], [-1640, 52, -480]]
 };
 export const SUN_AZ = 298; // west-southwest, where the winter sun sets
 
@@ -349,8 +349,8 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
 
   // ---------- the city: low pastel buildings, downtown towers ----------
   const FIDI = (x, z) => Math.exp(-(((x - 720) / 190) ** 2 + ((z - 470) / 160) ** 2)) + 0.55 * Math.exp(-(((x - 960) / 110) ** 2 + ((z - 720) / 110) ** 2));
-  const KEEP_CLEAR = [[14, 18, 36], [501, 126, 24], [589, 392, 16], [754, 596, 18], [858, 392, 34], [-215, -20, 75], [-640, -40, 40], [720, 345, 0]];
-  const blocked = (x, z) => KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r) || (x > 620 && x < 820 && z > 318 && z < 372);
+  const KEEP_CLEAR = [[20, 22, 44], [501, 126, 24], [589, 392, 16], [754, 596, 18], [858, 392, 34], [-215, -20, 75], [-640, -40, 40], [720, 345, 0]];
+  const blocked = (x, z) => KEEP_CLEAR.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r) || (x > 620 && x < 820 && z > 318 && z < 372) || (x > -30 && x < 66 && z > -40 && z < 42);
   // south of Market the street grid turns 45 degrees
   const somaSide = (x, z) => (x - 856) * 0.57 - (z - 381) * -0.82 > 0;
   const lowMat = windowify(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0.02, emissive: 0xffcf96, envMapIntensity: 0.7 }), { floor: 1.1, bay: 1.15, wx: 0.6, wy: 0.52, lit: 0.4, glass: 0.6 });
@@ -650,9 +650,9 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     const plaza = new THREE.Mesh(new THREE.BoxGeometry(22, 8, 78), new THREE.MeshStandardMaterial({ color: 0x5b554d, roughness: 0.95 }));
     plaza.position.set(-1, -2.8, 8); ghi.add(plaza);
     ghiB.into(ghi);
-    ghi.scale.setScalar(0.6);
+    ghi.scale.setScalar(1.0);
     ghi.rotation.y = Math.PI / 2; // the sign faces north over Aquatic Park
-    ghi.position.set(12, landH(12, 18), 18);
+    ghi.position.set(12, landH(12, 14), 14);
     scene.add(ghi);
   }
 
@@ -812,7 +812,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
   const uwMat = new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(0, 0, 0), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, visible: !!glowTex });
   { const uw = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), uwMat); uw.rotation.x = -Math.PI / 2; uw.position.set(-22, 0.2, 0); yacht.add(uw); }
   yacht.rotation.order = 'YXZ';
-  yacht.scale.setScalar(0.4);
+  yacht.scale.setScalar(0.52);
   scene.add(yacht);
 
   // windsurfers off Crissy Field
@@ -903,8 +903,8 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
       w.sailor.position.z = -s * 0.22; w.sailor.rotation.x = -s * 0.5;
     }
     {
-      const a = 0.4 + t * 0.006, A = 160, Bw = 50;
-      const x = 150 + A * Math.cos(a), z = -300 + Bw * Math.sin(a), dx = -A * Math.sin(a), dz = Bw * Math.cos(a);
+      const a = 0.4 + t * 0.03, A = 14, Bw = 5; // slow loop in Aquatic Park, framed with Ghirardelli
+      const x = 15 + A * Math.cos(a), z = -62 + Bw * Math.sin(a), dx = -A * Math.sin(a), dz = Bw * Math.cos(a);
       yacht.position.set(x, 0.1 + Math.sin(t * 0.9) * 0.05, z);
       yacht.rotation.set(Math.sin(t * 0.7) * 0.01, Math.atan2(-dz, dx), Math.sin(t * 0.55) * 0.012, 'YXZ');
     }
