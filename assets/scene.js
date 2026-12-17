@@ -208,6 +208,8 @@ function stepDown() {
   renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight);
   slow = 0;
 }
+// Older laptops (few cores or little memory) start one step down, so the first seconds are smooth too.
+if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) stepDown();
 function frame() {
   if (!reduce) requestAnimationFrame(frame);
   const raw = clock.getDelta(), dt = Math.min(0.1, raw);

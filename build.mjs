@@ -54,7 +54,8 @@ function parse(file) {
 const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE # needed</span>';
 const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
 const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small><img class="cmp-logo" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"><span>San Francisco Bay Area</span></small></a>
-<nav class="main" aria-label="Main"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/minchen-team-sales/">Team Sales</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></header>`;
+<nav class="main" aria-label="Main"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/minchen-team-sales/">Team Sales</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav>
+<details class="mnav"><summary>Menu</summary><nav aria-label="Main menu" onclick="if(event.target.closest('a'))this.parentNode.open=false"><a href="/water-view-homes/">Bay Views</a><a href="/rental-property-investors/">Investors</a><a href="/boaters-and-marinas/">Boaters</a><a href="/minchen-team-sales/">Team Sales</a><a href="/about/">About</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a></nav></details></header>`;
 const footer = `<footer class="site"><div class="cols">
 <div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>${dre}<br>${esc(cfg.licensedStates)}<br><img class="cmp-logo foot" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"></div>
 <div><strong>${esc(cfg.brokerage)}, Beach Street office</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}</div>
@@ -74,15 +75,15 @@ function adsTag() {
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"],a[href^="mailto:"]');if(a){gtag('event','conversion',{send_to:'${esc(id)}/${esc(label)}',event_callback:function(){}});}},true);</script>`;
 }
 
-function head({ title, description, pathName, jsonld = [], extra = '' }) {
-  const canon = cfg.siteUrl ? `<link rel="canonical" href="${abs(pathName)}">` : '';
+function head({ title, description, pathName, jsonld = [], extra = '', noindex = false }) {
+  const canon = (cfg.siteUrl && !noindex) ? `<link rel="canonical" href="${abs(pathName)}">` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canon}
+<title>${esc(title)}</title><meta name="description" content="${esc(description)}">${canon}${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${abs('/assets/james-rasmussen.jpg')}"><meta property="og:image:width" content="613"><meta property="og:image:height" content="656"><meta property="og:image:alt" content="James Rasmussen, Compass real estate agent, San Francisco"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="${abs('/assets/james-rasmussen.jpg')}">
 <meta name="theme-color" content="#101312"><link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/assets/brand/favicon-64.png"><link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title="James Rasmussen - Journal" href="/feed.xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/assets/style.css">
 ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}${adsTag()}${extra}</head>`;
 }
@@ -133,8 +134,14 @@ function write(rel, html) {
   }
   fs.writeFileSync(f, html);
 }
-function articlePage({ title, description, pathName, crumbs, body, jsonld }) {
-  return `${head({ title, description, pathName, jsonld })}<body class="page">${nav}<main class="article">${crumbs}${body}</main>${footer}</body></html>`;
+// Search titles: keep them near 60 characters and never repeat the name.
+function pageTitle(m) {
+  if (m.seoTitle) return m.seoTitle;
+  if (m.title.includes('James Rasmussen')) return `${m.title} | Compass, San Francisco`;
+  return m.title.length > 52 ? m.title : `${m.title} | James Rasmussen`;
+}
+function articlePage({ title, description, pathName, crumbs, body, jsonld, noindex }) {
+  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main class="article">${crumbs}${body}</main>${footer}</body></html>`;
 }
 const urls = ['/'];
 
@@ -143,7 +150,7 @@ for (const p of posts) {
   urls.push(pathName);
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: p.meta.date, dateModified: p.meta.date, author: { '@id': abs('/#person'), '@type': 'Person', name: 'James Rasmussen' }, mainEntityOfPage: abs(pathName), keywords: p.meta.tags || '' };
   write(`blog/${p.meta.slug}/index.html`, articlePage({
-    title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName, jsonld: [ld],
+    title: pageTitle(p.meta), description: p.meta.description, pathName, jsonld: [ld],
     crumbs: `<div class="crumbs"><a href="/">Home</a> / <a href="/blog/">Journal</a></div>`,
     body: `<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>`
   }));
@@ -162,7 +169,7 @@ for (const p of pages) {
   const pathName = `/${p.meta.slug}/`;
   urls.push(pathName);
   write(`${p.meta.slug}/index.html`, articlePage({
-    title: `${p.meta.title} | James Rasmussen`, description: p.meta.description, pathName,
+    title: pageTitle(p.meta), description: p.meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
     body: `<h1>${esc(p.meta.title)}</h1>${p.html}`
@@ -244,8 +251,8 @@ const faqs = [
   ['How do I contact James Rasmussen?', `Call or text ${cfg.phone} or email ${cfg.email}.`]
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-const importMap = `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>`;
-const home = `${head({ title: cfg.title, description: cfg.description, pathName: '/', jsonld: [agent, person, faqLd], extra: importMap })}
+const importMap = `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin><link rel="modulepreload" href="/assets/scene.js"><link rel="modulepreload" href="/assets/bay-world.js">`;
+const home = `${head({ title: cfg.title, description: cfg.metaDescription || cfg.description, pathName: '/', jsonld: [agent, person, faqLd], extra: importMap })}
 <body class="home"><div class="progress" id="progress"></div><canvas id="scene" aria-hidden="true"${cfg.googleMapsKey ? ` data-gkey="${esc(cfg.googleMapsKey)}"` : ''}></canvas><div class="loader" aria-hidden="true"></div>${nav}
 <main>
 <section class="chapter center hero" id="top"><div class="panel in">
@@ -316,7 +323,7 @@ ${cfg.googleMapsKey ? `<script type="module">import(location.search.includes('cl
 write('index.html', home);
 
 // ---------- 404, assets, sitemap, robots, feed, llms.txt ----------
-write('404.html', articlePage({ title: 'Page not found | James Rasmussen', description: 'Page not found.', pathName: '/404', crumbs: '', body: '<h1>Page not found</h1><p>Head back to the <a href="/">home page</a> or the <a href="/blog/">journal</a>.</p>' }));
+write('404.html', articlePage({ title: 'Page not found | James Rasmussen', description: 'Page not found.', pathName: '/404', crumbs: '', body: '<h1>Page not found</h1><p>Head back to the <a href="/">home page</a> or the <a href="/blog/">journal</a>.</p>', noindex: true }));
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
 if (cfg.siteUrl) {
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
