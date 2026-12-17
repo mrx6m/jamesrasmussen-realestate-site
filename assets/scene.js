@@ -243,6 +243,7 @@ for (let i = 0; i < NB * 1.6; i++) {
   pv.set(x, h / 2 + 2, z);
   q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), (rnd() - 0.5) * 0.15);
   m4.compose(pv, q, sc);
+  if (x > -192 && z < -68 && z > -152) continue; // keep the Ghirardelli Square block clear
   if (h > 45 && na < NB) { towersA.setMatrixAt(na++, m4); if (h > 80) tops.push([x, h + 2, z]); }
   else if (nb < NB) towersB.setMatrixAt(nb++, m4);
 }
@@ -318,8 +319,156 @@ const boats = [
   { g: sailboat(1.1), cx: 40, cz: -110, r: 28, sp: 0.04, ph: 0 },
   { g: sailboat(0.9), cx: -10, cz: -160, r: 42, sp: -0.028, ph: 2 },
   { g: sailboat(1.0), cx: 30, cz: 10, r: 36, sp: 0.032, ph: 4 },
-  { g: sailboat(0.8), cx: 140, cz: -60, r: 50, sp: 0.022, ph: 1 }
+  { g: sailboat(0.8), cx: 140, cz: -60, r: 50, sp: 0.022, ph: 1 },
+  { g: sailboat(0.95), cx: 26, cz: 104, r: 18, sp: 0.03, ph: 3 },
+  { g: sailboat(0.85), cx: -44, cz: -14, r: 14, sp: -0.035, ph: 5 },
+  { g: sailboat(1.05), cx: 92, cz: -208, r: 30, sp: 0.026, ph: 0.6 },
+  { g: sailboat(0.9), cx: -58, cz: -186, r: 24, sp: -0.03, ph: 2.6 }
 ];
+
+// ---------- Ghirardelli Square: brick blocks, clock tower and the lit rooftop sign ----------
+function canvasTex(w, h, draw, srgb = true) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const WIN = [];
+const brickMap = canvasTex(256, 256, (c, w, h) => {
+  c.fillStyle = '#7e3426'; c.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 6) for (let x = (y / 6) % 2 ? -6 : 0; x < w; x += 14) {
+    const v = hash(x, y); c.fillStyle = `rgb(${120 + v * 40 | 0},${46 + v * 18 | 0},${34 + v * 12 | 0})`; c.fillRect(x + 1, y + 1, 12, 4);
+  }
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 5; k++) {
+    const x = 14 + k * 48, y = 22 + r * 62, ww = 22, hh = 34;
+    WIN.push([x, y, ww, hh, hash(r * 7 + k, 3) < 0.55]);
+    c.fillStyle = '#d9cbb3'; c.beginPath(); c.moveTo(x - 3, y + hh + 3); c.lineTo(x - 3, y + 8); c.arc(x + ww / 2, y + 8, ww / 2 + 3, Math.PI, 0); c.lineTo(x + ww + 3, y + hh + 3); c.fill();
+    c.fillStyle = '#231d1b'; c.beginPath(); c.moveTo(x, y + hh); c.lineTo(x, y + 8); c.arc(x + ww / 2, y + 8, ww / 2, Math.PI, 0); c.lineTo(x + ww, y + hh); c.fill();
+  }
+});
+const brickGlow = canvasTex(256, 256, (c, w, h) => {
+  c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+  for (const [x, y, ww, hh, lit] of WIN) if (lit) {
+    c.fillStyle = '#ffc77e'; c.beginPath(); c.moveTo(x, y + hh); c.lineTo(x, y + 8); c.arc(x + ww / 2, y + 8, ww / 2, Math.PI, 0); c.lineTo(x + ww, y + hh); c.fill();
+  }
+});
+const ghiMats = [];
+function brickBlock(parent, w, h, d, x, y, z) {
+  const map = brickMap.clone(), em = brickGlow.clone();
+  for (const t of [map, em]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.max(1, Math.round(d / 9)), Math.max(1, Math.round(h / 8))); t.needsUpdate = true; }
+  const m = new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffc77e, emissiveIntensity: 0.05, roughness: 0.88, metalness: 0, envMapIntensity: 0.5 });
+  ghiMats.push(m);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y + h / 2, z); parent.add(b);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.6, d + 0.6), new THREE.MeshStandardMaterial({ color: 0xcfc2ab, roughness: 0.8 }));
+  cap.position.set(x, y + h + 0.3, z); parent.add(cap);
+  return b;
+}
+const ghi = new THREE.Group();
+const slate = new THREE.MeshStandardMaterial({ color: 0x3a3d40, roughness: 0.6, metalness: 0.3 });
+const trim = new THREE.MeshStandardMaterial({ color: 0xd6c9b1, roughness: 0.75 });
+brickBlock(ghi, 13, 15, 46, 0, 0, 0);          // waterfront block that carries the sign
+brickBlock(ghi, 14, 19, 40, -17, 0, -4);       // taller block behind it
+brickBlock(ghi, 12, 11, 16, -2, 0, 31);        // low block at the foot of the tower
+brickBlock(ghi, 16, 13, 18, -16, 0, 30);
+// clock tower
+brickBlock(ghi, 8, 30, 8, -3, 0, 31);
+const belfry = new THREE.Mesh(new THREE.BoxGeometry(8.8, 4.2, 8.8), trim); belfry.position.set(-3, 32.3, 31); ghi.add(belfry);
+const roofT = new THREE.Mesh(new THREE.ConeGeometry(6.6, 9, 4), slate); roofT.rotation.y = Math.PI / 4; roofT.position.set(-3, 38.9, 31); ghi.add(roofT);
+const spireT = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.25, 4, 6), slate); spireT.position.set(-3, 45.4, 31); ghi.add(spireT);
+const clockTex = canvasTex(128, 128, (c, w) => {
+  c.fillStyle = '#f2ead8'; c.beginPath(); c.arc(64, 64, 62, 0, 7); c.fill();
+  c.strokeStyle = '#2a2420'; c.lineWidth = 5; c.stroke();
+  c.lineWidth = 3; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.beginPath(); c.moveTo(64 + Math.cos(a) * 48, 64 + Math.sin(a) * 48); c.lineTo(64 + Math.cos(a) * 56, 64 + Math.sin(a) * 56); c.stroke(); }
+  c.lineWidth = 6; c.beginPath(); c.moveTo(64, 64); c.lineTo(64, 26); c.stroke();
+  c.lineWidth = 4; c.beginPath(); c.moveTo(64, 64); c.lineTo(94, 72); c.stroke();
+});
+const clockMat = new THREE.MeshBasicMaterial({ map: clockTex, transparent: true, color: new THREE.Color(0.8, 0.8, 0.8) });
+for (const [dx, dz, ry] of [[4.45, 0, Math.PI / 2], [0, 4.45, 0], [0, -4.45, Math.PI], [-4.45, 0, -Math.PI / 2]]) {
+  const f = new THREE.Mesh(new THREE.CircleGeometry(2.4, 32), clockMat); f.position.set(-3 + dx, 25.5, 31 + dz); f.rotation.y = ry; ghi.add(f);
+}
+// steel frame and the big white letters, facing the bay
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.6, metalness: 0.6 });
+const SY = 15.6;
+for (let z = -21; z <= 21; z += 3.5) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.25, 9, 0.25), frameMat); p.position.set(3.2, SY + 4.5, z); ghi.add(p); }
+for (const y of [SY + 0.6, SY + 2.8]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 44), frameMat); r.position.set(3.2, y, 0); ghi.add(r); }
+const signTex = canvasTex(1024, 160, (c, w, h) => {
+  c.clearRect(0, 0, w, h);
+  c.fillStyle = '#fff';
+  c.font = 'bold 132px Georgia, "Times New Roman", serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  if ('letterSpacing' in c) c.letterSpacing = '6px';
+  c.fillText('GHIRARDELLI', w / 2, h / 2 + 6, w - 20);
+});
+const signMat = new THREE.MeshBasicMaterial({ map: signTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(1.2, 1.2, 1.2) });
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(42, 6.6), signMat);
+sign.rotation.y = Math.PI / 2; sign.position.set(3.45, SY + 5.6, 0); ghi.add(sign);
+// plaza lamps along the waterfront
+const ghiLamps = [];
+for (let z = -24; z <= 40; z += 4) ghiLamps.push(8.5, 3.4, z);
+const glg = new THREE.BufferGeometry(); glg.setAttribute('position', new THREE.Float32BufferAttribute(ghiLamps, 3));
+ghi.add(new THREE.Points(glg, homeLightMat));
+const plaza = new THREE.Mesh(new THREE.BoxGeometry(22, 2.2, 78), new THREE.MeshStandardMaterial({ color: 0x5b554d, roughness: 0.95 }));
+plaza.position.set(-1, 1.1, 8); ghi.add(plaza);
+ghi.position.set(-152, 2, -112);
+scene.add(ghi);
+
+// ---------- luxury motor yacht ----------
+const yWhite = new THREE.MeshPhysicalMaterial({ color: 0xf7f7f5, roughness: 0.18, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.2 });
+const yGlass = new THREE.MeshStandardMaterial({ color: 0x0c1117, roughness: 0.04, metalness: 0.95, emissive: 0xffd2a0, emissiveIntensity: 0.02, envMapIntensity: 1.6 });
+const yTeak = new THREE.MeshStandardMaterial({ color: 0x9b7653, roughness: 0.7 });
+const yNavy = new THREE.MeshStandardMaterial({ color: 0x14202e, roughness: 0.3, metalness: 0.2 });
+function taper(geo, from, len, amt) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (x > from) { const k = Math.min(1, (x - from) / len); p.setZ(i, p.getZ(i) * (1 - Math.pow(k, 1.7) * amt)); } }
+  geo.computeVertexNormals();
+  return geo;
+}
+function sideProfile(pts, depth, mat, bevel = 0.15) {
+  const s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) s.lineTo(x, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 12, steps: 1 });
+  g.translate(0, 0, -depth / 2);
+  return new THREE.Mesh(g, mat);
+}
+const yacht = new THREE.Group();
+{
+  const hs = new THREE.Shape();
+  hs.moveTo(-15, 2.6); hs.lineTo(-15.2, 0.2); hs.quadraticCurveTo(-14.6, -1.3, -12, -1.4); hs.lineTo(7, -1.4);
+  hs.quadraticCurveTo(13, -1.1, 16.2, 3.2); hs.lineTo(-15, 2.9);
+  const hg = new THREE.ExtrudeGeometry(hs, { depth: 7, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.4, bevelSegments: 3, curveSegments: 18, steps: 6 });
+  hg.translate(0, 0, -3.5);
+  const hull = new THREE.Mesh(taper(hg, 3, 13.5, 0.94), yWhite); yacht.add(hull);
+  const boot = new THREE.Mesh(taper(new THREE.BoxGeometry(24, 0.5, 8.0).translate(-3, 0, 0), 3, 13.5, 0.94), yNavy); boot.position.y = 0.05; yacht.add(boot);
+  const deck = new THREE.Mesh(taper(new THREE.BoxGeometry(29, 0.25, 7.2).translate(0.3, 0, 0), 3, 12.6, 0.92), yTeak); deck.position.y = 3.45; yacht.add(deck);
+  for (const z of [-3.95, 3.95]) { const hw = new THREE.Mesh(new THREE.BoxGeometry(11, 0.55, 0.05), yGlass); hw.position.set(-3, 1.9, z); yacht.add(hw); }
+  const d1 = sideProfile([[-11.5, 3.1], [-11.5, 5.6], [4.2, 5.6], [8.5, 3.1]], 6.2, yWhite); yacht.add(d1);
+  const d2 = sideProfile([[-8.5, 5.6], [-8.5, 7.8], [1.2, 7.8], [4.8, 5.6]], 5.4, yWhite); yacht.add(d2);
+  const d3 = sideProfile([[-6, 7.8], [-6, 9.2], [-0.6, 9.2], [1.6, 7.8]], 4.4, yWhite, 0.1); yacht.add(d3);
+  const w1 = sideProfile([[-10.8, 3.9], [-10.8, 5.0], [5.4, 5.0], [7.1, 3.9]], 6.5, yGlass, 0); yacht.add(w1);
+  const w2 = sideProfile([[-7.8, 6.2], [-7.8, 7.3], [1.8, 7.3], [3.7, 6.2]], 5.7, yGlass, 0); yacht.add(w2);
+  const w3 = sideProfile([[-5.4, 8.25], [-5.4, 8.9], [-0.4, 8.9], [0.9, 8.25]], 4.65, yGlass, 0); yacht.add(w3);
+  const arch = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.4, 3.6), yWhite); arch.position.set(-3.6, 10.4, 0); arch.rotation.z = 0.18; yacht.add(arch);
+  for (const z of [-1.1, 1.1]) { const dome = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), yWhite); dome.position.set(-3.9, 12.0, z); yacht.add(dome); }
+  const swim = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.3, 6.6), yTeak); swim.position.set(-16.2, 0.55, 0); yacht.add(swim);
+}
+const yLights = [];
+for (let x = -10; x <= 6; x += 2) yLights.push(x, 3.4, 3.4, x, 3.4, -3.4);
+yLights.push(-3.6, 11.9, 0);
+const ylg = new THREE.BufferGeometry(); ylg.setAttribute('position', new THREE.Float32BufferAttribute(yLights, 3));
+yacht.add(new THREE.Points(ylg, homeLightMat));
+// soft white wake trailing the stern
+const wakeTex = canvasTex(128, 256, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.beginPath(); c.moveTo(w * 0.32, 0); c.lineTo(w * 0.68, 0); c.lineTo(w, h); c.lineTo(0, h); c.fill();
+  c.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(0,0,0,${hash(i, 1) * 0.6})`; c.fillRect(hash(i, 2) * w, hash(i, 3) * h, 3 + hash(i, 4) * 6, 2 + hash(i, 5) * 5); }
+}, false);
+const wake = new THREE.Mesh(new THREE.PlaneGeometry(9, 46), new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, depthWrite: false, opacity: 0.55, color: 0xdfe6ea }));
+wake.rotation.x = -Math.PI / 2; wake.rotation.z = -Math.PI / 2; wake.position.set(-38, 0.12, 0);
+yacht.add(wake);
+yacht.scale.setScalar(0.8);
+scene.add(yacht);
 
 // ---------- post-processing: bloom, filmic grade, grain, vignette ----------
 const composerRT = new THREE.WebGLRenderTarget(Math.floor(innerWidth * DPR), Math.floor(innerHeight * DPR), { type: THREE.HalfFloatType, samples: mobile ? 0 : 4 });
@@ -405,6 +554,18 @@ function frame() {
   mastLight.color.setScalar(n * 8);
   beaconMat.color.setRGB(Math.sin(t * 2.6) > -0.3 ? 14 : 0.4, 0.6, 0.3);
   bloom.strength = 0.45 + n * 0.5;
+
+  // Ghirardelli sign and windows come up with the city lights; the yacht cruises a slow loop off the waterfront
+  signMat.color.setScalar(1.1 + n * 5.5);
+  clockMat.color.setScalar(0.8 + n * 1.6);
+  for (const m of ghiMats) m.emissiveIntensity = 0.05 + n * 2.2;
+  yGlass.emissiveIntensity = 0.02 + n * 1.4;
+  {
+    const a = 0.8 + t * 0.011;
+    const vx = -Math.sin(a), vz = Math.cos(a);
+    yacht.position.set(-30 + Math.cos(a) * 28, 0.15 + Math.sin(t * 0.9) * 0.08, -88 + Math.sin(a) * 28);
+    yacht.rotation.set(Math.sin(t * 0.7) * 0.012, Math.atan2(-vz, vx), Math.sin(t * 0.55) * 0.015);
+  }
 
   for (const b of boats) {
     const a = b.ph + t * b.sp;

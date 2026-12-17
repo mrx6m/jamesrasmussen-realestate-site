@@ -251,7 +251,7 @@ const home = `${head({ title: cfg.title, description: cfg.description, pathName:
 <section class="chapter center hero" id="top"><div class="panel in">
 <p class="eyebrow">San Francisco Bay Area real estate</p>
 <h1>Real estate,<br><em>from the water up.</em></h1>
-<p class="lede">I'm James Rasmussen, a real estate agent with ${esc(cfg.brokerage)} who is also a licensed ship's captain and a vacation rental operator. I help people buy and sell homes with views of the water and the bay, true waterfront in places like Tiburon and Belvedere, rental properties and homes built around life on the bay.</p>
+<p class="lede">I'm James Rasmussen, a real estate agent with ${esc(cfg.brokerage)}'s San Francisco Beach Street office at Ghirardelli Square. I'm also a licensed USCG 100-Ton Master Captain and a vacation rental operator. I help people buy and sell homes in the Bay Area, and I have a passion for architecture with views of the water and the bay. From downtown to Tiburon, Belvedere and the East Bay, I can help with homes and rental properties built around life on the bay.</p>
 <a class="btn" href="#contact">Speak with James</a><a class="btn ghost" href="/blog/">Read the journal</a>
 <ul class="creds"><li>${esc(cfg.brokerage)} agent, San Francisco</li>${cfg.dre ? `<li>CA DRE #${esc(cfg.dre)}</li>` : ''}<li>USCG 100-ton master captain</li><li>NauticEd sailing instructor</li><li>Vacation rental operator</li></ul>
 <p class="scroll-cue">Scroll to sail in</p></div></section>
