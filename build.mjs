@@ -88,7 +88,7 @@ const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''
 const navLinks = [['/buy/', 'Buy'], ['/sell/', 'Sell'], ...(hoods.length ? [['/neighborhoods/', 'Neighborhoods']] : []), ...(featureHub ? [['/featured-properties/', 'Featured']] : []), ['/minchen-team-sales/', 'Team Sales'], ['/about/', 'About'], ['/blog/', 'Journal'], ['/#contact', 'Contact']];
 const specialtyLinks = [['/water-view-homes/', 'Bay-view homes'], ['/rental-property-investors/', 'Rental investors'], ['/boaters-and-marinas/', 'Boat owners']];
 const aLinks = list => list.map(([h, t]) => `<a href="${h}">${t}</a>`).join('');
-const nav = `<header class="top"><a class="brand" href="/">James Rasmussen<small><img class="cmp-logo" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"><span>San Francisco real estate</span></small></a>
+const nav = `<a class="skip" href="#content">Skip to content</a><header class="top"><a class="brand" href="/">James Rasmussen<small><img class="cmp-logo" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"><span>San Francisco real estate</span></small></a>
 <nav class="main" aria-label="Main">${aLinks(navLinks)}</nav>
 <details class="mnav"><summary>Menu</summary><nav aria-label="Main menu" onclick="if(event.target.closest('a'))this.parentNode.open=false">${aLinks(navLinks.slice(0, -1))}${aLinks(specialtyLinks)}${aLinks(navLinks.slice(-1))}</nav></details></header>`;
 const footer = `<footer class="site"><div class="cols">
@@ -128,6 +128,8 @@ function leadForm(kind, o = {}) {
 }
 const formScript = '<script src="/assets/forms.js" defer></script>';
 const bookingLink = cfg.bookingUrl ? `<a class="btn ghost" href="${esc(cfg.bookingUrl)}" rel="noopener" target="_blank">Pick a time on my calendar</a>` : '';
+// A "Schedule a conversation" block for pages that have no form of their own (posts, team sales, guide hub).
+const talkBlock = (heading, topic = '') => `<section class="form-block" id="talk"><h2>${esc(heading)}</h2>${leadForm('conversation', { topic })}${bookingLink}</section>`;
 
 // Google Ads conversion tag: counts calls and emails from people who clicked an ad.
 // Ad personalization signals are off, so the tag measures conversions only (no remarketing).
@@ -214,7 +216,7 @@ function pageTitle(m) {
   return m.title.length > 52 ? m.title : `${m.title} | James Rasmussen`;
 }
 function articlePage({ title, description, pathName, crumbs, body, jsonld, noindex, wide = false }) {
-  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
+  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
 }
 const urls = ['/'];
 
@@ -225,7 +227,7 @@ for (const p of posts) {
   write(`blog/${p.meta.slug}/index.html`, articlePage({
     title: pageTitle(p.meta), description: p.meta.description, pathName, jsonld: [ld],
     crumbs: `<div class="crumbs"><a href="/">Home</a> / <a href="/blog/">Journal</a></div>`,
-    body: `<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>`
+    body: `<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>${talkBlock('Questions about buying or selling?')}`
   }));
 }
 urls.push('/blog/');
@@ -288,7 +290,8 @@ for (const p of pages) {
 <h2>All sales by area</h2>
 ${cities.map(c => `<details class="sale-city"${c.list.length >= 20 ? ' open' : ''}><summary>${esc(c.city)} <small>${c.list.length} ${c.list.length === 1 ? 'sale' : 'sales'} - ${short(c.sum)}</small></summary><ul class="sale-list">${c.list.map(r => `<li>${th(r)}<span>${esc(r.street)}</span><b>${usd(r.price)}</b></li>`).join('')}</ul></details>`).join('\n')}
 <p class="small">These are the Minchen Team's combined past sales (Steven Minchen, CA DRE #01367542, and Kelly Minchen, CA DRE #01811086). James Rasmussen is a member of the team. Some sales closed while team members were at earlier brokerages.</p>
-<p class="small">Thinking about buying or selling? <a href="/sell/">Request a free home valuation</a>, <a href="/#contact">schedule a conversation</a>, or call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a>.</p>`;
+<p class="small">Thinking about buying or selling? <a href="/sell/">Request a free home valuation</a>, <a href="/#contact">schedule a conversation</a>, or call or text <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a>.</p>
+${talkBlock('Work with the team')}`;
   write('minchen-team-sales/index.html', articlePage({
     title: 'Minchen Team sales | James Rasmussen, Compass', description: pages[pages.length - 1].meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Minchen Team sales', description: pages[pages.length - 1].meta.description, about: { '@id': abs('/#agent') } }],
@@ -328,7 +331,8 @@ ${guideNext(p)}
     title: 'San Francisco neighborhood guides | James Rasmussen', description: 'Guides to San Francisco neighborhoods and nearby communities for home buyers and sellers: housing, streets, parks, getting around and what to check before you buy.', pathName: '/neighborhoods/',
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
     body: `<h1>Neighborhood guides</h1><p>Written for buyers and sellers: what the homes are like, what's nearby, and what to check before you make an offer. I add guides one at a time, so each one is worth reading.</p>
-${Object.entries(groups).map(([area, list]) => `<h2>${esc(area)}</h2><div class="posts">${list.map(p => `<a class="post-card" href="/neighborhoods/${p.meta.slug}/">${p.meta.draft === 'true' ? '<time>Draft</time>' : ''}<strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.intro || p.meta.description)}</span></a>`).join('')}</div>`).join('\n')}`
+${Object.entries(groups).map(([area, list]) => `<h2>${esc(area)}</h2><div class="posts">${list.map(p => `<a class="post-card" href="/neighborhoods/${p.meta.slug}/">${p.meta.draft === 'true' ? '<time>Draft</time>' : ''}<strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.intro || p.meta.description)}</span></a>`).join('')}</div>`).join('\n')}
+${talkBlock('Looking in one of these neighborhoods?', 'Buying')}`
   }));
 }
 
@@ -405,7 +409,7 @@ const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity
 const importMap = `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin><link rel="modulepreload" href="/assets/scene.js"><link rel="modulepreload" href="/assets/bay-world.js">`;
 const home = `${head({ title: cfg.title, description: cfg.metaDescription || cfg.description, pathName: '/', jsonld: [agent, person, faqLd], extra: importMap })}
 <body class="home"><script>/* holiday touches by the visitor's date: lights Dec 1 to Jan 2, fireworks Dec 26 to Jan 2; ?season=xmas|newyear|off to look ahead */(function(){var q=(location.search.match(/[?&]season=(xmas|newyear|off)(?![a-z])/)||[])[1],d=new Date(),m=d.getMonth(),n=d.getDate();document.documentElement.dataset.season=q?(q==='off'?'':q):m===11&&n<=25?'xmas':(m===11&&n>=26)||(m===0&&n<=2)?'newyear':'';})();</script><div class="progress" id="progress"></div><canvas id="scene" aria-hidden="true"${cfg.googleMapsKey ? ` data-gkey="${esc(cfg.googleMapsKey)}"` : ''}></canvas><div class="loader" aria-hidden="true"></div>${nav}
-<main>
+<main id="content" tabindex="-1">
 <section class="chapter center hero" id="top"><div class="panel in">
 <img class="portrait hero-portrait" src="/assets/james-rasmussen-240.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="240" height="257" fetchpriority="high">
 <p class="season-note" id="season-note" hidden></p><script>(function(){var s=document.documentElement.dataset.season,e=document.getElementById('season-note'),t={xmas:'Happy holidays from Ghirardelli Square',newyear:'Happy New Year from San Francisco'}[s];if(t){e.textContent=t;e.hidden=false;}})();</script>

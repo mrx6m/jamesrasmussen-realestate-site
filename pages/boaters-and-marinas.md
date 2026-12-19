@@ -2,6 +2,9 @@
 title: Homes for boat owners - San Francisco Bay Area
 description: Finding a Bay Area home that works for a sailor or boat owner, from an agent who is a USCG 100-ton master captain and NauticEd sailing instructor.
 slug: boaters-and-marinas
+form: conversation
+formTopic: Buying
+formHeading: Talk about a home near the water
 ---
 If your boat is part of how you live, your home search should account for it. I'm a U.S. Coast Guard licensed 100-ton master captain and a NauticEd sailing instructor, and I sell real estate in the San Francisco Bay Area with Compass.
 

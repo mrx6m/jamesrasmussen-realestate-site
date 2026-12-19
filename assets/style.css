@@ -220,3 +220,11 @@ form.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidde
 .season-note::before,.season-note::after{margin:0 .4em}
 .guide-links{gap:.45rem 1.1rem}
 }
+/* polish Dec 19: skip link, calmer line breaks, selection colour */
+.skip{position:fixed;left:1rem;top:-4rem;z-index:40;padding:.7rem 1.2rem;background:var(--ink);color:#0b0d10;font-size:.85rem;letter-spacing:.04em;text-decoration:none;transition:top .2s}
+.skip:focus{top:1rem;color:#0b0d10}
+main:focus{outline:none}
+h1,h2,h3,.lede,summary,.post-card strong{text-wrap:balance}
+.article p,.article li,.panel p,details p{text-wrap:pretty}
+::selection{background:rgba(220,198,160,.85);color:#0b0d10}
+.stats,.price,table{font-variant-numeric:lining-nums tabular-nums}

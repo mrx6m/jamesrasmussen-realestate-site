@@ -2,6 +2,9 @@
 title: Real estate for rental property investors in the Bay Area
 description: Buying Bay Area investment property with an agent who has operated vacation rentals and charters for years.
 slug: rental-property-investors
+form: conversation
+formTopic: Investing
+formHeading: Talk through an investment property
 ---
 I've spent close to 20 years around real estate, vacation rentals and charter operations. That means I look at a property the way an operator does: what it costs to run, what the rules allow, and what guests or tenants will actually pay for.
 

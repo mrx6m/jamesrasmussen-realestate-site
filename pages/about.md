@@ -2,6 +2,8 @@
 title: About James Rasmussen
 description: James Rasmussen is a San Francisco Bay Area real estate agent with Compass, a USCG 100-ton master captain, a NauticEd sailing instructor and a vacation rental operator.
 slug: about
+form: conversation
+formHeading: Get in touch
 ---
 I'm James Rasmussen, a real estate agent based in San Francisco with Compass. I've worked for about 20 years across real estate, vacation rentals, charter operations and technology.
 

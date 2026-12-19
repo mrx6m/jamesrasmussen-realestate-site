@@ -3,6 +3,9 @@ title: Water-view and bay-view homes in the San Francisco Bay Area
 description: Water-view and bay-view homes around San Francisco and San Rafael, plus true waterfront in Tiburon and Belvedere, with an agent who is a USCG master captain.
 seoTitle: Water-view and bay-view homes in the Bay Area | James Rasmussen
 slug: water-view-homes
+form: conversation
+formTopic: Buying
+formHeading: Talk about a bay-view home
 ---
 Around San Francisco, most people who want to live by the water are really looking for a home that looks at it. Homes right on the shoreline are rare here. Homes with a view of the bay, the Golden Gate or the city across the water are where most of the choice is. I'm a California real estate agent with Compass and a U.S. Coast Guard licensed 100-ton master captain, and I help buyers and sellers with both.
 
