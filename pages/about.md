@@ -16,7 +16,9 @@ I'm James Rasmussen, a real estate agent based in San Francisco with Compass. I'
 
 ## Who I work with
 
-- Buyers and sellers of [water-view and waterfront homes](/water-view-homes/)
+I help buyers and sellers of every kind of home in San Francisco: condos, single-family homes, TICs and small multi-unit buildings, in every neighborhood. A few areas where I bring extra depth:
+
+- Homes with a view, and [waterfront homes](/water-view-homes/), which are a personal passion
 - [Rental property investors](/rental-property-investors/)
 - [Boat owners and sailors](/boaters-and-marinas/) looking for a home that fits their life on the water
 

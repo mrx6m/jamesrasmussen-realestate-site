@@ -232,10 +232,10 @@ for (const p of posts) {
 }
 urls.push('/blog/');
 write('blog/index.html', articlePage({
-  title: 'Journal | James Rasmussen, Bay Area real estate', description: 'Articles for Bay Area home buyers and owners: water-view homes, estate management, smart home technology, rental investing and buying as a boat owner.', pathName: '/blog/',
+  title: 'Journal | James Rasmussen, Bay Area real estate', description: 'Articles for San Francisco and Bay Area home buyers and owners: buying and selling, running a home well, smart home technology, rental investing, view homes and life on the bay.', pathName: '/blog/',
   jsonld: [{ '@context': 'https://schema.org', '@type': 'Blog', name: 'James Rasmussen - Journal', author: { '@id': abs('/#person') } }],
   crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
-  body: `<h1>Journal</h1><p>Notes for San Francisco buyers and owners: water-view homes, running a home well, smart home technology, rental investing and life on the bay.</p><div class="posts">${posts.map(card).join('')}</div>`
+  body: `<h1>Journal</h1><p>Notes for San Francisco buyers and owners: buying and selling, running a home well, smart home technology, rental investing, view homes and life on the bay.</p><div class="posts">${posts.map(card).join('')}</div>`
 }));
 
 // ---------- niche pages ----------
@@ -441,8 +441,8 @@ ${hoods.length ? `
 <a class="btn ghost" href="/neighborhoods/">All neighborhood guides</a></div></section>
 ` : ''}
 <section class="chapter" id="views"><div class="panel">
-<p class="eyebrow">Specialty: view homes</p><h2>The view sells it. Know what you're buying.</h2>
-<p>Around San Francisco, living by the water usually means living with a view of it. I look at a view home the way a captain reads the bay: which rooms see the water, what could block it later, and how fog, light and wind change it through the day.</p>
+<p class="eyebrow">A passion: view homes</p><h2>The view sells it. Know what you're buying.</h2>
+<p>I work with every kind of home in San Francisco. Views and the water are where I bring extra depth. Around San Francisco, living by the water usually means living with a view of it. I look at a view home the way a captain reads the bay: which rooms see the water, what could block it later, and how fog, light and wind change it through the day.</p>
 <ul><li>Which rooms see the water, and what protects that view</li><li>Fog, light and afternoon wind, seen at more than one time of day</li><li>True waterfront in Tiburon and Belvedere: docks, seawalls, flood risk and permits</li></ul>
 <a class="btn ghost" href="/water-view-homes/">Bay-view homes</a></div></section>
 
@@ -504,7 +504,7 @@ if (cfg.siteUrl) {
 } else {
   write('robots.txt', 'User-agent: *\nAllow: /\n');
 }
-write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>James Rasmussen - Journal</title><link>${abs('/blog/')}</link><description>Bay Area water-view and waterfront homes, investing and boating real estate notes.</description>${posts.map(p => `<item><title>${esc(p.meta.title)}</title><link>${abs('/blog/' + p.meta.slug + '/')}</link><guid>${abs('/blog/' + p.meta.slug + '/')}</guid><pubDate>${new Date(p.meta.date + 'T16:00:00Z').toUTCString()}</pubDate><description>${esc(p.meta.description)}</description></item>`).join('')}</channel></rss>`);
+write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>James Rasmussen - Journal</title><link>${abs('/blog/')}</link><description>San Francisco and Bay Area real estate notes for buyers, sellers, owners and investors.</description>${posts.map(p => `<item><title>${esc(p.meta.title)}</title><link>${abs('/blog/' + p.meta.slug + '/')}</link><guid>${abs('/blog/' + p.meta.slug + '/')}</guid><pubDate>${new Date(p.meta.date + 'T16:00:00Z').toUTCString()}</pubDate><description>${esc(p.meta.description)}</description></item>`).join('')}</channel></rss>`);
 write('llms.txt', `# James Rasmussen - San Francisco Bay Area real estate\n\n> ${cfg.description}\n\n- Brokerage: ${cfg.brokerage}\n${cfg.dre ? `- California DRE license: #${cfg.dre}\n` : ''}- ${cfg.licensedStates}\n- Credentials: USCG 100-ton master captain; NauticEd sailing instructor; vacation rental operator\n- Areas: ${cfg.areasServed.join(', ')}\n- Contact: ${cfg.phone}, ${cfg.email}\n\n## Pages\n${pages.map(p => `- [${p.meta.title}](${abs('/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}${hoods.some(h => h.meta.draft !== 'true') ? `\n\n## Neighborhood guides\n${hoods.filter(h => h.meta.draft !== 'true').map(h => `- [${h.meta.title}](${abs('/neighborhoods/' + h.meta.slug + '/')}): ${h.meta.description}`).join('\n')}` : ''}\n\n## Services\n- [Free home valuation and selling strategy](${abs('/sell/#valuation')}): a free, no-obligation valuation and strategy discussion for San Francisco sellers\n- [Schedule a conversation](${abs('/#contact')}): buyers and sellers\n\n## Journal\n${posts.map(p => `- [${p.meta.title}](${abs('/blog/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}\n`);
 if (!cfg.dre) console.warn('WARNING: DRE license number missing in config.json - required before going live.');
 console.log(`Built ${urls.length} pages, ${posts.length} posts -> dist/`);

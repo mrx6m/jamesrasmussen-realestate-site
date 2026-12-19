@@ -54,8 +54,11 @@ Publishing a post: add the Markdown file here, then redeploy. Posts go public on
 - Commits: don't author commits as James or anyone else to get past Netlify's contributor limit. Commit under your own identity.
 - Still open: confirm office address (891 Beach St) and Compass Marketing written approval. James OK'd both articles by choosing to go live with them. Never invent sales, reviews, testimonials or stats. LinkedIn stays off the site. No Compass office phone line on the site (James, Dec 17); his own phone and email are the contacts.
 
+- RULE (James, Dec 19; any-SF-home wording live Dec 19 evening): James works with ANY home in San Francisco. Views and waterfront are his passion, not his limit. Never write copy, titles, meta or ads that suggest he only works with view or waterfront homes; lead with San Francisco homes broadly and present views as a highlight.
 - Dec 19 deploy (James asked): every page now has a lead form except the Journal list, privacy and thanks pages. water-view-homes, about, boaters-and-marinas and rental-property-investors use front matter `form: conversation`; blog posts, Minchen Team sales and the neighborhood hub get `talkBlock()` in build.mjs. Google Ads now lands on /buy/, /neighborhoods/tiburon-belvedere/ and / (all with forms).
 - Polish Dec 19 (design only, pushed with the Dec 19 deploy): "Skip to content" link on every page (shows on keyboard focus, jumps to main#content), headlines and ledes use balanced line breaks, body text avoids lone last words, champagne text selection, tabular numbers in stats. Keep them.
+
+- Daily polish Dec 19 PM (pushed with the Dec 19 evening deploy): article and page links get a thin champagne underline that brightens on hover; post bylines sit above a fine rule; the opening paragraph of each article and page is a touch larger. CSS only, end of style.css. Keep them.
 
 ## Daily polish (how it runs, Dec 19)
 The scheduled routine "Daily realtor website polish" (trig_01AbQmJSU5UCDV83HjgWgxCT, 2:37 PM PT daily until about Dec 31) runs in a sandbox with no project folder and no GitHub access, which is why its Dec 18 run found no files. So the routine only wakes James's task "Get the daily site polish working again" (task u488f281e09b562c198361b2a362d0e34); that task's thread has this folder and does the work:

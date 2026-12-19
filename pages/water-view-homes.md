@@ -5,9 +5,11 @@ seoTitle: Water-view and bay-view homes in the Bay Area | James Rasmussen
 slug: water-view-homes
 form: conversation
 formTopic: Buying
-formHeading: Talk about a bay-view home
+formHeading: Talk about your San Francisco home search
 ---
 Around San Francisco, most people who want to live by the water are really looking for a home that looks at it. Homes right on the shoreline are rare here. Homes with a view of the bay, the Golden Gate or the city across the water are where most of the choice is. I'm a California real estate agent with Compass and a U.S. Coast Guard licensed 100-ton master captain, and I help buyers and sellers with both.
+
+I work with buyers and sellers of every kind of home in San Francisco, with or without a view. Views and the water are a passion of mine, so this page covers what I look for when a view is part of the plan.
 
 ## Water-view and bay-view homes
 
