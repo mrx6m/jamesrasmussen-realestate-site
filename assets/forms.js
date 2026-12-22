@@ -1,7 +1,7 @@
 // Lead forms: post to Netlify Forms; if that fails (form detection off, offline, or the private preview),
 // open the visitor's email app addressed to James with everything they typed, so no inquiry is lost.
 (function () {
-  var LABELS = { name: 'Name', email: 'Email', phone: 'Phone', address: 'Property address', home_type: 'Type of home', timing: 'Thinking of selling', topic: 'I am', best_time: 'Best times to talk', property: 'Property', message: 'Message' };
+  var LABELS = { name: 'Name', email: 'Email', phone: 'Phone', address: 'Property address', home_type: 'Type of home', timing: 'Thinking of selling', topic: 'I am', best_time: 'Best times to talk', property: 'Property', estimate: 'Estimate', message: 'Message' };
   function conv(f) { if (window.gtag && f.dataset.conv) window.gtag('event', 'conversion', { send_to: f.dataset.conv }); }
   document.querySelectorAll('form.lead').forEach(function (f) {
     f.addEventListener('submit', function (e) {

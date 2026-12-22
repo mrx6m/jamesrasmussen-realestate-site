@@ -58,11 +58,11 @@ const PREVIEW = process.env.PREVIEW === '1';
 // Minchen Team sales (data/minchen-team-sales.tsv). Always credited to the team, never to James alone.
 const teamSales = fs.readFileSync(path.join(root, 'data', 'minchen-team-sales.tsv'), 'utf8').trim().split('\n').map(l => {
   const [price, addr] = l.split('\t');
-  const m = addr.match(/^(.*),\s*([^,]+),\s*CA\s*\d{5}$/);
+  const m = addr.match(/^(.*),\s*([^,]+),\s*CA\s*(\d{5})$/);
   const street = m ? m[1] : addr;
   const slug = street.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const thumb = fs.existsSync(path.join(root, 'assets', 'sales', 'thumbs', slug + '.jpg')) ? `/assets/sales/thumbs/${slug}.jpg` : '';
-  return { price: +price, street, city: m ? m[2].trim() : 'Other', thumb };
+  return { price: +price, street, city: m ? m[2].trim() : 'Other', zip: m ? m[3] : '', thumb };
 });
 const teamTotal = teamSales.reduce((a, r) => a + r.price, 0);
 const shortUsd = n => n >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e8 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : '$' + n.toLocaleString('en-US');
@@ -86,7 +86,9 @@ const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE 
 const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
 // Main menu: San Francisco buying and selling first; the specialties (views, investors, boaters) sit in the phone menu and footer.
 const navLinks = [['/buy/', 'Buy'], ['/sell/', 'Sell'], ...(hoods.length ? [['/neighborhoods/', 'Neighborhoods']] : []), ...(featureHub ? [['/featured-properties/', 'Featured']] : []), ['/minchen-team-sales/', 'Team Sales'], ['/about/', 'About'], ['/blog/', 'Journal'], ['/#contact', 'Contact']];
-const specialtyLinks = [['/water-view-homes/', 'Bay-view homes'], ['/rental-property-investors/', 'Rental investors'], ['/boaters-and-marinas/', 'Boat owners']];
+// Compass Sports and Entertainment hub (pages/sports-and-entertainment.md) joins the Specialties links once it's built.
+const seHubBuilt = (() => { const f = path.join(root, 'pages', 'sports-and-entertainment.md'); return fs.existsSync(f) && (parse(f).meta.draft !== 'true' || PREVIEW); })();
+const specialtyLinks = [['/water-view-homes/', 'Bay-view homes'], ['/rental-property-investors/', 'Rental investors'], ['/boaters-and-marinas/', 'Boat owners'], ...(seHubBuilt ? [['/sports-and-entertainment/', 'Sports and entertainment']] : [])];
 const aLinks = list => list.map(([h, t]) => `<a href="${h}">${t}</a>`).join('');
 const nav = `<a class="skip" href="#content">Skip to content</a><header class="top"><a class="brand" href="/">James Rasmussen<small><img class="cmp-logo" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"><span>San Francisco real estate</span></small></a>
 <nav class="main" aria-label="Main">${aLinks(navLinks)}</nav>
@@ -113,6 +115,10 @@ const leadForms = {
 <div class="row">${opt('home_type', 'Type of home', ['Single-family home', 'Condo', 'TIC', '2 to 4 units', '5+ units', 'Other'])}${opt('timing', 'Thinking of selling', ['Within 3 months', 'In 3 to 6 months', 'In 6 to 12 months', 'Just curious for now'])}</div>` },
   conversation: { title: 'Request to schedule a conversation', button: 'Request a conversation', fields: o => `
 <div class="row">${opt('topic', 'I am', ['Buying', 'Selling', 'Buying and selling', 'Investing', 'Something else'], o.topic)}${field('best_time', 'Best days or times to talk', 'text', 'placeholder="e.g. weekday evenings"')}</div>` },
+  // Seller net sheet (/seller-net-sheet/): assets/net-sheet.js fills the hidden "estimate" field with the visitor's numbers.
+  netsheet: { title: 'Seller net sheet request', button: 'Email me the full estimate', fields: () => `
+<div class="row">${field('address', 'Property address', 'text', 'autocomplete="street-address" required')}</div>
+<input type="hidden" name="estimate" value="">` },
   property: { title: 'Question about a featured property', button: 'Send my question', fields: o => `<input type="hidden" name="property" value="${esc(o.property || '')}">` }
 };
 function leadForm(kind, o = {}) {
@@ -189,10 +195,10 @@ const person = {
 // ---------- posts ----------
 const posts = fs.readdirSync(path.join(root, 'posts')).filter(f => f.endsWith('.md'))
   .map(f => parse(path.join(root, 'posts', f)))
-  .filter(p => p.meta.draft !== 'true')
+  .filter(p => p.meta.draft !== 'true' || PREVIEW) // drafts show only in the private preview, with a banner
   .sort((a, b) => (b.meta.date || '').localeCompare(a.meta.date || ''));
 const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-const card = p => `<a class="post-card" href="/blog/${p.meta.slug}/"><time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time><strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.description)}</span></a>`;
+const card = p => `<a class="post-card" href="/blog/${p.meta.slug}/"><time datetime="${p.meta.date}">${p.meta.draft === 'true' ? 'Draft - ' : ''}${fmtDate(p.meta.date)}</time><strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.description)}</span></a>`;
 
 function relLink(fromRel, target) {
   let [p, hash] = target.split('#');
@@ -216,18 +222,21 @@ function pageTitle(m) {
   return m.title.length > 52 ? m.title : `${m.title} | James Rasmussen`;
 }
 function articlePage({ title, description, pathName, crumbs, body, jsonld, noindex, wide = false }) {
-  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
+  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('id="net-sheet"') ? '<script src="/assets/net-sheet.js" defer></script>' : ''}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
 }
 const urls = ['/'];
+// Seller posts (tags include "sellers") point to the net sheet once its page is built (published, or any page in the preview).
+const netSheetBuilt = (() => { const f = path.join(root, 'pages', 'seller-net-sheet.md'); return fs.existsSync(f) && (parse(f).meta.draft !== 'true' || PREVIEW); })();
+const postSellerCta = p => netSheetBuilt && /\bsellers\b/.test(p.meta.tags || '') ? `<aside class="tool-cta"><strong>Run your own numbers</strong><span>The seller net sheet works out transfer tax, commission and closing costs for your price.</span><a class="btn ghost" href="/seller-net-sheet/">Estimate my net proceeds</a></aside>` : '';
 
 for (const p of posts) {
   const pathName = `/blog/${p.meta.slug}/`;
   urls.push(pathName);
   const ld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: p.meta.date, dateModified: p.meta.date, author: { '@id': abs('/#person'), '@type': 'Person', name: 'James Rasmussen' }, mainEntityOfPage: abs(pathName), keywords: p.meta.tags || '' };
   write(`blog/${p.meta.slug}/index.html`, articlePage({
-    title: pageTitle(p.meta), description: p.meta.description, pathName, jsonld: [ld],
+    title: pageTitle(p.meta), description: p.meta.description, pathName, jsonld: [ld], noindex: p.meta.draft === 'true',
     crumbs: `<div class="crumbs"><a href="/">Home</a> / <a href="/blog/">Journal</a></div>`,
-    body: `<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>${talkBlock('Questions about buying or selling?')}`
+    body: `${draftBanner(p.meta)}<article><h1>${esc(p.meta.title)}</h1><p class="meta">By James Rasmussen, ${esc(cfg.brokerage)} - <time datetime="${p.meta.date}">${fmtDate(p.meta.date)}</time></p>${p.html}</article>${postSellerCta(p)}${talkBlock('Questions about buying or selling?')}`
   }));
 }
 urls.push('/blog/');
@@ -241,6 +250,59 @@ write('blog/index.html', articlePage({
 // ---------- niche pages ----------
 const pages = fs.readdirSync(path.join(root, 'pages')).filter(f => f.endsWith('.md')).map(f => parse(path.join(root, 'pages', f)))
   .filter(p => p.meta.draft !== 'true' || PREVIEW);
+// Optional seller pages (drafts until James OKs them). Links to them appear only where the page itself is built.
+const pageOn = slug => pages.some(p => p.meta.slug === slug);
+const netSheetCta = () => pageOn('seller-net-sheet') ? `<aside class="tool-cta"><strong>What would you walk away with?</strong><span>Enter a price and your loan payoff to see San Francisco transfer tax, commission and closing costs in one place.</span><a class="btn ghost" href="/seller-net-sheet/">Estimate my net proceeds</a></aside>` : '';
+const sellPlanCta = () => pageOn('how-id-sell-your-home') ? `<aside class="tool-cta"><strong>How I'd sell your home</strong><span>Preparation, pricing, a staged launch through Compass and the offer strategy, step by step.</span><a class="btn ghost" href="/how-id-sell-your-home/">See the plan</a></aside>` : '';
+// "tool: faq": each "## Question" heading and the text under it (up to the next heading) become FAQPage schema.
+function faqSchema(src) {
+  const plain = t => t.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/^[-*]\s+|^\d+\.\s+/gm, '').replace(/\s+/g, ' ').trim();
+  const items = src.split(/^## /m).slice(1).map(b => { const i = b.indexOf('\n'); return [b.slice(0, i).trim(), plain(b.slice(i + 1))]; }).filter(([q, a]) => q.endsWith('?') && a);
+  return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+}
+const sellerMore = () => { const l = [['seller-prep-checklist', 'Seller prep checklist'], ['seller-faq', 'Seller FAQ']].filter(([slug]) => pageOn(slug)); return l.length ? `<p class="small">More for sellers: ${l.map(([slug, t]) => `<a href="/${slug}/">${t}</a>`).join(' and ')}.</p>` : ''; };
+// Client reviews (data/reviews.json): copied word for word from James's own past client reviews, with the reviewer's
+// name as it was shown ("Client" where only an account number was shown). James: no dates or locations shown on the site,
+// so date and context in the JSON are a record only. Shown only once the client-reviews page is built.
+const reviews = JSON.parse(fs.readFileSync(path.join(root, 'data', 'reviews.json'), 'utf8'));
+const reviewHtml = r => `<blockquote class="review"><p class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</p><p>${esc(r.text)}</p><footer>${esc(r.name)}</footer></blockquote>`;
+const reviewsAll = () => `<div class="reviews">${reviews.map(reviewHtml).join('')}</div>`;
+const reviewQuote = (i = 0) => pageOn('client-reviews') ? `<aside class="review-aside"><p class="eyebrow">From a past client</p>${reviewHtml(reviews[i])}<a href="/client-reviews/">Read all ${reviews.length} reviews</a></aside>` : '';
+// "[[se-articles]]" on a page lists every post tagged "sports and entertainment", newest first, so the hub updates itself.
+const seArticles = () => { const l = posts.filter(x => /sports and entertainment/i.test(x.meta.tags || '')); return l.length ? `<div class="posts">${l.map(card).join('')}</div>` : '<p>New articles are on the way.</p>'; };
+// "tool: net-sheet" adds the seller net sheet calculator; "tool: team-results" adds Minchen Team results by area.
+const netSheetHtml = `<section class="net-sheet" id="net-sheet" aria-label="Seller net sheet calculator">
+<div class="row"><label>Expected sale price<input id="ns-price" inputmode="numeric" data-money placeholder="e.g. 1,500,000" autocomplete="off"></label>
+<label>Mortgage and line of credit payoff<input id="ns-payoff" inputmode="numeric" data-money placeholder="e.g. 600,000" autocomplete="off"></label></div>
+<div class="row"><label>Commission <small>(total %, set in your listing agreement)</small><input id="ns-commission" inputmode="decimal" value="5" autocomplete="off"></label>
+<label>Title and escrow fees <small>(ask your escrow officer)</small><input id="ns-escrow" inputmode="numeric" data-money placeholder="Enter a quote" autocomplete="off"></label></div>
+<div class="row"><label>Prorated property tax <small>(optional)</small><input id="ns-proptax" inputmode="numeric" data-money placeholder="0" autocomplete="off"></label>
+<label>Repairs, credits and other costs <small>(optional)</small><input id="ns-other" inputmode="numeric" data-money placeholder="0" autocomplete="off"></label></div>
+<label class="check"><input type="checkbox" id="ns-seller-tt" checked> I'm paying the San Francisco transfer tax (the usual local custom; it can be negotiated)</label>
+<div id="ns-result" hidden><table class="ns-table"><tbody id="ns-table"></tbody></table><p class="ns-line" id="ns-line" hidden></p></div>
+<p class="small">This is an estimate for planning, not legal, tax or financial advice, and not an offer or a guarantee. Transfer tax rates are from sf.gov as of December 2026 and can change. Your escrow officer prepares the final figures. Nothing you type here is saved or sent unless you use the form below.</p>
+</section>`;
+function teamResultsHtml() {
+  const usd = n => '$' + n.toLocaleString('en-US');
+  const sum = list => ({ n: list.length, total: list.reduce((a, r) => a + r.price, 0), top: Math.max(...list.map(r => r.price)) });
+  const sf = teamSales.filter(r => r.city === 'San Francisco');
+  const byZip = {};
+  for (const r of sf) (byZip[r.zip] ||= []).push(r);
+  const zips = Object.entries(byZip).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const bigZips = zips.filter(([, l]) => l.length >= 3), smallZips = zips.filter(([, l]) => l.length < 3);
+  const rest = teamSales.filter(r => r.city !== 'San Francisco');
+  const byCity = {};
+  for (const r of rest) (byCity[r.city] ||= []).push(r);
+  const cities = Object.entries(byCity).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const bigCities = cities.filter(([, l]) => l.length >= 5), smallCities = cities.filter(([, l]) => l.length < 5);
+  const row = (label, list) => { const s = sum(list); return `<tr><th scope="row">${esc(label)}</th><td>${s.n}</td><td>${shortUsd(s.total)}</td><td>${usd(s.top)}</td></tr>`; };
+  const table = (rows) => `<table class="results"><thead><tr><th scope="col">Area</th><th scope="col">Homes sold</th><th scope="col">Total</th><th scope="col">Top sale</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<h3>San Francisco, by ZIP code</h3>
+${table(bigZips.map(([z, l]) => row(z, l)).join('') + (smallZips.length ? row(`Other San Francisco ZIP codes (${smallZips.length})`, smallZips.flatMap(([, l]) => l)) : '') + row('All of San Francisco', sf))}
+<h3>Outside San Francisco</h3>
+${table(bigCities.map(([c, l]) => row(c, l)).join('') + (smallCities.length ? row(`Other cities (${smallCities.length})`, smallCities.flatMap(([, l]) => l)) : ''))}
+<p class="small">These are the Minchen Team's combined past sales (Steven Minchen, CA DRE #01367542, and Kelly Minchen, CA DRE #01811086), from the past-sales lists on their Compass profiles. James Rasmussen is a member of the team. They are not James's own sales, and some closed while team members were at earlier brokerages. See every sale on the <a href="/minchen-team-sales/">Minchen Team sales</a> page.</p>`;
+}
 // "form: valuation" or "form: conversation" (optional "formTopic: Buying") in a page's front matter adds that form at the end,
 // under the heading in "formHeading".
 for (const p of pages) {
@@ -249,10 +311,11 @@ for (const p of pages) {
   write(`${p.meta.slug}/index.html`, articlePage({
     title: pageTitle(p.meta), description: p.meta.description, pathName,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@id': abs('/#agent') } }, p.meta.slug === 'about' ? person : agent,
+      ...(p.meta.tool === 'faq' ? [faqSchema(p.body)] : []),
       ...(p.meta.form === 'valuation' ? [{ '@context': 'https://schema.org', '@type': 'Service', name: 'Free home valuation and selling strategy', serviceType: 'Home valuation', url: abs(pathName + '#valuation'), provider: { '@id': abs('/#agent') }, areaServed: cfg.areasServed, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free, no obligation' } }] : [])],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
     noindex: p.meta.draft === 'true',
-    body: `${draftBanner(p.meta)}<h1>${esc(p.meta.title)}</h1>${p.html}${p.meta.form ? `<section class="form-block" id="${p.meta.form === 'valuation' ? 'valuation' : 'talk'}"><h2>${esc(p.meta.formHeading || 'Get in touch')}</h2>${leadForm(p.meta.form, { topic: p.meta.formTopic })}${p.meta.form === 'conversation' ? bookingLink : ''}</section>` : ''}`
+    body: `${draftBanner(p.meta)}<h1>${esc(p.meta.title)}</h1>${p.html.replace('<p>[[team-results]]</p>', p.meta.tool === 'team-results' ? teamResultsHtml() : '').replace('<p>[[se-articles]]</p>', seArticles()).replace('<p>[[reviews]]</p>', reviewsAll())}${p.meta.tool === 'net-sheet' ? netSheetHtml : ''}${p.meta.slug === 'sell' ? reviewQuote(0) + netSheetCta() + sellPlanCta() + sellerMore() : ''}${p.meta.slug === 'home-value' ? reviewQuote(0) : ''}${p.meta.slug === 'how-id-sell-your-home' ? netSheetCta() : ''}${p.meta.form ? `<section class="form-block" id="${p.meta.form === 'valuation' ? 'valuation' : 'talk'}"><h2>${esc(p.meta.formHeading || 'Get in touch')}</h2>${leadForm(p.meta.form, { topic: p.meta.formTopic })}${p.meta.form === 'conversation' ? bookingLink : ''}</section>` : ''}`
   }));
 }
 
@@ -463,7 +526,12 @@ ${hoods.length ? `
 <p>I've worked for about 20 years across real estate, vacation rentals, charter operations and technology. I'm the founder and CEO of The Cool Views, and I sell homes in San Francisco and the Bay Area with ${esc(cfg.brokerage)} as a member of the Minchen Team. ${esc(cfg.licensedStates)}</p>
 <a class="btn ghost" href="/about/">More about James</a></div></section>
 
-<section class="chapter center" id="journal"><div class="panel wide">
+${pageOn('client-reviews') ? `<section class="chapter center" id="reviews"><div class="panel wide">
+<p class="eyebrow">Client reviews</p><h2>In my clients' words.</h2>
+<div class="reviews two">${[reviews[0], reviews[2]].map(reviewHtml).join('')}</div>
+<a class="btn ghost" href="/client-reviews/">Read all ${reviews.length} reviews</a></div></section>
+
+` : ''}<section class="chapter center" id="journal"><div class="panel wide">
 <p class="eyebrow">Journal</p><h2>Latest articles</h2>
 <div class="posts">${posts.slice(0, 3).map(card).join('')}</div>
 <a class="btn ghost" href="/blog/">All articles</a></div></section>

@@ -234,3 +234,44 @@ h1,h2,h3,.lede,summary,.post-card strong{text-wrap:balance}
 .article .meta{padding-bottom:1.1rem;margin-bottom:1.6rem;border-bottom:1px solid var(--line)}
 .article .meta+p,.article h1+p{font-size:1.16rem;line-height:1.65;color:#f3eee6}
 @media(max-width:640px){.article .meta+p,.article h1+p{font-size:1.08rem}}
+/* polish Dec 20: Sell stands out in the menus (sellers first); jump links clear the fixed header */
+nav.main a[href*="sell/"]{color:var(--champ);opacity:1;border:1px solid rgba(220,198,160,.55);padding:.3rem .85rem;margin:-.05rem 0}
+nav.main a[href*="sell/"]:hover{color:#0b0d10;background:var(--champ);border-color:var(--champ)}
+.mnav nav a[href*="sell/"]{color:var(--champ)}
+:target,#valuation,#contact{scroll-margin-top:6.5rem}
+/* polish Dec 21: lead forms (valuation first) - matching dropdowns, easier tapping on phones, gentle error state */
+form.lead input,form.lead select{min-height:3rem}
+form.lead select,form.lead select:focus{-webkit-appearance:none;appearance:none;padding-right:2.4rem;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--champ) 50%),linear-gradient(135deg,var(--champ) 50%,transparent 50%);background-position:calc(100% - 1.15rem) 52%,calc(100% - .8rem) 52%;background-size:.35rem .35rem,.35rem .35rem;background-repeat:no-repeat}
+form.lead input:user-invalid,form.lead textarea:user-invalid{border-color:#d9907a}
+form.lead .btn{min-height:3.1rem}
+@media(max-width:640px){form.lead .btn{justify-self:stretch;width:100%;margin-right:0;text-align:center}}
+/* Dec 22 (draft pages for James's OK): seller net sheet, tool links, team results tables */
+.net-sheet{display:grid;gap:.9rem;margin:1.6rem 0 1rem;padding:1.4rem;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.net-sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.9rem}
+.net-sheet label{display:flex;flex-direction:column;gap:.35rem;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.net-sheet label small{text-transform:none;letter-spacing:0}
+.net-sheet input:not([type=checkbox]){font:400 1.05rem/1.4 var(--sans);color:var(--ink);background:rgba(255,255,255,.06);border:1px solid rgba(245,241,234,.25);border-radius:2px;padding:.75rem .85rem;width:100%;min-height:3rem}
+.net-sheet input:focus{outline:none;border-color:var(--champ);background:rgba(255,255,255,.09)}
+.net-sheet label.check{flex-direction:row;align-items:center;gap:.6rem;text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--ink)}
+.net-sheet label.check input{width:1.15rem;height:1.15rem;accent-color:var(--champ)}
+.ns-table,.results{width:100%;border-collapse:collapse;margin:.6rem 0}
+.ns-table th,.ns-table td,.results th,.results td{padding:.6rem .4rem;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.ns-table td,.results td{text-align:right;white-space:nowrap}
+.results thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.results thead th:not(:first-child){text-align:right}
+.ns-net th,.ns-net td{font-size:1.15rem;color:var(--champ);border-bottom:none;padding-top:.9rem}
+.ns-line{padding:.8rem 1rem;border-left:2px solid var(--champ);background:rgba(220,198,160,.07);font-size:.92rem}
+.tool-cta{display:grid;gap:.4rem;margin:2.2rem 0 1rem;padding:1.2rem 1.3rem;border:1px solid rgba(220,198,160,.35);background:rgba(220,198,160,.05)}
+.tool-cta strong{font-family:var(--serif,inherit);font-size:1.25rem;font-weight:500}
+.tool-cta .btn{justify-self:start;margin-top:.4rem}
+@media(max-width:640px){.results th,.results td{padding:.5rem .25rem;font-size:.88rem}.tool-cta .btn{justify-self:stretch;text-align:center}}
+/* Client reviews (Dec 22) */
+.reviews{display:grid;gap:1.2rem;margin:1.6rem 0}
+.reviews.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));text-align:left}
+.review{margin:0;padding:1.2rem 1.3rem;border:1px solid rgba(220,198,160,.35);background:rgba(220,198,160,.05)}
+.review p{margin:.4rem 0}
+.review .stars{color:#dcc6a0;letter-spacing:.15em;margin:0}
+.review footer{margin-top:.8rem;font-weight:600}
+.review footer span{display:block;font-weight:400;font-size:.88rem;opacity:.75}
+.review-aside{margin:2.2rem 0 1rem}
+.review-aside .review{margin:.5rem 0 .6rem}
