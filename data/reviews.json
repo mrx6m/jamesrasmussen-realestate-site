@@ -1,13 +1,68 @@
 [
-  {"name": "ConniePendergraft", "date": "2013-02-20", "context": "Sold a home, 2012", "text": "If you are looking for an A+ real estate agent, look no further than James! Don't let his youth and laid back demeanor fool you - he is one of the hardest working agents I have worked with. He can work with everyone and every budget; million dollar estates to apartments, James is knowledgeable, efficient and effective. Highly recommended."},
-  {"name": "Client", "date": "2013-02-07", "context": "Home search in Kirkland, 2013", "text": "I've been a renter for a long time and was looking into the benefits of renting vs buying. I was referred to James by a colleague of mine who recently brought property in Kirkland. Upon meeting and consulting with James, I was really impressed with his knowledge of the local real estate market. He showed me a couple of properties that really fit my budget in the Lake Kirkland area, right past the Juanita Bay area. While showing me the properties, James had all the detailed information about the flooring, how old the property was, benefits of living in the area, etc. Overall it was an awesome experience. I would definitely recommend James for anyone here who's looking to buy a house in the near future."},
-  {"name": "tommy ortega", "date": "2013-02-05", "context": "Bought a home in Fremont, Seattle, 2012", "text": "James help my wife and I find the perfect home in Fremont. With the shortage of inventory, you need to look at these house quickly, and James is just the guy to make that happen. He was available at what sometimes felt like 24hrs a day 7 days a week. He's a great communicator, and excellent person to work with. Highly recommend James for your buying experience. We plan on using him on our next home."},
-  {"name": "Lmach99", "date": "2013-01-29", "context": "Bought and sold a home in Seattle, 2011", "text": "Buying and selling a home is one of the most significant financial decisions a person can make in their life. An excellent real estate agent must have the experience, knowledge and motivation to help his/her client; and James is that person. He has been very patient with my boyfriend and me and not like other agent I have dealt with he is consistent with updating me with new homes on the market. I would recommend James and Asset Realty Group to my family and friends."},
-  {"name": "Client", "date": "2013-01-29", "context": "Home search in Tacoma, 2011", "text": "It's been awesome working with James Rasmussen the guy is innovative, High Tech and extremely resourceful, he always provides excellent customer service and I highly recommend him."},
-  {"name": "Client", "date": "2013-01-29", "context": "Bought a home, 2012", "text": "Down to earth, charismatic, knowledgeable are only some of the words that can be used to describe James. helping me find the house of my dreams for what i want to spend. i would recommend James to anyone and everyone that is looking to buy a home."},
-  {"name": "Client", "date": "2013-01-29", "context": "Bought and sold a home in Bellevue, 2012", "text": "James Rasmussen recently helped us sell my home and purchase a new home and I have to say he is absolutely amazing. James is personal, professional, well-organized, and very thoughtful. He is an incredible planner, thinking of all the details - well beyond the extensive lists I thought I had made. While selling our first home, James brought in a staging expert to provide advice on how to best stage my home for selling. After implementing the changes, I almost decided to stay! After purchasing our new home, I'm pretty sure he spent money out of her own pocket to ensure we got what we wanted/needed during the inspection process. Our new home was in a different city, but James did the research to ensure we made the right decision and that the negotiation process was fair. Everyone has opportunity to improve but James is hands down the best agent I've ever met. When I've discussed things he's done for us with friends and family, everyone is impressed. I highly recommend James if you're looking for someone to make your home buying and selling experience the best possible."},
-  {"name": "CjRhone", "date": "2013-01-27", "context": "Home search in Bellevue", "text": "I was hesitant at first while speaking with James, but the more we spoke, the more I began to feel comfortable with him. James, in all respects, was a delight to speak with, he answered all my questions and was very professional throughout our conversation. Although i did not buy from James, It was great to connect with him, and I definitely plan to reconnect with James in the future."},
-  {"name": "Bradley Van Vechten", "date": "2013-01-27", "context": "Home search in Kirkland, 2010", "text": "I was initially introduced to James in his other role as a personal trainer at LA Fitness in Bellevue. When we decided to move to the East Side from Seattle, I engaged him to assist us in finding a suitable home for me, my partner and 2 dogs. He was dedicated and thoughtful throughout the process although we ultimately decided to rent a home. James is a high integrity professional who I still use as my personal trainer, and would not hesitate to use as my realtor. As evidence of my confidence in him, I’ve followed James to three different gyms."},
-  {"name": "Giersc", "date": "2013-01-25", "context": "Home search in Bellevue, 2012", "text": "James is very dependable, knowledgeable, and easy to get a hold of! He treated me throughout the process like I was his only client, which was a nice change to other people I have worked with where I have felt I had to chase them down to get a simple response from them. He knows the area like the back of his hand, having been born and raised here. It is apparent that he is passionate about what he does, and loves getting the best deals possible for his clients. I would HIGHLY recommend James Rasmussen."},
-  {"name": "Client", "date": "2013-01-25", "context": "Home search in Spokane, 2012", "text": "For the times i have interacted with James it has been very professional. He is very knowledgeable, respectful, and understanding. Mr. Rasmussen will take the time to make sure all questions a concerns are answered and addressed with a manner of friendship."}
+ {
+  "name": "Client",
+  "date": "2013-01-29",
+  "context": "Bought and sold a home in Bellevue, 2012",
+  "text": "James Rasmussen recently helped us sell my home and purchase a new home and I have to say he is absolutely amazing. James is personal, professional, well-organized, and very thoughtful. He is an incredible planner, thinking of all the details - well beyond the extensive lists I thought I had made. While selling our first home, James brought in a staging expert to provide advice on how to best stage my home for selling. After implementing the changes, I almost decided to stay! After purchasing our new home, I'm pretty sure he spent money out of her own pocket to ensure we got what we wanted/needed during the inspection process. Our new home was in a different city, but James did the research to ensure we made the right decision and that the negotiation process was fair. Everyone has opportunity to improve but James is hands down the best agent I've ever met. When I've discussed things he's done for us with friends and family, everyone is impressed. I highly recommend James if you're looking for someone to make your home buying and selling experience the best possible."
+ },
+ {
+  "name": "Client",
+  "date": "2013-02-07",
+  "context": "Home search in Kirkland, 2013",
+  "text": "I've been a renter for a long time and was looking into the benefits of renting vs buying. I was referred to James by a colleague of mine who recently brought property in Kirkland. Upon meeting and consulting with James, I was really impressed with his knowledge of the local real estate market. He showed me a couple of properties that really fit my budget in the Lake Kirkland area, right past the Juanita Bay area. While showing me the properties, James had all the detailed information about the flooring, how old the property was, benefits of living in the area, etc. Overall it was an awesome experience. I would definitely recommend James for anyone here who's looking to buy a house in the near future."
+ },
+ {
+  "name": "tommy ortega",
+  "date": "2013-02-05",
+  "context": "Bought a home in Fremont, Seattle, 2012",
+  "text": "James help my wife and I find the perfect home in Fremont. With the shortage of inventory, you need to look at these house quickly, and James is just the guy to make that happen. He was available at what sometimes felt like 24hrs a day 7 days a week. He's a great communicator, and excellent person to work with. Highly recommend James for your buying experience. We plan on using him on our next home."
+ },
+ {
+  "name": "Lmach99",
+  "date": "2013-01-29",
+  "context": "Bought and sold a home in Seattle, 2011",
+  "text": "Buying and selling a home is one of the most significant financial decisions a person can make in their life. An excellent real estate agent must have the experience, knowledge and motivation to help his/her client; and James is that person. He has been very patient with my boyfriend and me and not like other agent I have dealt with he is consistent with updating me with new homes on the market. I would recommend James and Asset Realty Group to my family and friends."
+ },
+ {
+  "name": "Client",
+  "date": "2013-01-29",
+  "context": "Home search in Tacoma, 2011",
+  "text": "It's been awesome working with James Rasmussen the guy is innovative, High Tech and extremely resourceful, he always provides excellent customer service and I highly recommend him."
+ },
+ {
+  "name": "Client",
+  "date": "2013-01-29",
+  "context": "Bought a home, 2012",
+  "text": "Down to earth, charismatic, knowledgeable are only some of the words that can be used to describe James. helping me find the house of my dreams for what i want to spend. i would recommend James to anyone and everyone that is looking to buy a home."
+ },
+ {
+  "name": "ConniePendergraft",
+  "date": "2013-02-20",
+  "context": "Sold a home, 2012",
+  "text": "If you are looking for an A+ real estate agent, look no further than James! Don't let his youth and laid back demeanor fool you - he is one of the hardest working agents I have worked with. He can work with everyone and every budget; million dollar estates to apartments, James is knowledgeable, efficient and effective. Highly recommended."
+ },
+ {
+  "name": "CjRhone",
+  "date": "2013-01-27",
+  "context": "Home search in Bellevue",
+  "text": "I was hesitant at first while speaking with James, but the more we spoke, the more I began to feel comfortable with him. James, in all respects, was a delight to speak with, he answered all my questions and was very professional throughout our conversation. Although i did not buy from James, It was great to connect with him, and I definitely plan to reconnect with James in the future."
+ },
+ {
+  "name": "Bradley Van Vechten",
+  "date": "2013-01-27",
+  "context": "Home search in Kirkland, 2010",
+  "text": "I was initially introduced to James in his other role as a personal trainer at LA Fitness in Bellevue. When we decided to move to the East Side from Seattle, I engaged him to assist us in finding a suitable home for me, my partner and 2 dogs. He was dedicated and thoughtful throughout the process although we ultimately decided to rent a home. James is a high integrity professional who I still use as my personal trainer, and would not hesitate to use as my realtor. As evidence of my confidence in him, I’ve followed James to three different gyms."
+ },
+ {
+  "name": "Giersc",
+  "date": "2013-01-25",
+  "context": "Home search in Bellevue, 2012",
+  "text": "James is very dependable, knowledgeable, and easy to get a hold of! He treated me throughout the process like I was his only client, which was a nice change to other people I have worked with where I have felt I had to chase them down to get a simple response from them. He knows the area like the back of his hand, having been born and raised here. It is apparent that he is passionate about what he does, and loves getting the best deals possible for his clients. I would HIGHLY recommend James Rasmussen."
+ },
+ {
+  "name": "Client",
+  "date": "2013-01-25",
+  "context": "Home search in Spokane, 2012",
+  "text": "For the times i have interacted with James it has been very professional. He is very knowledgeable, respectful, and understanding. Mr. Rasmussen will take the time to make sure all questions a concerns are answered and addressed with a manner of friendship."
+ }
 ]

@@ -1,0 +1,1250 @@
+{
+"note": "Sample for the private preview only: 60 parcels within 90 m of Pierce St and Avila St, SF Assessor secured roll 2025 (DataSF wv5m-vpq2), fetched Dec 23, 2026. The live site queries DataSF directly.",
+"roll_year": "2025",
+"center": [
+37.803,
+-122.44
+],
+"rows": [
+{
+"parcel_number": "0441B010",
+"property_location": "3533 3531 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "2600.0",
+"current_sales_date": "1992-06-30T00:00:00.000",
+"assessed_land_value": "220959.0",
+"assessed_improvement_value": "707292.0",
+"percent_of_ownership": "0.33333",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440286908,
+37.803118688
+]
+}
+},
+{
+"parcel_number": "0441B018",
+"property_location": "0000 0224 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "4.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "1.0",
+"property_area": "2602.0",
+"current_sales_date": "2018-11-30T00:00:00.000",
+"assessed_land_value": "3513882.0",
+"assessed_improvement_value": "1505948.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440611483,
+37.802987435
+]
+}
+},
+{
+"parcel_number": "0441B025",
+"property_location": "0000 0268 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1640.0",
+"current_sales_date": "2009-08-21T00:00:00.000",
+"assessed_land_value": "1965267.0",
+"assessed_improvement_value": "842247.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440707437,
+37.803461974
+]
+}
+},
+{
+"parcel_number": "0441B032",
+"property_location": "0000 3579 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "1.0",
+"property_area": "1600.0",
+"assessed_land_value": "233175.0",
+"assessed_improvement_value": "200635.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440396735,
+37.803660997
+]
+}
+},
+{
+"parcel_number": "0441B039",
+"property_location": "0000 3575 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "474.0",
+"current_sales_date": "2024-10-15T00:00:00.000",
+"assessed_land_value": "330000.0",
+"assessed_improvement_value": "220000.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440383007,
+37.803593209
+]
+}
+},
+{
+"parcel_number": "0442A012",
+"property_location": "0000 0235 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1937",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "1.0",
+"property_area": "2253.0",
+"current_sales_date": "2017-05-15T00:00:00.000",
+"assessed_land_value": "2437227.0",
+"assessed_improvement_value": "1044524.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439276272,
+37.803062564
+]
+}
+},
+{
+"parcel_number": "0442A020",
+"property_location": "3540 3538 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "3686.0",
+"assessed_land_value": "585713.0",
+"assessed_improvement_value": "351418.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439797866,
+37.803274159
+]
+}
+},
+{
+"parcel_number": "0442A029",
+"property_location": "0000 0255 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1260.0",
+"current_sales_date": "2024-11-19T00:00:00.000",
+"assessed_land_value": "1020000.0",
+"assessed_improvement_value": "680000.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439443514,
+37.803259421
+]
+}
+},
+{
+"parcel_number": "0442A036",
+"property_location": "0000 0265 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1921",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1314.0",
+"current_sales_date": "1996-06-07T00:00:00.000",
+"assessed_land_value": "257487.0",
+"assessed_improvement_value": "382079.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439491722,
+37.803392672
+]
+}
+},
+{
+"parcel_number": "0442A043",
+"property_location": "0000 0279 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "2015.0",
+"current_sales_date": "2013-05-24T00:00:00.000",
+"assessed_land_value": "1045477.0",
+"assessed_improvement_value": "696983.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439552538,
+37.80368738
+]
+}
+},
+{
+"parcel_number": "0463A053",
+"property_location": "0000 3456 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1556.0",
+"current_sales_date": "2016-07-12T00:00:00.000",
+"assessed_land_value": "1201204.0",
+"assessed_improvement_value": "800802.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439558439,
+37.802334512
+]
+}
+},
+{
+"parcel_number": "0441B012",
+"property_location": "3521 3519 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "2600.0",
+"assessed_land_value": "101606.0",
+"assessed_improvement_value": "108296.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440259452,
+37.802983111
+]
+}
+},
+{
+"parcel_number": "0441B020",
+"property_location": "0000 0236 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1465.0",
+"current_sales_date": "1999-06-18T00:00:00.000",
+"assessed_land_value": "823048.0",
+"assessed_improvement_value": "548691.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440638898,
+37.803123017
+]
+}
+},
+{
+"parcel_number": "0441B034",
+"property_location": "0000 3537 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1270.0",
+"current_sales_date": "2009-09-02T00:00:00.000",
+"assessed_land_value": "770615.0",
+"assessed_improvement_value": "513740.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440300637,
+37.803186477
+]
+}
+},
+{
+"parcel_number": "0441B041",
+"property_location": "0000 3573 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "1527.0",
+"current_sales_date": "2011-01-14T00:00:00.000",
+"assessed_land_value": "776387.0",
+"assessed_improvement_value": "517588.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440383007,
+37.803593209
+]
+}
+},
+{
+"parcel_number": "0442A005",
+"property_location": "0273 0271 MALLORCA            WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "3574.0",
+"assessed_land_value": "100622.0",
+"assessed_improvement_value": "112643.0",
+"percent_of_ownership": "0.25",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439522724,
+37.803538232
+]
+}
+},
+{
+"parcel_number": "0442A014",
+"property_location": "0000 0040 CAPRA               WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "12.0",
+"number_of_units": "12.0",
+"property_area": "9396.0",
+"current_sales_date": "1996-10-31T00:00:00.000",
+"assessed_land_value": "1005931.0",
+"assessed_improvement_value": "1598488.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439479237,
+37.802969615
+]
+}
+},
+{
+"parcel_number": "0442A022",
+"property_location": "0000 3554 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "6.0",
+"number_of_bathrooms": "6.0",
+"number_of_units": "6.0",
+"property_area": "6324.0",
+"current_sales_date": "2016-06-09T00:00:00.000",
+"assessed_land_value": "3521793.0",
+"assessed_improvement_value": "1509337.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439831403,
+37.803422856
+]
+}
+},
+{
+"parcel_number": "0442A031",
+"property_location": "0000 3572 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1930",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1720.0",
+"current_sales_date": "1993-11-19T00:00:00.000",
+"assessed_land_value": "169955.0",
+"assessed_improvement_value": "543894.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.43987672,
+37.803646545
+]
+}
+},
+{
+"parcel_number": "0442A038",
+"property_location": "0000 3580 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1931",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "0.0",
+"property_area": "2450.0",
+"current_sales_date": "2013-08-30T00:00:00.000",
+"assessed_land_value": "1366831.0",
+"assessed_improvement_value": "1411230.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439891821,
+37.803721113
+]
+}
+},
+{
+"parcel_number": "0463A025",
+"property_location": "3474 3472 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "3050.0",
+"assessed_land_value": "1138567.0",
+"assessed_improvement_value": "759043.0",
+"percent_of_ownership": "0.55",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439628625,
+37.802464708
+]
+}
+},
+{
+"parcel_number": "0463A039",
+"property_location": "0000 0057 CAPRA               WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "1.0",
+"property_area": "1622.0",
+"current_sales_date": "2011-04-12T00:00:00.000",
+"assessed_land_value": "1014686.0",
+"assessed_improvement_value": "765627.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439435563,
+37.802593299
+]
+}
+},
+{
+"parcel_number": "0463A055",
+"property_location": "0000 0051 CAPRA               WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1941",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1524.0",
+"assessed_land_value": "785373.0",
+"assessed_improvement_value": "543372.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439336375,
+37.802534801
+]
+}
+},
+{
+"parcel_number": "0464A001",
+"property_location": "0000 0101 CAPRA               WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1928",
+"number_of_bedrooms": "15.0",
+"number_of_bathrooms": "15.0",
+"number_of_units": "15.0",
+"property_area": "11760.0",
+"assessed_land_value": "839838.0",
+"assessed_improvement_value": "866456.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440176444,
+37.802570349
+]
+}
+},
+{
+"parcel_number": "0464A027",
+"property_location": "0184 0182 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "4.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "1.0",
+"property_area": "2810.0",
+"current_sales_date": "2022-03-28T00:00:00.000",
+"assessed_land_value": "2886485.0",
+"assessed_improvement_value": "721621.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440502071,
+37.802445074
+]
+}
+},
+{
+"parcel_number": "0441B006",
+"property_location": "3557 3555 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "3.0",
+"property_area": "3050.0",
+"assessed_land_value": "101626.0",
+"assessed_improvement_value": "127045.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440341822,
+37.803389843
+]
+}
+},
+{
+"parcel_number": "0441B016",
+"property_location": "0000 0212 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "1.0",
+"property_area": "2666.0",
+"current_sales_date": "2013-05-15T00:00:00.000",
+"assessed_land_value": "2525675.0",
+"assessed_improvement_value": "1082432.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440584067,
+37.802851853
+]
+}
+},
+{
+"parcel_number": "0441B023",
+"property_location": "0000 0254 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1640.0",
+"assessed_land_value": "70642.0",
+"assessed_improvement_value": "79422.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440680022,
+37.803326391
+]
+}
+},
+{
+"parcel_number": "0441B030",
+"property_location": "0000 3569 PIERCE              ST3569",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "1.0",
+"property_area": "1575.0",
+"current_sales_date": "2018-02-16T00:00:00.000",
+"assessed_land_value": "1126449.0",
+"assessed_improvement_value": "794021.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440369278,
+37.80352542
+]
+}
+},
+{
+"parcel_number": "0441B037",
+"property_location": "0000 3515 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "1282.0",
+"current_sales_date": "2016-12-16T00:00:00.000",
+"assessed_land_value": "826915.0",
+"assessed_improvement_value": "826915.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440245724,
+37.802915322
+]
+}
+},
+{
+"parcel_number": "0441B044",
+"property_location": "0000 0144 CAPRA               WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1935",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1300.0",
+"assessed_land_value": "923647.0",
+"assessed_improvement_value": "588991.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440643276,
+37.802752373
+]
+}
+},
+{
+"parcel_number": "0442A010",
+"property_location": "0000 0245 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1941",
+"number_of_bedrooms": "5.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "1.0",
+"property_area": "3676.0",
+"current_sales_date": "2016-06-23T00:00:00.000",
+"assessed_land_value": "3894692.0",
+"assessed_improvement_value": "1669151.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439418511,
+37.803190689
+]
+}
+},
+{
+"parcel_number": "0442A018",
+"property_location": "3526 3524 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1930",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "2800.0",
+"current_sales_date": "2023-08-15T00:00:00.000",
+"assessed_land_value": "1847475.0",
+"assessed_improvement_value": "615825.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.43976553,
+37.803135621
+]
+}
+},
+{
+"parcel_number": "0442A034",
+"property_location": "0000 3586 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "0.0",
+"number_of_units": "1.0",
+"property_area": "1493.0",
+"current_sales_date": "2003-08-28T00:00:00.000",
+"assessed_land_value": "625582.0",
+"assessed_improvement_value": "790422.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439906235,
+37.803792291
+]
+}
+},
+{
+"parcel_number": "0442A041",
+"property_location": "0000 3514 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1957",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1363.0",
+"current_sales_date": "2021-05-13T00:00:00.000",
+"assessed_land_value": "1526229.0",
+"assessed_improvement_value": "1017485.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439737073,
+37.803000239
+]
+}
+},
+{
+"parcel_number": "0463A030",
+"property_location": "0000 0045 CAPRA               WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "4.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "1.0",
+"property_area": "5602.0",
+"current_sales_date": "2021-09-10T00:00:00.000",
+"assessed_land_value": "6945606.0",
+"assessed_improvement_value": "2976688.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439252624,
+37.802553944
+]
+}
+},
+{
+"parcel_number": "0463A051",
+"property_location": "0000 3454 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1419.0",
+"assessed_land_value": "227585.0",
+"assessed_improvement_value": "435684.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439558439,
+37.802334512
+]
+}
+},
+{
+"parcel_number": "0464A004",
+"property_location": "0000 3471 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "5.0",
+"number_of_units": "5.0",
+"property_area": "3970.0",
+"current_sales_date": "2011-11-15T00:00:00.000",
+"assessed_land_value": "1004839.0",
+"assessed_improvement_value": "690823.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440128353,
+37.802333923
+]
+}
+},
+{
+"parcel_number": "0441B005",
+"property_location": "3563 3561 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "7.0",
+"number_of_bathrooms": "5.0",
+"number_of_units": "4.0",
+"property_area": "3221.0",
+"current_sales_date": "2006-03-30T00:00:00.000",
+"assessed_land_value": "1291416.0",
+"assessed_improvement_value": "1137334.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.44035555,
+37.803457632
+]
+}
+},
+{
+"parcel_number": "0441B015A",
+"property_location": "0142 0140 CAPRA               WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1935",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "2.0",
+"property_area": "2456.0",
+"assessed_land_value": "308027.0",
+"assessed_improvement_value": "278586.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440474329,
+37.802771826
+]
+}
+},
+{
+"parcel_number": "0441B022",
+"property_location": "0000 0250 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1940.0",
+"current_sales_date": "1997-08-28T00:00:00.000",
+"assessed_land_value": "582810.0",
+"assessed_improvement_value": "270821.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440666313,
+37.8032586
+]
+}
+},
+{
+"parcel_number": "0441B036",
+"property_location": "0000 3513 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "422.0",
+"current_sales_date": "2018-09-07T00:00:00.000",
+"assessed_land_value": "358200.0",
+"assessed_improvement_value": "238800.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440245724,
+37.802915322
+]
+}
+},
+{
+"parcel_number": "0441B043",
+"property_location": "0000 3545 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1687.0",
+"assessed_land_value": "572092.0",
+"assessed_improvement_value": "633267.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440314365,
+37.803254265
+]
+}
+},
+{
+"parcel_number": "0442A008",
+"property_location": "0261 0259 MALLORCA            WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "4.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "2760.0",
+"assessed_land_value": "117805.0",
+"assessed_improvement_value": "227021.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439469961,
+37.803325812
+]
+}
+},
+{
+"parcel_number": "0442A017",
+"property_location": "3522 3520 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1929",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "2.0",
+"property_area": "3144.0",
+"assessed_land_value": "100699.0",
+"assessed_improvement_value": "110864.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439750801,
+37.803068028
+]
+}
+},
+{
+"parcel_number": "0442A024",
+"property_location": "0000 3570 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "4.0",
+"property_area": "3574.0",
+"current_sales_date": "2013-12-20T00:00:00.000",
+"assessed_land_value": "1485734.0",
+"assessed_improvement_value": "990488.0",
+"percent_of_ownership": "0.5",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439861619,
+37.803571977
+]
+}
+},
+{
+"parcel_number": "0442A033",
+"property_location": "0000 3584 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "0.0",
+"number_of_units": "1.0",
+"property_area": "1325.0",
+"assessed_land_value": "215794.0",
+"assessed_improvement_value": "239770.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439906235,
+37.803792291
+]
+}
+},
+{
+"parcel_number": "0463A027",
+"property_location": "0000 0075 CAPRA               WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "18.0",
+"number_of_units": "18.0",
+"property_area": "12000.0",
+"current_sales_date": "1999-03-12T00:00:00.000",
+"assessed_land_value": "1567718.0",
+"assessed_improvement_value": "2030199.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439662943,
+37.80263418
+]
+}
+},
+{
+"parcel_number": "0463A041",
+"property_location": "0000 3462 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1504.0",
+"current_sales_date": "2024-05-23T00:00:00.000",
+"assessed_land_value": "918000.0",
+"assessed_improvement_value": "612000.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439572166,
+37.802402301
+]
+}
+},
+{
+"parcel_number": "0464A003",
+"property_location": "0000 3475 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "5.0",
+"number_of_units": "5.0",
+"property_area": "3746.0",
+"assessed_land_value": "426858.0",
+"assessed_improvement_value": "373492.0",
+"percent_of_ownership": "0.16666",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.44014214,
+37.802401704
+]
+}
+},
+{
+"parcel_number": "0441B011",
+"property_location": "3527 3525 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "3.0",
+"number_of_units": "2.0",
+"property_area": "3338.0",
+"assessed_land_value": "101626.0",
+"assessed_improvement_value": "139057.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.44027318,
+37.8030509
+]
+}
+},
+{
+"parcel_number": "0441B019",
+"property_location": "0000 0230 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1925",
+"number_of_bedrooms": "4.0",
+"number_of_bathrooms": "4.0",
+"number_of_units": "1.0",
+"property_area": "3309.0",
+"current_sales_date": "2011-12-23T00:00:00.000",
+"assessed_land_value": "1209579.0",
+"assessed_improvement_value": "1366383.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.44062519,
+37.803055226
+]
+}
+},
+{
+"parcel_number": "0441B026",
+"property_location": "0000 0272 AVILA               ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1640.0",
+"assessed_land_value": "415308.0",
+"assessed_improvement_value": "364288.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440721145,
+37.803529765
+]
+}
+},
+{
+"parcel_number": "0441B033",
+"property_location": "0000 3581 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "3.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "1.0",
+"property_area": "1490.0",
+"current_sales_date": "2003-10-17T00:00:00.000",
+"assessed_land_value": "639796.0",
+"assessed_improvement_value": "639796.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440396735,
+37.803660997
+]
+}
+},
+{
+"parcel_number": "0441B040",
+"property_location": "0000 3571 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "0.0",
+"property_area": "1397.0",
+"current_sales_date": "2010-02-25T00:00:00.000",
+"assessed_land_value": "747380.0",
+"assessed_improvement_value": "498250.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.440383007,
+37.803593209
+]
+}
+},
+{
+"parcel_number": "0442A004",
+"property_location": "0000 0275 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1929",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "1.0",
+"property_area": "2370.0",
+"assessed_land_value": "377066.0",
+"assessed_improvement_value": "372922.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439537618,
+37.803612789
+]
+}
+},
+{
+"parcel_number": "0442A013",
+"property_location": "0000 0010 CAPRA               WY0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1926",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "18.0",
+"number_of_units": "18.0",
+"property_area": "13944.0",
+"current_sales_date": "1997-03-18T00:00:00.000",
+"assessed_land_value": "2021667.0",
+"assessed_improvement_value": "2940294.0",
+"percent_of_ownership": "0.33333",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439178292,
+37.802957935
+]
+}
+},
+{
+"parcel_number": "0442A021",
+"property_location": "0000 3548 PIERCE              ST0000",
+"use_definition": "Multi-Family Residential",
+"year_property_built": "1927",
+"number_of_bedrooms": "6.0",
+"number_of_bathrooms": "6.0",
+"number_of_units": "6.0",
+"property_area": "6324.0",
+"current_sales_date": "2021-04-16T00:00:00.000",
+"assessed_land_value": "2803498.0",
+"assessed_improvement_value": "1201498.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439815178,
+37.803348331
+]
+}
+},
+{
+"parcel_number": "0442A030",
+"property_location": "0000 0257 MALLORCA            WY0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1924",
+"number_of_bedrooms": "0.0",
+"number_of_bathrooms": "1.0",
+"number_of_units": "1.0",
+"property_area": "1260.0",
+"current_sales_date": "2011-08-12T00:00:00.000",
+"assessed_land_value": "739310.0",
+"assessed_improvement_value": "492870.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439443514,
+37.803259421
+]
+}
+},
+{
+"parcel_number": "0442A037",
+"property_location": "0000 3578 PIERCE              ST0000",
+"use_definition": "Single Family Residential",
+"year_property_built": "1931",
+"number_of_bedrooms": "2.0",
+"number_of_bathrooms": "2.0",
+"number_of_units": "0.0",
+"property_area": "1679.0",
+"current_sales_date": "2010-06-02T00:00:00.000",
+"assessed_land_value": "871298.0",
+"assessed_improvement_value": "871298.0",
+"percent_of_ownership": "1.0",
+"the_geom": {
+"type": "Point",
+"coordinates": [
+-122.439891821,
+37.803721113
+]
+}
+}
+]
+}

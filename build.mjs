@@ -85,7 +85,9 @@ const draftBanner = m => m.draft === 'true' ? '<p class="draft-banner">Draft for
 const dre = cfg.dre ? `CA DRE #${esc(cfg.dre)}` : '<span class="pending">CA DRE # needed</span>';
 const officePhone = cfg.officePhone ? `<br>Office: ${esc(cfg.officePhone)}` : ''; // James: no office line on the site (Dec 17)
 // Main menu: San Francisco buying and selling first; the specialties (views, investors, boaters) sit in the phone menu and footer.
-const navLinks = [['/buy/', 'Buy'], ['/sell/', 'Sell'], ...(hoods.length ? [['/neighborhoods/', 'Neighborhoods']] : []), ...(featureHub ? [['/featured-properties/', 'Featured']] : []), ['/minchen-team-sales/', 'Team Sales'], ['/about/', 'About'], ['/blog/', 'Journal'], ['/#contact', 'Contact']];
+// Home lookup (pages/whats-that-home-worth.md) sits right after Sell once it's built (James, Dec 22: "Put a link to it in the menu").
+const homeScanBuilt = (() => { const f = path.join(root, 'pages', 'whats-that-home-worth.md'); return fs.existsSync(f) && (parse(f).meta.draft !== 'true' || PREVIEW); })();
+const navLinks = [['/buy/', 'Buy'], ['/sell/', 'Sell'], ...(homeScanBuilt ? [['/whats-that-home-worth/', "What's It Worth?"]] : []), ...(hoods.length ? [['/neighborhoods/', 'Neighborhoods']] : []), ...(featureHub ? [['/featured-properties/', 'Featured']] : []), ['/minchen-team-sales/', 'Team Sales'], ['/about/', 'About'], ['/blog/', 'Journal'], ['/#contact', 'Contact']];
 // Compass Sports and Entertainment hub (pages/sports-and-entertainment.md) joins the Specialties links once it's built.
 const seHubBuilt = (() => { const f = path.join(root, 'pages', 'sports-and-entertainment.md'); return fs.existsSync(f) && (parse(f).meta.draft !== 'true' || PREVIEW); })();
 const specialtyLinks = [['/water-view-homes/', 'Bay-view homes'], ['/rental-property-investors/', 'Rental investors'], ['/boaters-and-marinas/', 'Boat owners'], ...(seHubBuilt ? [['/sports-and-entertainment/', 'Sports and entertainment']] : [])];
@@ -96,7 +98,7 @@ const nav = `<a class="skip" href="#content">Skip to content</a><header class="t
 const footer = `<footer class="site"><div class="cols">
 <div><strong>James Rasmussen</strong><br>Real estate agent, ${esc(cfg.brokerage)}<br>Member of the Minchen Team<br>${dre}<br>${esc(cfg.licensedStates)}<br><img class="cmp-logo foot" src="/assets/brand/compass-wordmark.png" alt="Compass" width="458" height="69"></div>
 <div><strong>${esc(cfg.brokerage)}, Beach Street office</strong><br>${esc(cfg.officeStreet)}, ${esc(cfg.officeCity)}, ${esc(cfg.officeRegion)} ${esc(cfg.officePostal)}${officePhone}<br><br><strong>Contact</strong><br><a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a><br><a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>${cfg.compassProfileUrl ? `<br><a href="${esc(cfg.compassProfileUrl)}" rel="noopener" target="_blank">Compass profile</a>` : ''}</div>
-<div><strong>Buy and sell</strong><br><a href="/sell/">Free home valuation</a><br><a href="/buy/">Buying in San Francisco</a>${hoods.length ? '<br><a href="/neighborhoods/">Neighborhood guides</a>' : ''}${featureHub ? '<br><a href="/featured-properties/">Featured properties</a>' : ''}<br><a href="/minchen-team-sales/">Minchen Team sales</a><br><a href="/#contact">Schedule a conversation</a></div>
+<div><strong>Buy and sell</strong><br><a href="/sell/">Free home valuation</a>${homeScanBuilt ? '<br><a href="/whats-that-home-worth/">What\'s that home worth?</a>' : ''}<br><a href="/buy/">Buying in San Francisco</a>${hoods.length ? '<br><a href="/neighborhoods/">Neighborhood guides</a>' : ''}${featureHub ? '<br><a href="/featured-properties/">Featured properties</a>' : ''}<br><a href="/minchen-team-sales/">Minchen Team sales</a><br><a href="/#contact">Schedule a conversation</a></div>
 <div><strong>Specialties</strong><br>${specialtyLinks.map(([h, t]) => `<a href="${h}">${t}</a>`).join('<br>')}<br><a href="/about/">About James</a><br><a href="/blog/">Journal</a><br><a href="/privacy/">Privacy policy</a></div>
 </div>
 <p class="legal">James Rasmussen, ${dre}, is a real estate salesperson affiliated with ${esc(cfg.brokerage)}, a licensed real estate broker, and abides by Equal Housing Opportunity laws. Minchen Team sales figures are the team's combined past sales, not James's alone. Information is deemed reliable but not guaranteed. Articles are general information, not legal, tax or financial advice. &copy; ${year} James Rasmussen.</p></footer>`;
@@ -222,7 +224,7 @@ function pageTitle(m) {
   return m.title.length > 52 ? m.title : `${m.title} | James Rasmussen`;
 }
 function articlePage({ title, description, pathName, crumbs, body, jsonld, noindex, wide = false }) {
-  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('id="net-sheet"') ? '<script src="/assets/net-sheet.js" defer></script>' : ''}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
+  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page">${nav}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${footer}${body.includes('id="net-sheet"') ? '<script src="/assets/net-sheet.js" defer></script>' : ''}${body.includes('id="home-scan"') ? (PREVIEW ? '<script src="/assets/home-scan-sample.js"></script>' : '') + '<script src="/assets/home-scan.js" defer></script>' : ''}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
 }
 const urls = ['/'];
 // Seller posts (tags include "sellers") point to the net sheet once its page is built (published, or any page in the preview).
@@ -282,6 +284,24 @@ const netSheetHtml = `<section class="net-sheet" id="net-sheet" aria-label="Sell
 <div id="ns-result" hidden><table class="ns-table"><tbody id="ns-table"></tbody></table><p class="ns-line" id="ns-line" hidden></p></div>
 <p class="small">This is an estimate for planning, not legal, tax or financial advice, and not an offer or a guarantee. Transfer tax rates are from sf.gov as of December 2026 and can change. Your escrow officer prepares the final figures. Nothing you type here is saved or sent unless you use the form below.</p>
 </section>`;
+// "tool: home-scan" adds the point-your-phone home lookup (assets/home-scan.js). It reads the San Francisco Assessor-Recorder
+// roll on DataSF straight from the visitor's browser; the private preview uses data/home-scan-sample.json instead.
+const homeScanHtml = () => `<section class="home-scan" id="home-scan" aria-label="Point your phone at a home">
+<p class="hs-preview-note" id="hs-preview-note" hidden>Private preview: the preview can't use GPS or live city data, so it stands you on Pierce Street at Avila Street in the Marina with 60 real parcels from the city's 2025 roll. Use the slider to turn. On the live site your phone's location and compass do this.</p>
+<div class="hs-start"><button class="btn" type="button" id="hs-go">Point my phone at a home</button><button class="btn ghost" type="button" id="hs-type">Type an address instead</button></div>
+<p class="small">Your phone will ask to use your camera, location and motion sensors. The camera picture stays on your phone and is never recorded or sent. To find the homes around you, your approximate location goes to the City of San Francisco's open data portal (DataSF). Nothing goes to James unless you send the form.</p>
+<div class="hs-view" id="hs-view" hidden>
+<div class="hs-finder"><video id="hs-video" playsinline muted autoplay hidden></video><div class="hs-reticle" aria-hidden="true"></div><div class="hs-hud"><span id="hs-heading"></span><span id="hs-acc"></span></div></div>
+<label class="hs-turn" hidden>Turn to look around<input type="range" id="hs-turn" min="0" max="359" value="285"></label>
+<p class="hs-hint" id="hs-hint" role="status"></p>
+<ul class="hs-picks" id="hs-picks"></ul>
+<svg class="hs-radar" id="hs-radar" viewBox="-115 -115 230 230" role="img" aria-label="Map of the homes around you; the champagne wedge is the direction your phone faces"></svg>
+</div>
+<form class="hs-search" id="hs-search" hidden><label>San Francisco street address<input id="hs-q" autocomplete="street-address" placeholder="e.g. 224 Avila St"></label><button class="btn ghost" type="submit">Look it up</button><ul class="hs-picks" id="hs-found"></ul></form>
+<div class="hs-result" id="hs-result" aria-live="polite" hidden></div>
+<p class="small hs-legal">Property details and assessed values come from the San Francisco Assessor-Recorder's secured property tax roll, published on DataSF, with values as of January 1 of the roll year. The roll can be out of date or wrong, and it does not list sale prices. The rough range is an automated figure from the assessed values of nearby homes that changed hands in the two years before that date, when the city resets a home's assessed value to market value. It is not an appraisal, a comparative market analysis or an offer, and it doesn't account for a home's condition, view or updates. James Rasmussen, ${dre}, is a real estate salesperson affiliated with ${esc(cfg.brokerage)}. Equal Housing Opportunity.</p>
+</section>`;
+const homeScanCta = () => pageOn('whats-that-home-worth') ? `<aside class="tool-cta"><strong>Walking past a home you're curious about?</strong><span>Point your phone at any San Francisco home to see its public record and recent sales nearby.</span><a class="btn ghost" href="/whats-that-home-worth/">Try it on your phone</a></aside>` : '';
 function teamResultsHtml() {
   const usd = n => '$' + n.toLocaleString('en-US');
   const sum = list => ({ n: list.length, total: list.reduce((a, r) => a + r.price, 0), top: Math.max(...list.map(r => r.price)) });
@@ -315,7 +335,7 @@ for (const p of pages) {
       ...(p.meta.form === 'valuation' ? [{ '@context': 'https://schema.org', '@type': 'Service', name: 'Free home valuation and selling strategy', serviceType: 'Home valuation', url: abs(pathName + '#valuation'), provider: { '@id': abs('/#agent') }, areaServed: cfg.areasServed, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free, no obligation' } }] : [])],
     crumbs: `<div class="crumbs"><a href="/">Home</a></div>`,
     noindex: p.meta.draft === 'true',
-    body: `${draftBanner(p.meta)}<h1>${esc(p.meta.title)}</h1>${p.html.replace('<p>[[team-results]]</p>', p.meta.tool === 'team-results' ? teamResultsHtml() : '').replace('<p>[[se-articles]]</p>', seArticles()).replace('<p>[[reviews]]</p>', reviewsAll())}${p.meta.tool === 'net-sheet' ? netSheetHtml : ''}${p.meta.slug === 'sell' ? reviewQuote(0) + netSheetCta() + sellPlanCta() + sellerMore() : ''}${p.meta.slug === 'home-value' ? reviewQuote(0) : ''}${p.meta.slug === 'how-id-sell-your-home' ? netSheetCta() : ''}${p.meta.form ? `<section class="form-block" id="${p.meta.form === 'valuation' ? 'valuation' : 'talk'}"><h2>${esc(p.meta.formHeading || 'Get in touch')}</h2>${leadForm(p.meta.form, { topic: p.meta.formTopic })}${p.meta.form === 'conversation' ? bookingLink : ''}</section>` : ''}`
+    body: `${draftBanner(p.meta)}<h1>${esc(p.meta.title)}</h1>${p.html.replace('<p>[[team-results]]</p>', p.meta.tool === 'team-results' ? teamResultsHtml() : '').replace('<p>[[se-articles]]</p>', seArticles()).replace('<p>[[reviews]]</p>', reviewsAll())}${p.meta.tool === 'net-sheet' ? netSheetHtml : ''}${p.meta.tool === 'home-scan' ? homeScanHtml() : ''}${p.meta.slug === 'sell' ? reviewQuote(0) + netSheetCta() + sellPlanCta() + homeScanCta() + sellerMore() : ''}${p.meta.slug === 'home-value' ? reviewQuote(0) + homeScanCta() : ''}${p.meta.slug === 'how-id-sell-your-home' ? netSheetCta() : ''}${p.meta.form ? `<section class="form-block" id="${p.meta.form === 'valuation' ? 'valuation' : 'talk'}"><h2>${esc(p.meta.formHeading || 'Get in touch')}</h2>${leadForm(p.meta.form, { topic: p.meta.formTopic })}${p.meta.form === 'conversation' ? bookingLink : ''}</section>` : ''}`
   }));
 }
 
@@ -451,6 +471,7 @@ write('privacy/index.html', articlePage({
 <h2>Google Ads measurement</h2><p>We run Google search ads. When you arrive from one of our ads, Google sets a cookie so we can count whether you then tapped to call or email, or sent one of our forms. We turned off ad personalization for this tag, so we don't use it to show you ads elsewhere. You can manage Google's ad settings at <a href="https://adssettings.google.com">adssettings.google.com</a>.</p>` : ''}
 <h2>Contact forms</h2><p>The forms on this site (home valuation, scheduling a conversation, questions about a property) send what you type to James by email. ${cfg.netlifyForms ? 'Our hosting provider, Netlify, receives and stores each form submission so it can deliver it to James.' : ''} If the form can't send, your own email app opens with your message so you can send it yourself. We use what you send only to reply to you and help with your real estate needs, and we don't add you to any mailing list.</p>
 <h2>What we collect</h2><p>If you call, email or send a form, we receive the information you choose to send, such as your name, phone number, email address, a property address and what you're looking for.</p>
+${pageOn('whats-that-home-worth') ? `<h2>Home lookup</h2><p>The "What's that home worth?" page asks your browser for your camera, location and motion sensors, and only after you tap its button. The camera picture is shown on your screen only; it is never recorded, saved or sent. Your approximate location and the direction you're facing are used on your phone to work out which homes are in front of you; to look up the homes around you, your phone sends those coordinates (or an address you type) to the City of San Francisco's open data portal, DataSF, which returns public property records. That lookup doesn't go to James or our hosting provider. If you then send the valuation form, the address you chose goes to James with the rest of the form.</p>` : ''}
 <p>Our hosting provider keeps standard server logs (such as IP address, browser type and pages requested) to run and protect the site. Fonts and scripts may load from a public content delivery network, which can see your IP address. Property videos play from YouTube in privacy-enhanced mode, which doesn't set YouTube cookies until you play a video.</p>
 <h2>What we don't do</h2><p>We don't sell or share your personal information for advertising.</p>
 <h2>Your choices</h2><p>California residents can ask what personal information we hold about them and ask us to delete it. Email <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a> or call <a href="tel:${cfg.phoneHref}">${esc(cfg.phone)}</a>.</p>
@@ -566,6 +587,8 @@ write('index.html', home);
 // ---------- 404, assets, sitemap, robots, feed, llms.txt ----------
 write('404.html', articlePage({ title: 'Page not found | James Rasmussen', description: 'Page not found.', pathName: '/404', crumbs: '', body: '<h1>Page not found</h1><p>Head back to the <a href="/">home page</a> or the <a href="/blog/">journal</a>.</p>', noindex: true }));
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
+// Private preview only: the home lookup's 60-parcel DataSF sample (the preview page can't reach DataSF or use GPS).
+if (PREVIEW && pageOn('whats-that-home-worth')) fs.writeFileSync(path.join(out, 'assets', 'home-scan-sample.js'), 'window.HOME_SCAN_SAMPLE=' + fs.readFileSync(path.join(root, 'data', 'home-scan-sample.json'), 'utf8').trim() + ';\n');
 if (cfg.siteUrl) {
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${abs(u)}</loc></url>`).join('')}</urlset>`);
   write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
