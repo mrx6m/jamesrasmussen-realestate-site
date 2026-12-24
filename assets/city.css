@@ -28,9 +28,13 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 #sold{margin:1.3rem 0 0;text-shadow:0 1px 14px rgba(5,10,30,.85);line-height:1.5}
 #sold strong{display:block;font:500 1.75rem/1.15 var(--serif);color:var(--lamp);font-variant-numeric:lining-nums}
 #sold:empty{display:none}
-.city #more{display:inline-block;margin-top:.6rem;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
+.c-more{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin:.6rem 0 0}
+.city #more,#all{display:inline-block;margin:0;border:0;background:none;cursor:pointer;font-family:inherit;line-height:1.5;text-decoration:underline;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
 #say .season-note{margin:0 0 1rem}
 #say:not(.start) .season-note{display:none}
+#all{color:var(--lamp);font-weight:600}
+#all:hover{color:#fff}
+#say.start .c-more{margin-top:.9rem}
 /* the scale of neighborhoods, from the bay to the south */
 #rail{position:absolute;z-index:4;right:clamp(.7rem,2vw,1.8rem);top:51%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end}
 #rail button{display:flex;align-items:center;gap:.7rem;height:clamp(21px,3.15vh,30px);padding:0;border:0;background:none;font:400 .83rem/1 var(--sans);color:#eef1f8;text-align:right;white-space:nowrap;text-shadow:0 1px 7px rgba(5,10,28,.95);cursor:pointer}
@@ -56,6 +60,30 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 .pin.dot:hover,.pin.dot:focus-visible,.pin:hover,.pin.on{z-index:2}
 .pin.dot:hover span,.pin.dot:focus-visible span,.pin.dot.on span{opacity:1}
 .pin:hover span,.pin.on span{background:var(--ink);color:#0a1430}
+/* the whole city: one light per home, a number where homes stand close together */
+.spot{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;color:#fff}
+.spot::before{content:"";position:absolute;inset:-15px}
+.spot i{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;background:rgba(9,16,40,.9);border:1.5px solid var(--lamp);box-shadow:0 0 16px 1px rgba(255,190,100,.5);font:600 .82rem/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;transition:background .15s,color .15s;animation:c-pop .45s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes c-pop{from{transform:scale(.2);opacity:0}}
+.spot.one i{width:12px;height:12px;left:-6px;top:-6px;background:var(--lamp);border:0;box-shadow:0 0 12px 4px rgba(255,190,100,.6)}
+.spot:hover i,.spot:focus-visible i,.spot.on i{background:#fff;color:#0a1430}
+.spot:hover,.spot:focus-visible,.spot.on{z-index:2}
+/* the list of homes */
+#homes{position:absolute;z-index:6;left:clamp(1.25rem,5vw,4rem);top:6rem;bottom:8.2rem;width:min(26rem,calc(100vw - 2.5rem));overflow-y:auto;overscroll-behavior:contain;background:#080f26;border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:0 1.1rem .6rem;animation:c-in .35s;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+#homes .h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#080f26;padding:.7rem 0 .3rem}
+.city #homes h2{font:500 1.5rem/1.15 var(--serif);text-transform:none;letter-spacing:0;font-variant-numeric:lining-nums;outline:0}
+#homes .x{flex:none;border:0;background:none;color:var(--ink);padding:.7rem 0 .7rem .7rem;font:400 .88rem var(--sans);text-decoration:underline;text-underline-offset:.3em;cursor:pointer}
+#homes p{margin:0 0 .5rem;font-size:.84rem;color:var(--soft)}
+#homes ul{list-style:none;margin:0;padding:0}
+#homes li{border-top:1px solid rgba(255,255,255,.14);margin:0}
+#homes li button{display:flex;align-items:center;gap:.9rem;width:100%;min-height:64px;padding:.55rem 0;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#homes li button:hover strong{color:var(--lamp)}
+#homes .t{flex:0 0 78px;height:52px;border-radius:2px;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 52' fill='none' stroke='%23aab6d6' stroke-opacity='.55' stroke-width='1.2'%3E%3Cpath d='M27 26.5 39 16l12 10.5M30 24v13h18V24M36.5 37v-8h5v8'/%3E%3C/svg%3E"),linear-gradient(160deg,#1d2b55,#101a3a)}
+#homes .t img{display:block;width:100%;height:100%;object-fit:cover}
+#homes .d>*{display:block;line-height:1.35;font-size:.9rem}
+#homes .d strong{font:500 1.22rem/1.15 var(--serif);font-variant-numeric:lining-nums}
+#homes .d small{color:var(--soft);font-size:.8rem}
+.listing #say,.listing #ring{visibility:hidden}
 #sale{position:absolute;z-index:6;left:clamp(1.25rem,5vw,4rem);bottom:9rem;width:min(25rem,calc(100vw - 2.5rem));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;background:rgba(8,15,38,.95);border:1px solid var(--rule);border-radius:3px;padding:.8rem;animation:c-in .35s}
 #sale img{width:132px;height:88px;object-fit:cover;border-radius:2px}
 #sale strong{display:block;font:500 1.5rem/1.1 var(--serif);font-variant-numeric:lining-nums}
@@ -93,6 +121,9 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
  #rail button::after{display:none}
  #rail button[aria-pressed=true]{color:var(--lamp)}
  #sale{bottom:calc(var(--foot,170px) + 10px)}
+ #homes{left:clamp(1.25rem,5vw,4rem);right:clamp(1.25rem,5vw,4rem);width:auto;top:max(5rem,34%);bottom:calc(var(--foot,170px) + 8px);animation-name:c-up2}
+ @keyframes c-up2{from{opacity:0;transform:translateY(24px)}}
+ .listing #say{visibility:visible}
  .at #intro{display:none}
  .c-shade{background:linear-gradient(180deg,rgba(7,12,34,.62),rgba(7,12,34,.34) 28%,rgba(7,12,34,0) 46%),linear-gradient(0deg,rgba(5,9,24,.94),rgba(5,9,24,.6) 22%,rgba(5,9,24,0) 42%)}
 }
@@ -102,7 +133,8 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
  #say.start #name{font-size:clamp(1.75rem,8.1vw,2.7rem);line-height:1.02}
  #intro{margin-top:.9rem;font-size:.98rem;line-height:1.5}
  #sold{margin-top:.8rem;font-size:.95rem}#sold strong{font-size:1.5rem}
- #more{margin-top:.2rem}
+ .c-more{margin-top:.2rem}
+ #say.start .c-more{margin-top:.3rem}
  .city .c-foot .addr-start .btn{padding:0 .95rem;font-size:.88rem;flex:none}
  .city .c-foot .addr-start input{padding:0 .8rem}
  #rail button{font-size:.9rem;padding-left:.9rem}
@@ -123,6 +155,7 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 .c-figs .who{font-size:.92rem;flex:0 1 22rem}
 .city .c-proof .sale-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.3rem,2.4vw,2.2rem);margin:0}
 .c-act{margin:clamp(1.8rem,3.4vw,2.8rem) 0 0}
+.city .c-act{display:flex;flex-wrap:wrap;gap:.8rem}
 .city .c-act .btn{margin:0}
 .c-sell{background:var(--deeper)}
 .c-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);margin-top:clamp(2rem,4vw,3.4rem)}

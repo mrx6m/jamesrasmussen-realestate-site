@@ -5,7 +5,7 @@
 // while. After that, and in every neighborhood, nothing is drawn while nothing moves.
 {
 const D = JSON.parse(document.getElementById('views').textContent), $ = s => document.querySelector(s);
-const hero = $('#city'), cv = $('#view'), pinsEl = $('#pins'), rail = $('#rail'), say = $('#say'), card = $('#sale'), ring = $('#ring'), guide = $('#guide');
+const hero = $('#city'), cv = $('#view'), pinsEl = $('#pins'), rail = $('#rail'), say = $('#say'), card = $('#sale'), panel = $('#homes'), ring = $('#ring'), guide = $('#guide');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const byId = Object.fromEntries(D.views.map((v, i) => [v.s, i]));
 const DIR = hero.dataset.dir, SALE = hero.dataset.sales, season = document.documentElement.dataset.season || '';
@@ -102,12 +102,19 @@ async function upload(e) { // one picture per frame
   if (e.tex) T.forEach(t => gl.deleteTexture(t)); else e.tex = T;
 }
 // ---------- drawing ----------
+const near1 = (n, p = 1) => 1 - p * (.03 + .13 * n); // how much the slow push in enlarges the picture, n: how near, as in the shader
 function fit(e) { // fill the screen, keep the horizon and the neighborhood in view
   const sa = W / H, pa = e.w / e.h, z = .97; let w = z, h = z; if (sa > pa) h = z * pa / sa; else w = z * sa / pa;
-  const cx = shape === 'p' ? .5 : .5, top = sa > pa ? (1 - h) * .42 : (1 - h) / 2; return [cx - w / 2, top, w, h];
+  const b = D.views[e.i].box; if (b) { // the map of the whole city: every home between the words, the list of neighborhoods and the address box
+    const [x0, y0, x1, y1] = room(true), [bx0, by0, bx1, by1] = b[shape], k = gl ? near1(.12) : 1, q = sa / pa, mw = Math.min(z, z * q), W1 = (bx1 - bx0) / k * W / Math.max(60, x1 - x0), H1 = (by1 - by0) / k * H / Math.max(60, y1 - y0);
+    w = Math.min(mw, Math.max(W1, H1 * q, .3)); h = w / q; const c = v => .5 + (v - .5) / k, d = v => .52 + (v - .52) / k, m = (v, s) => Math.min(1 - .015 - s, Math.max(.015, v));
+    return [m(c((bx0 + bx1) / 2) - (x0 + x1) / 2 / W * w, w), m(d((by0 + by1) / 2) - (y0 + y1) / 2 / H * h, h), w, h];
+  }
+  const slack = (s, a, d) => Math.min(1 - .005 - s, Math.max(.005, a + d)), [, dx, dy] = e.aim || [1, 0, 0];
+  return [slack(w, .5 - w / 2, dx), slack(h, sa > pa ? (1 - h) * .42 : (1 - h) / 2, dy), w, h];
 }
 const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), io = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-const stateOf = (e, now) => { const t = now - e.start, city = e.i === 0 ? 1 : 0; return [calm ? 1 : ease(t / (city ? 9000 : PUSH)) * (city ? .8 : 1) + (e === old ? .9 * io((now - cur.start) / FADE) : 0), calm ? 2 : city ? 1.5 * io((t - 900) / CITYLIT) : .02 + 1.45 * io((t - 180) / LIT), .55, city]; };
+const stateOf = (e, now) => { const t = now - e.start, city = e.i === 0 ? 1 : 0; return [calm ? 1 : ease(t / (city ? 9000 : PUSH)) * (city ? .8 : (e.aim || [1])[0]) + (e === old ? .9 * io((now - cur.start) / FADE) : 0), calm ? 2 : city ? 1.5 * io((t - 900) / CITYLIT) : .02 + 1.45 * io((t - 180) / LIT), .55, city]; };
 const night = (e, now) => [calm ? .85 : io((now - e.start - 300) / CITYLIT), 1];
 const rouse = ms => { if (calm || tired) return; liveTo = Math.max(liveTo, performance.now() + ms); if (want === 0 && seen) kick(); };
 function frame(now) {
@@ -145,54 +152,93 @@ function size() {
   const turned = shape && s !== shape; shape = s; return turned;
 }
 // ---------- the words and the marks on the picture ----------
-const usd = n => '$' + n.toLocaleString('en-US'), short = n => n >= 1e6 ? '$' + String(Math.round(n / 1e4) / 100) + 'M' : '$' + Math.round(n / 1000) + 'K';
+const usd = n => '$' + n.toLocaleString('en-US'), short = n => n >= 999500 ? '$' + String(Math.round(n / 1e4) / 100) + 'M' : '$' + Math.round(n / 1000) + 'K';
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-function place(e) { // sales stand where the homes stand
-  pinsEl.textContent = ''; card.hidden = true; const v = D.views[e.i], f = fit(e), taken = [], keep = say.getBoundingClientRect(), R = hero.getBoundingClientRect(), at = (x, y, n) => { const z = gl ? 1 - (.03 + .13 * n) : 1; return [(.5 + (x - .5) / z - f[0]) / f[2] * W, (.52 + (y - .52) / z - f[1]) / f[3] * H]; }; // n: how near, as in the shader
+// where marks may stand: clear of the header, the words, the neighborhoods and the address box
+function room(map) {
+  const R = hero.getBoundingClientRect(), S = say.getBoundingClientRect(), slim = W < 900, foot = (slim ? $('#pick') : $('#ask')).getBoundingClientRect().top - R.top;
+  if (map) return slim ? [26, Math.min(S.bottom - R.top + 22, foot - 200), W - 26, foot - 26] : [Math.max(W * .3, 420), 104, rail.getBoundingClientRect().left - R.left - 34, Math.max(foot - 24, 300)];
+  // the words themselves, line by line, not the box around them
+  const T = []; for (const n of say.querySelectorAll('h1,p,strong,span,a,button')) { if (n.hidden || n.closest('[hidden]') || !n.textContent || n.querySelector('strong,span')) continue; const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects ? g.getClientRects() : [n.getBoundingClientRect()]) if (q.width) T.push([q.left - R.left - 10, q.top - R.top - 8, q.right - R.left + 10, q.bottom - R.top + 8]); }
+  return { T, foot: foot - 14, right: slim ? W - 12 : rail.getBoundingClientRect().left - R.left - 6 };
+}
+const clear = (x, y, r) => x >= 12 && x <= r.right && y <= r.foot && y >= 96 && !r.T.some(t => x > t[0] - 8 && x < t[2] + 8 && y > t[1] - 8 && y < t[3] + 8);
+const at = (f, x, y, n, p) => { const z = gl ? near1(n, p) : 1; return [(.5 + (x - .5) / z - f[0]) / f[2] * W, (.52 + (y - .52) / z - f[1]) / f[3] * H]; }; // a point of the picture on the screen
+// a neighborhood is shown with as many of its homes as this screen can hold clear of the words: a gentler push in, or the picture a little to one side
+function aim(e) {
+  const v = D.views[e.i]; e.aim = null; if (v.box || !v.pins) return; const r = room(), P = v.pins[shape]; let best = -1, a = null;
+  for (const [p, dx, dy] of aim.t) { e.aim = [p, dx, dy]; const f = fit(e), n = P.filter(q => clear(...at(f, q[1], q[2], q[3], p), r)).length - (1 - p) * .2 - (Math.abs(dx) + Math.abs(dy)) * 2; if (n > best) { best = n; a = e.aim; } }
+  e.aim = a;
+}
+aim.t = []; for (const p of [1, .7, .4, .15, 0]) for (const dx of [0, .04, -.04, .08, -.08, .13, -.13]) for (const dy of [0, .04, -.04, .08, -.08]) aim.t.push([p, dx, dy]);
+const many = (n, w) => n === 1 ? `1 ${w}` : `${n} ${w}s`;
+function place(e) { // sales stand where the homes stand, and homes too close to tell apart share one mark that opens a list
+  pinsEl.textContent = ''; const v = D.views[e.i], map = !!v.box, f = fit(e), R = hero.getBoundingClientRect(), p1 = (e.aim || [1])[0], to = (x, y, n) => at(f, x, y, n, p1);
   const c = v.c && v.c[shape]; const mark = c && shape === 'l' && W >= 900; ring.hidden = !mark; guide.toggleAttribute('hidden', !mark);
-  if (mark) { const [x, y] = at(c[0], c[1], c[2]), b = rail.children[e.i], q = b.getBoundingClientRect(), y1 = q.top - R.top + q.height / 2, x1 = q.left - R.left - 6; const s = $('#guide path'); { s.setAttribute('d', `M${x1} ${y1}H${Math.max(x + 30, x1 - 70)}L${x} ${y}`); ring.style.transform = `translate(${x}px,${y}px)`; } }
-  const box = keep.right - R.left + 16, boty = keep.bottom - R.top + 10, ask = (W < 900 ? $('#pick') : $('#ask')).getBoundingClientRect().top - R.top - 14, right = W - (W < 900 ? 12 : 190);
-  for (const p of v.pins ? v.pins[shape] : []) {
-    const [x, y] = at(p[1], p[2], p[3]), s = D.sales[p[0]], lift = shape === 'p' ? 34 : 46; if (x < 14 || x > right || y > ask || y - lift < 90 || (x < box && y - lift < boty)) continue;
-    const label = !taken.some(q => Math.abs(q[0] - x) < 76 && Math.abs(q[1] - y) < 38) && x > 38 && x < right - (W < 900 ? 26 : 40); if (label) taken.push([x, y]); else if (taken.some(q => Math.abs(q[0] - x) < 16 && Math.abs(q[1] - y) < 16)) continue;
-    const b = el('button', label ? 'pin' : 'pin dot'); b.type = 'button'; b.style.transform = `translate(${x}px,${y}px)`; b.style.setProperty('--h', lift + 'px'); b.append(el('i'), el('span', '', short(s.p))); b.setAttribute('aria-label', `${s.a}, sold for ${usd(s.p)} by the Minchen Team`); b.onclick = () => sale(p[0], b); pinsEl.append(b); taken.push([x, y]);
+  if (mark) { const [x, y] = to(c[0], c[1], c[2]), b = rail.children[e.i], q = b.getBoundingClientRect(), y1 = q.top - R.top + q.height / 2, x1 = q.left - R.left - 6; const s = $('#guide path'); { s.setAttribute('d', `M${x1} ${y1}H${Math.max(x + 30, x1 - 70)}L${x} ${y}`); ring.style.transform = `translate(${x}px,${y}px)`; } }
+  if (!v.pins) return;
+  const slim = W < 900, size = n => map ? 11 + 2.1 * Math.sqrt(Math.min(n, 20)) : 15, lift = shape === 'p' ? 34 : 46, r = room(); let g = [];
+  for (const p of v.pins[shape]) { let [x, y] = to(p[1], p[2], p[3]); if (map) { x = Math.min(W - 14, Math.max(14, x)); y = Math.min(r.foot, Math.max(76, y)); } else if (!clear(x, y, r)) continue; g.push({ x, y, k: [p[0]] }); }
+  for (;;) { // join the two nearest marks until every one can be tapped by itself
+    let best = map ? 2 : 0, i1 = -1, j1 = -1; for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const d = Math.hypot(g[i].x - g[j].x, g[i].y - g[j].y) - size(g[i].k.length) - size(g[j].k.length); if (d < best) { best = d; i1 = i; j1 = j; } }
+    if (i1 < 0) break; const a = g[i1], b = g[j1], n = a.k.length, m = b.k.length; a.x = (a.x * n + b.x * m) / (n + m); a.y = (a.y * n + b.y * m) / (n + m); a.k = a.k.concat(b.k).sort((q, w) => q - w); g.splice(j1, 1);
+  }
+  const lab = [], half = q => q.k.length > 1 ? 34 : 31, hits = (q, l) => { const a = [q.x - half(q) - 5, q.y - l - 34, q.x + half(q) + 5, q.y - l + 4]; return a[0] < 4 || a[2] > r.right + (slim ? 8 : 0) || a[1] < 78 || r.T.some(t => a[0] < t[2] && a[2] > t[0] && a[1] < t[3] && a[3] + l - 4 > t[1]) || lab.some(b => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) || g.some(o => o !== q && o.x > a[0] - 9 && o.x < a[2] + 9 && o.y > a[1] - 9 && o.y < a[3] + 9); };
+  g.sort((a, b) => a.k[0] - b.k[0]);
+  for (const q of g) {
+    const n = q.k.length, s = D.sales[q.k[0]]; let b;
+    if (map) { b = el('button', n > 1 ? 'spot' : 'spot one'); b.style.setProperty('--d', Math.round(2 * size(n)) + 'px'); b.append(el('i', '', n > 1 ? n : '')); }
+    else { const l = [lift, lift + 30, lift - 16, lift + 60].find(l => !hits(q, l)); b = el('button', l ? 'pin' : 'pin dot'); if (l) lab.push([q.x - half(q) - 5, q.y - l - 34, q.x + half(q) + 5, q.y - l + 4]); b.style.setProperty('--h', (l || lift) + 'px'); b.append(el('i'), el('span', '', n > 1 ? many(n, 'sale') : short(s.p))); }
+    b.type = 'button'; b.dataset.k = q.k; b.style.transform = `translate(${q.x}px,${q.y}px)`; b.setAttribute('aria-label', n > 1 ? `${many(n, 'sale')} by the Minchen Team here, see the list` : `${s.a}, sold for ${usd(s.p)} by the Minchen Team`); b.onclick = () => n > 1 ? homes(q.k, b) : sale(q.k[0], b); pinsEl.append(b);
   }
 }
+const pinOf = k => [...pinsEl.children].find(b => b.dataset.k.split(',').includes(String(k))), dim = () => pinsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+const shut = back => { card.hidden = panel.hidden = true; hero.classList.remove('listing'); dim(); if (back) back.focus({ preventScroll: true }); };
 function sale(k, b) {
-  const s = D.sales[k]; pinsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on'); card.textContent = '';
+  const s = D.sales[k]; shut(); if (b) b.classList.add('on'); card.textContent = '';
   if (s.t) { const i = el('img'); i.src = `${SALE}${s.t}.jpg`; i.alt = ''; i.width = 480; i.height = 320; card.append(i); }
-  const d = el('div'); d.append(el('strong', '', usd(s.p)), el('span', '', s.a), el('small', '', 'Sold by the Minchen Team')); const x = el('button', 'x', 'Close'); x.type = 'button'; x.onclick = () => { card.hidden = true; b.classList.remove('on'); b.focus(); }; card.append(d, x); card.hidden = false;
+  const d = el('div'); d.append(el('strong', '', usd(s.p)), el('span', '', s.a), el('small', '', 'Sold by the Minchen Team')); const x = el('button', 'x', 'Close'); x.type = 'button'; x.onclick = () => shut(b || $('#all')); card.append(d, x); card.hidden = false;
+}
+// a list of homes: a mark that stands for several, or everything sold in this view
+function homes(ks, b) {
+  shut(); if (b) b.classList.add('on'); const v = D.views[want], every = ks.length === (v.ids || []).length, h = el('h2', '', every ? (v.box ? `${ks.length} San Francisco homes sold` : `${many(ks.length, 'home')} sold in ${v.n}`) : `${many(ks.length, 'sale')} here`), x = el('button', 'x', 'Close'), u = el('ul');
+  x.type = 'button'; x.onclick = () => shut(b || $('#all')); h.tabIndex = -1;
+  for (const k of ks) { const s = D.sales[k], li = el('li'), o = el('button'), t = el('span', 't'); o.type = 'button'; if (s.t) { const i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.width = 480; i.height = 320; i.alt = ''; i.src = `${SALE}${s.t}.jpg`; t.append(i); } const d = el('span', 'd'); d.append(el('strong', '', usd(s.p)), el('span', '', s.a)); if (v.box) d.append(el('small', '', D.views[s.v].n)); o.append(t, d); o.onclick = () => { if (v.box) show(s.v, false, k); else sale(k, pinOf(k)); }; li.append(o); u.append(li); }
+  panel.textContent = ''; const top = el('div', 'h'); top.append(h, x); panel.append(top, el('p', '', 'Sold by the Minchen Team at Compass'), u); panel.hidden = false; panel.scrollTop = 0; hero.classList.add('listing'); h.focus({ preventScroll: true });
 }
 function words(i) {
   const v = D.views[i]; say.classList.toggle('start', i === 0); hero.classList.toggle('at', i > 0); $('#name').textContent = v.h || v.n; $('#name').classList.toggle('long', v.n.length > 13);
   $('#intro').textContent = v.t || ''; const n = $('#sold'); n.textContent = ''; 
-  if (i && v.count) n.append(el('strong', '', v.count === 1 ? '1 home sold here' : `${v.count} homes sold here`), el('span', '', `by the Minchen Team, up to ${usd(v.max)}`));
-  const g = $('#more'); g.hidden = !v.g; if (v.g) { g.href = v.g; g.textContent = `${v.n} guide`; }
-  $('#go').textContent = i ? 'What would mine bring?' : 'Get my free valuation'; $('#address').placeholder = i && v.n.length < 15 && W > 480 ? `Your ${v.n} address` : W < 480 ? 'Your address' : 'Your home\'s address';
-  $('#list').firstChild.textContent = i ? v.n : 'Pick a neighborhood'; [...rail.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  const c = (v.ids || []).length; if (v.box) n.append(el('span', '', v.sum)); else if (c) n.append(el('strong', '', `${many(c, 'home')} sold here`), el('span', '', `by the Minchen Team${c > 1 ? ', up to' : ' for'} ${usd(D.sales[v.ids[0]].p)}`));
+  const a = $('#all'); a.hidden = i && !c; a.textContent = !i ? `See all ${D.sales.length} homes on the map` : v.box ? 'See the full list' : c === 1 ? 'See the home' : c === 2 ? 'See both' : `See all ${c}`;
+  const g = $('#more'); g.hidden = !v.g; if (v.g) { g.href = v.g; g.textContent = `${v.gn || v.n} guide`; }
+  $('#go').textContent = i && !v.box ? 'What would mine bring?' : 'Get my free valuation'; $('#address').placeholder = i && !v.box && v.n.length < 15 && W > 480 ? `Your ${v.n} address` : W < 480 ? 'Your address' : 'Your home\'s address';
+  $('#list').firstChild.textContent = i ? v.r || v.n : 'Pick a neighborhood'; [...rail.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
 }
-async function show(i, first) {
-  let shown = false; want = i; words(i); pinsEl.textContent = ''; card.hidden = true; ring.hidden = true; guide.toggleAttribute('hidden', true); hero.classList.add('wait');
-  if (!gl) return still(i); clearTimeout(show.t); show.t = setTimeout(() => { if (hero.classList.contains('wait')) hero.classList.add('late'); }, 350);
-  try { const e = load(i); await e.ready; if (want !== i || e.shape !== shape) return; if (lost) return; shown = true; await upload(e); if (want !== i || !e.tex || e.shape !== shape) return; hero.classList.remove('wait', 'late'); if (cur !== e) { old = first ? null : cur; cur = e; } e.start = performance.now(); frame.last = 0; liveTo = i ? 0 : e.start + 26000; kick(); setTimeout(() => { if (want === i && cur === e) place(e); }, calm ? 0 : first ? 1500 : 1100); if (i) soon(i); }
+const put = (e, k) => { place(e); const b = k !== undefined && !card.hidden && pinOf(k); if (b) b.classList.add('on'); };
+async function show(i, first, k) { // k: a home to point out once its neighborhood is up
+  let shown = false; want = i; shut(); words(i); pinsEl.textContent = ''; if (k !== undefined) sale(k); ring.hidden = true; guide.toggleAttribute('hidden', true); hero.classList.add('wait');
+  if (!gl) return still(i, k); clearTimeout(show.t); show.t = setTimeout(() => { if (hero.classList.contains('wait')) hero.classList.add('late'); }, 350);
+  try { const e = load(i); await e.ready; if (want !== i || e.shape !== shape) return; if (lost) return; shown = true; await upload(e); if (want !== i || !e.tex || e.shape !== shape) return; hero.classList.remove('wait', 'late'); aim(e); if (cur !== e) { old = first ? null : cur; cur = e; } e.start = performance.now(); frame.last = 0; liveTo = i ? 0 : e.start + 26000; kick(); setTimeout(() => { if (want === i && cur === e) put(e, k); }, calm ? 0 : first ? 1500 : 1100); if (i) soon(i); }
   catch (x) { hero.classList.remove('wait', 'late'); if (want === i && shown) { gl = null; still(i); } }
 }
 // without WebGL: the same pictures, laid over each other by the browser
-function still(i) { const s = $('#still'), b = `${DIR}${shape}/${D.views[i].s}-`; hero.classList.remove('wait', 'late'); s.style.backgroundImage = `url(${b}b.webp),url(${b}a.webp)`; s.hidden = false; const m = new Image(); m.onload = () => { if (want === i) place({ i, w: m.naturalWidth, h: m.naturalHeight }); }; m.src = b + 'a.webp'; }
+function still(i, k) { const s = $('#still'), b = `${DIR}${shape}/${D.views[i].s}-`; hero.classList.remove('wait', 'late'); s.style.backgroundImage = `url(${b}b.webp),url(${b}a.webp)`; s.hidden = false; const m = new Image(); m.onload = () => { if (want !== i) return; const e = { i, w: m.naturalWidth, h: m.naturalHeight }; aim(e); const f = fit(e); s.style.backgroundSize = `${W / f[2]}px ${H / f[3]}px`; s.style.backgroundPosition = `${-f[0] / f[2] * W}px ${-f[1] / f[3] * H}px`; put(e, k); }; m.src = b + 'a.webp'; }
 
 // on phones the arrows and a swipe go to the next neighborhood, so the next one is fetched ahead
 const thrifty = (navigator.connection || {}).saveData, soon = i => { if (shape === 'p' && gl && !thrifty) setTimeout(() => { if (want === i) load(i % (D.views.length - 1) + 1); }, 1200); };
-const sheet = open => { hero.classList.toggle('open', open); $('#list').setAttribute('aria-expanded', open); if (open) (rail.children[want] || rail.children[0]).focus({ preventScroll: true }); };
+const sheet = open => { if (open) shut(); hero.classList.toggle('open', open); $('#list').setAttribute('aria-expanded', open); if (open) (rail.children[want] || rail.children[0]).focus({ preventScroll: true }); };
 const step = d => { const n = D.views.length; show((want + d + n) % n); };
 rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const was = hero.classList.contains('open'); sheet(false); show([...rail.children].indexOf(b)); if (was) $('#list').focus({ preventScroll: true }); } });
 $('#list').onclick = () => sheet(!hero.classList.contains('open')); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 hero.addEventListener('click', e => { if (hero.classList.contains('open') && !e.target.closest('#rail,#pick')) sheet(false); });
+$('#all').onclick = () => want ? homes(D.views[want].ids) : show(1);
 const mnav = document.querySelector('.mnav'); if (mnav) mnav.addEventListener('toggle', () => { if (mnav.open) hero.classList.remove('open'), $('#list').setAttribute('aria-expanded', false); });
-{ let x0 = 0, y0 = 0, on = false; hero.addEventListener('touchstart', e => { on = e.touches.length === 1 && !e.target.closest('#rail,#ask,#sale'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rouse(8000); }, { passive: true }); hero.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1); }, { passive: true }); }
+{ let x0 = 0, y0 = 0, on = false; hero.addEventListener('touchstart', e => { on = e.touches.length === 1 && !e.target.closest('#rail,#ask,#sale,#homes'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rouse(8000); }, { passive: true }); hero.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1); }, { passive: true }); }
 if (hover) { let h; rail.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(h); if (b && gl) h = setTimeout(() => load([...rail.children].indexOf(b)), 90); }); hero.addEventListener('pointermove', e => { if (calm || !cur) return; const r = hero.getBoundingClientRect(); mx = e.clientX / W - .5; my = (e.clientY - r.top) / H - .5; rouse(9000); kick(); }); }
-hero.addEventListener('keydown', e => { if (e.key === 'Escape' && hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
+hero.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } if (!panel.hidden || !card.hidden) { shut(pinsEl.querySelector('.on') || $('#all')); return; } } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
 new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { rouse(9000); kick(); } }).observe(hero);
-let rs; const resized = () => { clearTimeout(rs); rs = setTimeout(() => { const w = W, h = H, r = hero.getBoundingClientRect(); if (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1) return; if (size()) return show(want, true); if (cur) { kick(); place(cur); } }, 120); };
+let rs; const resized = () => { clearTimeout(rs); rs = setTimeout(() => { const w = W, h = H, r = hero.getBoundingClientRect(); if (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1) return; if (size()) return show(want, true); if (cur) { shut(); aim(cur); kick(); place(cur); } }, 120); };
 addEventListener('resize', resized); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (jets) jets.lost(); hero.classList.remove('drawn'); });
 cv.addEventListener('webglcontextrestored', () => { lost = false; for (const e of cache.values()) e.tex = null; try { setup(); size(); show(want, true); } catch (x) { gl = null; still(want); } });

@@ -25,6 +25,6 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/assets/city1/*"
+  for = "/assets/city2/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

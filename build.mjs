@@ -73,6 +73,7 @@ const teamTotal = teamSales.reduce((a, r) => a + r.price, 0);
 const sfSales = teamSales.filter(r => r.city === 'San Francisco').sort((a, b) => b.price - a.price);
 // San Francisco photos shown first on the home page, the seller ad page and the team sales page: clean pictures of the home itself.
 const SF_PICKS = ['1446-francisco-street', '2615-2623-pacific-avenue-unit-2617', '3623-buchanan-street', '2021-webster-street', '1190-sacramento-street-unit-10', '221-benton-avenue', '1150-lombard-street-unit-8', '284-mallorca-way', '838-church-street'];
+if (PREVIEW) for (const r of teamSales) r.photo = r.thumb; // the map keeps them all
 if (PREVIEW) for (const r of teamSales) if (!SF_PICKS.includes(r.slug)) r.thumb = ''; // the private preview carries only these photos
 const sfPicks = SF_PICKS.map(k => sfSales.find(r => r.slug === k && r.thumb)).filter(Boolean);
 const saleGrid = (list, link = true) => `<div class="sale-grid">${list.map(r => { const t = `<img src="${r.thumb}" alt="${esc(r.street)}, ${esc(r.city)}" width="480" height="320" loading="lazy" decoding="async"><b>$${r.price.toLocaleString('en-US')}</b><span>${esc(r.street)}</span>`; return link ? `<a href="/minchen-team-sales/">${t}</a>` : `<figure>${t}</figure>`; }).join('')}</div>`;
