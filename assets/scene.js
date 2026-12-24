@@ -10,11 +10,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildWorld, CAMPATH, SUN_AZ } from './bay-world.js';
+import { buildWorld, SUN_AZ } from './bay-world.js';
 
 const canvas = document.getElementById('scene');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = innerWidth < 760 || matchMedia('(pointer: coarse)').matches;
+// The canvas is as tall as the largest viewport (see #scene in style.css), so a phone's address bar sliding away never resizes it.
+let W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight;
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -22,17 +24,18 @@ try {
   document.documentElement.classList.add('no-webgl');
   throw e;
 }
-let DPR = Math.min(devicePixelRatio, mobile ? 1.25 : 1.5);
-// older laptops (few cores or little memory) get lighter settings from the start, chosen once here
-const lowEnd = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+let DPR = Math.min(devicePixelRatio, mobile ? 1.75 : 1.5); // phones have small, very sharp screens, so they can carry more
+// older laptops (few cores or little memory) get lighter settings from the start, chosen once here. iPhones report few
+// cores but are quick, so phones go by memory alone.
+const lowEnd = (!mobile && (navigator.hardwareConcurrency || 8) <= 4) || (navigator.deviceMemory || 8) <= 4;
 renderer.setPixelRatio(DPR);
-renderer.setSize(innerWidth, innerHeight, false);
+renderer.setSize(W, H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.5;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0xb98a7a, 0.0006);
-const camera = new THREE.PerspectiveCamera(mobile ? 60 : 46, innerWidth / innerHeight, 1, 20000);
+const camera = new THREE.PerspectiveCamera(mobile ? 60 : 46, W / H, 1, 20000);
 
 // ---------- small noise helpers (deterministic) ----------
 let seed = 7;
@@ -54,6 +57,18 @@ function softSun(s) {
   s.material.fragmentShader = s.material.fragmentShader
     .replace('vSunE * 19000.0 * Fex', 'vSunE * 2600.0 * Fex')
     .replace('sunAngularDiameterCos = 0.999956676946448443553574619906976478926848692873900859324', 'sunAngularDiameterCos = 0.99997');
+  // The glow round the sun rolls off into gold instead of clipping to a white disc. After sunset the stock shader turns a
+  // muddy brown, so it blends into a violet-blue dusk with a warm band where the sun went, then a deep blue night
+  // (night goes 0 to 1 with the light of the ride).
+  s.material.uniforms.night = { value: 0 };
+  s.material.fragmentShader = 'uniform float night;\n' + s.material.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', `
+    float up01 = clamp( direction.y, 0.0, 1.0 ), low = exp( -up01 * 9.0 );
+    float west = max( 0.0, dot( normalize( direction.xz + 1e-5 ), normalize( vSunDirection.xz ) ) );
+    float lum = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) );
+    retColor *= mix( vec3( 1.0 ), vec3( 1.0, 0.84, 0.62 ), smoothstep( 0.5, 2.5, lum ) ) / ( 1.0 + 0.45 * max( 0.0, lum - 0.35 ) );
+    vec3 blue = mix( vec3( 0.055, 0.085, 0.200 ), vec3( 0.240, 0.170, 0.270 ), low ) + vec3( 0.620, 0.230, 0.060 ) * pow( west, 2.5 ) * exp( -up01 * 9.0 );
+    vec3 dark = mix( vec3( 0.010, 0.018, 0.046 ), vec3( 0.040, 0.056, 0.110 ), low ) + vec3( 0.150, 0.060, 0.022 ) * pow( west, 3.0 ) * exp( -up01 * 14.0 );
+    gl_FragColor = vec4( mix( retColor, mix( blue, dark, smoothstep( 0.55, 1.0, night ) ), smoothstep( 0.0, 0.6, night ) ), 1.0 );`);
   s.material.needsUpdate = true;
   return s;
 }
@@ -71,7 +86,7 @@ const envScene = new THREE.Scene();
 const envSky = softSun(new Sky());
 envSky.scale.setScalar(9000);
 envScene.add(envSky);
-// Environment lighting is baked once per 2 degrees of sun height and kept, so scrolling never stalls to rebuild it.
+// Environment lighting is baked once per degree of sun height and kept, so scrolling never stalls to rebuild it.
 const envCache = new Map();
 const envVec = new THREE.Vector3();
 function envFor(bucket, azDeg) {
@@ -83,10 +98,15 @@ function envFor(bucket, azDeg) {
   }
   return envCache.get(bucket);
 }
+// Average brightness of the sky dome by sun height (from the sky shader, sampled every half degree from -5 to 5).
+const LUM = [0.078, 0.078, 0.078, 0.078, 0.078, 0.078, 0.088, 0.12, 0.157, 0.194, 0.231, 0.269, 0.304, 0.337, 0.367, 0.395, 0.421, 0.444, 0.466, 0.487, 0.506];
+function skyLum(e) { const x = Math.min(LUM.length - 1.001, Math.max(0, (e + 5) * 2)), i = Math.floor(x); return LUM[i] + (LUM[i + 1] - LUM[i]) * (x - i); }
 function setSun(elevDeg, azDeg) {
   sunVec.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elevDeg), THREE.MathUtils.degToRad(azDeg));
   su.sunPosition.value.copy(sunVec);
-  scene.environment = envFor(Math.round(elevDeg / 2) * 2, azDeg);
+  const b = Math.round(elevDeg);
+  scene.environment = envFor(b, azDeg);
+  scene.environmentIntensity = skyLum(elevDeg) / skyLum(b); // the baked light changes once a degree; this keeps it from stepping
 }
 
 // stars for the night end of the scroll
@@ -141,6 +161,10 @@ const water = new Water(new THREE.PlaneGeometry(12000, 12000), {
 });
 water.rotation.x = -Math.PI / 2;
 water.material.uniforms.size.value = 3.0;
+// the stock water adds a constant gray to its reflections, which glows at night; this lets it fade with the light
+water.material.uniforms.lift = { value: 0.1 };
+water.material.fragmentShader = 'uniform float lift;\n' + water.material.fragmentShader.replace('vec3( 0.1 ) + reflectionSample', 'vec3( lift ) + reflectionSample')
+  .replace('vec3( 1.5, 1.0, 1.5 )', 'vec3( 0.8, 1.0, 0.8 )'); // calmer ripples, less blotchy up close
 scene.add(water);
 
 
@@ -173,17 +197,20 @@ try {
 camera.layers.enable(world.DETAIL); // the water's reflection pass leaves this small detail out
 
 // ---------- post-processing: bloom, filmic grade, grain, vignette ----------
-const composerRT = new THREE.WebGLRenderTarget(Math.floor(innerWidth * DPR), Math.floor(innerHeight * DPR), { type: THREE.HalfFloatType, samples: mobile ? 0 : lowEnd || DPR > 1.25 ? 2 : 4 });
+const composerRT = new THREE.WebGLRenderTarget(Math.floor(W * DPR), Math.floor(H * DPR), { type: THREE.HalfFloatType, samples: mobile || lowEnd ? 0 : DPR > 1.25 ? 2 : 4 });
+// (Dec 24, measured on a 2-core laptop: multisampling took half of every frame, 50 ms against 26 without it at the
+// same sharpness, so older laptops use the edge smoothing pass alone and now hold about 60 frames a second.)
 const composer = new EffectComposer(renderer, composerRT);
 composer.setPixelRatio(DPR);
-composer.setSize(innerWidth, innerHeight);
+composer.setSize(W, H);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.45, 0.9);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.55, 0.45, 0.9);
+bloom.highPassUniforms.smoothWidth.value = 0.5; // the glow fades in softly, so the sun's haze has no visible edge in the sky
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-// edge smoothing on top of the multisampling above (phones rely on it alone), so towers, bridges and masts don't look jagged
+// edge smoothing on top of the multisampling above (phones and older laptops rely on it alone), so towers, bridges and masts don't look jagged
 const fxaa = new ShaderPass(FXAAShader);
-const setAA = () => fxaa.material.uniforms.resolution.value.set(1 / (innerWidth * DPR), 1 / (innerHeight * DPR));
+const setAA = () => fxaa.material.uniforms.resolution.value.set(1 / (W * DPR), 1 / (H * DPR));
 setAA();
 composer.addPass(fxaa);
 const grade = new ShaderPass({
@@ -262,45 +289,122 @@ if (season === 'newyear' && !reduce) {
   addEventListener('resize', () => { mat.uniforms.uScale.value = innerHeight * DPR / 2; });
 }
 
-// ---------- camera path driven by scroll ----------
-const camPts = CAMPATH.cam.map(a => new THREE.Vector3(...a));
-const lookPts = CAMPATH.look.map(a => new THREE.Vector3(...a));
-const camCurve = new THREE.CatmullRomCurve3(camPts, false, 'centripetal');
-const lookCurve = new THREE.CatmullRomCurve3(lookPts, false, 'centripetal');
-let target = 0, cur = 0, mx = 0, my = 0, sx = 0, sy = 0;
-function readScroll() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  target = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+// ---------- the ride: one unbroken camera move driven by scroll ----------
+// James, Dec 23: "nice and fluid", day to night in one smooth change, past the Bay Bridge, the skyline, Alcatraz,
+// Ghirardelli with the Compass office, and the Golden Gate. Each row: [place on the ride 0-1, x, y, z, compass heading,
+// pitch, zoom]. The first quarter is the opening he settled Dec 17 (same route, heading and sun). Smooth splines run
+// through the rows, so speed and turning never jump. Keep turns gentle: the old route whipped round 150 degrees a screen
+// between Alcatraz and Ghirardelli; this one stays under about 80. Rows are for laptops; phones adjust them with PHONE.
+const ROUTE = [
+  [0,1480,36,-175,222.9,-0.1,1],
+  [0.09,1338,29.7,-34,225,-0.35,1],
+  [0.18,1160,23.3,58,226.4,-0.4,1],
+  [0.27,975,18.5,8,230.5,0.6,1],
+  [0.345,800,16.5,-135,242,1,0.95],
+  [0.415,630,15.5,-345,258,0.5,0.85],
+  [0.475,470,15,-575,275,-0.1,0.7],
+  [0.53,345,15,-690,282,-0.2,0.62],
+  [0.585,262,15,-650,270,-0.1,0.7],
+  [0.635,192,15.5,-505,241,0.2,0.84],
+  [0.69,112,16,-345,206,0.6,0.8],
+  [0.735,38,15.5,-272,185,0.9,0.72],
+  [0.78,-14,15,-256,179,0.9,0.68],
+  [0.825,-85,14.5,-254,189,0.7,0.82],
+  [0.87,-210,14,-264,216,0.8,0.9],
+  [0.915,-385,14,-275,249.5,1.2,0.86],
+  [0.957,-600,14,-291,275,1.8,0.74],
+  [1,-800,15,-302,281,2.2,0.7]
+];
+// A tall phone screen sees less to the side, so phones get their own aim and zoom along the same route:
+// [place on the ride, turn added to the heading, zoom, shift east]. They start on the Bay Bridge and pan to the skyline,
+// and stop further from the Golden Gate so both towers fit.
+const PHONE = [[0, -14, 1, 0], [0.09, -13, 1, 0], [0.18, -8, 1, 0], [0.27, -1, 1, 0], [0.4, 0, 0.95, 0], [0.53, -1, 0.8, 0], [0.62, 0, 0.92, 0],
+  [0.7, -6, 0.9, 0], [0.77, -4, 0.82, 0], [0.84, 0, 0.95, 0], [0.93, 0, 1, 60], [1, -4, 1, 180]];
+// Where each view sits on the ride. The home page has a clear stretch (data-view) for each, with nothing over the picture.
+const VIEWS = { baybridge: 0.075, skyline: 0.205, alcatraz: 0.535, ghirardelli: 0.762, goldengate: 0.955 };
+const DUSK = [[0, 0], [0.3, 0], [0.42, 0.09], [0.54, 0.26], [0.64, 0.47], [0.765, 0.63], [0.93, 0.96], [1, 1]]; // how far into the night, along the ride
+function spline(ts, vs) { // natural cubic spline
+  const n = ts.length, m = new Array(n).fill(0), c = new Array(n).fill(0), d = new Array(n).fill(0);
+  for (let i = 1; i < n - 1; i++) {
+    const h0 = ts[i] - ts[i - 1], h1 = ts[i + 1] - ts[i], q = 2 * (h0 + h1) - h0 * c[i - 1];
+    c[i] = h1 / q; d[i] = (6 * ((vs[i + 1] - vs[i]) / h1 - (vs[i] - vs[i - 1]) / h0) - h0 * d[i - 1]) / q;
+  }
+  for (let i = n - 2; i > 0; i--) m[i] = d[i] - c[i] * m[i + 1];
+  return t => {
+    let i = 0; while (i < n - 2 && t > ts[i + 1]) i++;
+    const h = ts[i + 1] - ts[i], a = (ts[i + 1] - t) / h, b = 1 - a;
+    return a * vs[i] + b * vs[i + 1] + ((a * a * a - a) * m[i] + (b * b * b - b) * m[i + 1]) * h * h / 6;
+  };
 }
+function glide(xs, ys) { // smooth curve that never overshoots its points (monotone cubic)
+  const n = xs.length, s = [], g = [];
+  for (let i = 0; i < n - 1; i++) s.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  for (let i = 0; i < n; i++) {
+    if (i === 0 || i === n - 1) g.push(s[Math.min(i, n - 2)]);
+    else { const a = s[i - 1], b = s[i], h0 = xs[i] - xs[i - 1], h1 = xs[i + 1] - xs[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0; g.push(a * b <= 0 ? 0 : (w1 + w2) / (w1 / a + w2 / b)); }
+  }
+  return x => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, u = 1 - t;
+    return (1 + 2 * t) * u * u * ys[i] + t * u * u * h * g[i] + t * t * (3 - 2 * t) * ys[i + 1] - t * t * u * h * g[i + 1];
+  };
+}
+const col = k => spline(ROUTE.map(p => p[0]), ROUTE.map(p => p[k]));
+const [rx, ry, rz, rYaw, rPitch, rZoom] = [1, 2, 3, 4, 5, 6].map(col);
+const [pYaw, pZoom, pShift] = [1, 2, 3].map(k => glide(PHONE.map(p => p[0]), PHONE.map(p => p[k]))), dusk = glide(DUSK.map(p => p[0]), DUSK.map(p => p[1]));
+const BASE_FOV = camera.fov;
+let target = 0, cur = 0, vel = 0, mx = 0, my = 0, sx = 0, sy = 0, along = () => 0;
+// Ties the ride to the page: each view arrives as its clear stretch reaches the middle of the screen, whatever the screen size.
+function layoutRide() {
+  const max = document.documentElement.scrollHeight - innerHeight, xs = [0], ys = [0];
+  for (const el of document.querySelectorAll('[data-view]')) {
+    const at = VIEWS[el.dataset.view], b = el.getBoundingClientRect(), y = b.top + scrollY + b.height / 2 - innerHeight / 2;
+    for (const [dy, dt] of [[-0.35, -0.018], [0.05, 0.018]]) { // a gentle slow-down while the view is clear, a touch early because the camera trails the scroll
+      const x = y + dy * innerHeight, v = Math.min(0.999, at + dt);
+      if (x > xs[xs.length - 1] + 40 && x < max - 40 && v > ys[ys.length - 1]) { xs.push(x); ys.push(v); }
+    }
+  }
+  xs.push(Math.max(max, xs[xs.length - 1] + 1)); ys.push(1);
+  along = xs.length > 2 ? glide(xs, ys) : y => (max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+}
+function readScroll() { target = along(scrollY); }
 addEventListener('scroll', readScroll, { passive: true });
 addEventListener('pointermove', e => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; }, { passive: true });
+function relayout() { layoutRide(); readScroll(); }
+new ResizeObserver(relayout).observe(document.body); // fonts, photos and opened questions change the page's height
 addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
+  relayout();
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h || (w === W && h === H)) return;
+  W = w; H = h;
+  camera.aspect = W / H;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight, false);
-  composer.setSize(innerWidth, innerHeight);
+  renderer.setSize(W, H, false);
+  composer.setSize(W, H);
   setAA();
-  readScroll();
+  if (reduce) requestAnimationFrame(frame);
 });
-readScroll();
+relayout();
 cur = target;
 
-const duskFog = new THREE.Color(0xc39282), nightFog = new THREE.Color(0x141826);
-const look = new THREE.Vector3(), pos = new THREE.Vector3(), clock = new THREE.Clock();
+const duskFog = new THREE.Color(0xc39282), nightFog = new THREE.Color(0x0f1626);
+const look = new THREE.Vector3(), clock = new THREE.Clock();
 // Automatic quality: if frames run slow for a couple of seconds, step down once at a time and never back up.
 let level = 0, slow = 0, avg = 1 / 60, tick = 0, warm = 0;
 const waterReflect = water.onBeforeRender;
-water.onBeforeRender = function (...a) { if (level < 3 || (tick & 1) === 0) waterReflect.apply(this, a); };
+water.onBeforeRender = function (...a) { if (!(level > 2 || (lowEnd && !mobile)) || (tick & 1) === 0) waterReflect.apply(this, a); };
 function stepDown() {
   level++;
   // gentler steps (James, Dec 17: pixelated): the first step only trims resolution a little and drops 2 boats;
   // the picture never goes below one pixel per screen point until the last step
-  if (level === 1) DPR = Math.min(DPR, 1.25);
-  if (level === 2) { DPR = Math.min(DPR, 1.0); bloom.enabled = false; }
-  if (level === 3) DPR = Math.min(DPR, 0.85);
+  // The glow stays on until the last step: it costs almost nothing, and losing it mid-ride changes the look.
+  if (level === 1) DPR = Math.min(DPR, 1.2);
+  if (level === 2) DPR = Math.min(DPR, 1.0);
+  if (level === 3) { DPR = Math.min(DPR, 0.85); bloom.enabled = false; }
   world.setQuality?.(level);
   renderer.setPixelRatio(DPR); composer.setPixelRatio(DPR);
-  renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight);
+  renderer.setSize(W, H, false); composer.setSize(W, H);
   setAA();
   slow = 0;
 }
@@ -316,22 +420,28 @@ function frame() {
     const r = Math.min(raw, 0.25); // a tab switch is not a slow frame
     avg += (r - avg) * 0.05;
     slow = avg > 1 / 38 ? slow + r : 0;
-    if (slow > 2 && level < 3) stepDown();
+    // changing quality takes a blink, so wait for a pause in the scrolling when there is one
+    if (slow > 2 && level < 3 && (slow > 5 || Math.abs(target - cur) < 0.0004)) stepDown();
   }
   const t = reduce ? 0 : clock.elapsedTime;
   // frame-rate independent easing, so the glide feels the same at 60 Hz and 120 Hz
-  cur += (target - cur) * (reduce ? 1 : 1 - Math.exp(-dt * 2.6));
+  // The camera follows the scroll like a heavy dolly: it eases into motion as well as out of it.
+  if (reduce) cur = target;
+  else { const w = 6.5, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), gap = cur - target, q = (vel + w * gap) * dt; vel = (vel - w * q) * e; cur = target + (gap + q) * e; }
   const k = 1 - Math.exp(-dt * 2.2);
   sx += (mx - sx) * k; sy += (my - sy) * k;
   const u = Math.min(0.9999, Math.max(0.0001, cur));
-  // both curves are read at the same parameter, so each camera point keeps its own view target
-  camCurve.getPoint(u, pos);
-  lookCurve.getPoint(u, look);
-  camera.position.set(pos.x + sx * 8 + Math.sin(t * 0.21) * 0.5, pos.y - sy * 3 + Math.sin(t * 0.33) * 0.3, pos.z);
+  const zoom = mobile ? pZoom(u) : rZoom(u);
+  const yaw = THREE.MathUtils.degToRad(rYaw(u) + (mobile ? pYaw(u) : 0)), pitch = THREE.MathUtils.degToRad(rPitch(u));
+  const side = (sx * 8 + Math.sin(t * 0.21) * 0.5) * zoom;
+  camera.position.set(rx(u) + (mobile ? pShift(u) : 0) + side * Math.cos(yaw), ry(u) - sy * 3 * zoom + Math.sin(t * 0.33) * 0.3, rz(u) + side * Math.sin(yaw));
+  look.set(Math.sin(yaw), Math.tan(pitch), -Math.cos(yaw)).add(camera.position);
   camera.lookAt(look);
+  const fov = BASE_FOV * zoom;
+  if (Math.abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 
   // golden hour at the top of the page, blue hour and city lights by the end
-  const n = THREE.MathUtils.smoothstep(cur, 0.35, 0.9);
+  const n = dusk(u);
   // the opening shot looks into the low sun, so it gets less exposure and haze and a richer grade
   const o = 1 - THREE.MathUtils.smoothstep(cur, 0.0, 0.3);
   // A sunset all the way down the page (James, Dec 17: it read as the sun rising). The sun sits in the
@@ -348,7 +458,9 @@ function frame() {
   water.material.uniforms.time.value = t * 0.6;
   renderer.toneMappingExposure = 0.4 + n * 0.45; // lower and steady through the golden part; rises only as the sky goes dark, for the city lights
   scene.fog.color.copy(duskFog).lerp(nightFog, n);
-  scene.fog.density = (0.00055 + n * 0.00025) * (1 - o * 0.35);
+  scene.fog.density = (0.00055 + n * 0.0001) * (1 - o * 0.35) * (0.4 + 0.6 * zoom);
+  su.night.value = THREE.MathUtils.smoothstep(n, 0.3, 1);
+  water.material.uniforms.lift.value = 0.1 - 0.085 * n;
   starMat.opacity = Math.max(0, n * 1.2 - 0.2);
   stars.position.copy(camera.position);
   // much less glow around the sun in daylight; bloom only comes up for the city lights at night
@@ -366,5 +478,13 @@ function frame() {
   composer.render();
 }
 frame();
+// Get everything ready while the opening is on screen, so nothing stalls the ride later: the light for each sun height,
+// one per frame, and the materials that start out of sight.
+if (!reduce) setTimeout(() => {
+  try { renderer.setRenderTarget(composer.renderTarget1); renderer.compileAsync(scene, camera).catch(() => {}); renderer.setRenderTarget(null); } catch (e) { /* only a warm-up */ }
+  let b = 5;
+  const bake = () => { if (b >= -5) { envFor(b--, SUN_AZ); setTimeout(bake, 90); } };
+  bake();
+}, 1200);
 if (reduce) addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });
 document.documentElement.classList.add('webgl-ready');

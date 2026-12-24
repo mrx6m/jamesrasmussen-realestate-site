@@ -16,7 +16,7 @@
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
   var num = function (id) { var v = String($(id).value || '').replace(/[^0-9.]/g, ''); return v ? parseFloat(v) : 0; };
-  var usd = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  var usd = function (n) { return '$' + (Math.round(n) || 0).toLocaleString('en-US'); }; // "|| 0" keeps an empty line from printing as $-0
   function transferTax(price) {
     for (var i = 0; i < TIERS.length; i++) if (price >= TIERS[i][0]) return { tax: Math.ceil(price / 500) * TIERS[i][1], rate: TIERS[i][1] };
     return { tax: 0, rate: 0 };
@@ -45,20 +45,20 @@
     var net = price - payoff - costs;
     var rows = [
       ['Sale price', price, false],
-      ['Mortgage and line of credit payoff', -payoff, false],
+      ['Mortgage and line of credit payoff', -payoff, !payoff],
       ['San Francisco transfer tax' + (sellerPays ? (tt.rate ? ' ($' + tt.rate.toFixed(2) + ' per $500 of the whole price)' : '') : ' (buyer pays, per your contract)'), -tax, false],
       ['Commission (' + (pct || 0) + '%)', -comm, false],
-      ['Title and escrow fees' + (escrow ? '' : ' (not entered yet)'), -escrow, false],
-      ['Prorated property tax' + (ptax ? '' : ' (not entered)'), -ptax, false],
-      ['Repairs, credits and other costs', -other, false]
+      ['Title and escrow fees', -escrow, !escrow],
+      ['Prorated property tax', -ptax, !ptax],
+      ['Repairs, credits and other costs', -other, !other]
     ];
-    var out = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + (r[1] < 0 ? '- ' + usd(-r[1]) : usd(r[1])) + '</td></tr>'; }).join('');
-    out += '<tr class="ns-net"><th scope="row">Estimated net to you</th><td>' + (net < 0 ? '- ' + usd(-net) : usd(net)) + '</td></tr>';
+    var out = rows.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + (r[2] ? '<span class="ns-empty">Not entered</span>' : r[1] < 0 ? '- ' + usd(-r[1]) : usd(r[1])) + '</td></tr>'; }).join('');
+    out += '<tr class="ns-net"><th scope="row">' + (escrow ? 'Estimated net to you' : 'Estimated net, before title and escrow fees') + '</th><td>' + (net < 0 ? '- ' + usd(-net) : usd(net)) + '</td></tr>';
     $('ns-table').innerHTML = out;
     var note = price ? lineNote(price) : '';
     $('ns-line').textContent = note; $('ns-line').hidden = !note;
     $('ns-result').hidden = !price;
-    var summary = ['Seller net sheet estimate (from the website)', 'Sale price: ' + usd(price), 'Payoff: ' + usd(payoff), 'Transfer tax: ' + usd(tax) + (sellerPays ? '' : ' (buyer pays)'), 'Commission: ' + (pct || 0) + '% = ' + usd(comm), 'Title and escrow: ' + usd(escrow), 'Prorated property tax: ' + usd(ptax), 'Other costs: ' + usd(other), 'Estimated net: ' + usd(net)].join('\n');
+    var summary = ['Seller net sheet estimate (from the website)', 'Sale price: ' + usd(price), 'Payoff: ' + usd(payoff), 'Transfer tax: ' + usd(tax) + (sellerPays ? '' : ' (buyer pays)'), 'Commission: ' + (pct || 0) + '% = ' + usd(comm), 'Title and escrow: ' + (escrow ? usd(escrow) : 'not entered'), 'Prorated property tax: ' + (ptax ? usd(ptax) : 'not entered'), 'Other costs: ' + (other ? usd(other) : 'not entered'), (escrow ? 'Estimated net: ' : 'Estimated net before title and escrow: ') + usd(net)].join('\n');
     var hidden = document.querySelector('form.lead input[name="estimate"]');
     if (hidden) hidden.value = price ? summary : '';
   }

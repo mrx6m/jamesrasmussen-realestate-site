@@ -2,13 +2,7 @@
 // 1 unit = 3 m. Origin at Ghirardelli Square, x points east, z points south.
 // THREE is passed in, so this file also runs in node for layout checks.
 
-// Camera route along the north waterfront: Treasure Island view of the Bay Bridge and skyline,
-// past the Ferry Building, Coit Tower and Pier 39 (Alcatraz offshore), Ghirardelli Square at mid scroll,
-// the Marina and the windsurfers off Crissy Field, ending at the Golden Gate Bridge at night.
-export const CAMPATH = {
-  cam: [[1480, 36, -175], [1190, 24, 60], [800, 15, -80], [260, 15, -440], [90, 16, -215], [30, 13, -110], [-430, 13, -185], [-990, 9, -165], [-1390, 24, -275]],
-  look: [[880, 34, 470], [850, 20, 395], [500, 30, 126], [-10, 10, -760], [20, 14, 12], [19, 15, 16], [-900, 6, -70], [-1600, 40, -400], [-1640, 52, -480]]
-};
+// The camera's route past all of this is ROUTE in scene.js.
 export const SUN_AZ = 298; // three.js spherical angle (x east, z south): points to about 242 degrees from north, west-southwest, where the sun sets over SF in December
 
 export function buildWorld({ THREE, scene, mobile = false, canvasTex = () => null, merge, season = null }) {
@@ -999,7 +993,7 @@ float wHash(vec2 p) { p = mod(p, 289.0); return fract(sin(dot(p, vec2(127.1, 311
     ecLineMat.color.setScalar(n * 5);
     crownMat.emissiveIntensity = n * (2.2 + 0.6 * Math.sin(t * 0.8));
     mastLight.color.setScalar(n * 8);
-    signMat.color.setScalar(1.1 + n * 5.5);
+    signMat.color.setScalar(1.1 + n * 1.5); // readable at dusk; brighter than this and the glow swallows the letters
     logoMat.color.setScalar(0.9 + n * 2.6);
     clockMat.color.setScalar(0.8 + n * 1.6);
     for (const m of ghiMats) m.emissiveIntensity = 0.05 + n * 2.2;

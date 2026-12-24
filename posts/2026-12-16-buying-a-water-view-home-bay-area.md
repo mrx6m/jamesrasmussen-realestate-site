@@ -5,7 +5,7 @@ date: 2026-12-16
 slug: buying-a-water-view-home-bay-area
 tags: water views, waterfront, buyers, boaters
 ---
-Most people who want to live by the water around San Francisco end up buying a view of it. Homes right on the shoreline are rare here, and many of the best known are in Tiburon and Belvedere. Homes that look out over the bay are far more common, and they reward a careful look. As a licensed captain and a real estate agent, here's what I check before a client falls in love with the view.
+Most people who want to live by the water around San Francisco end up buying a view of it. Homes right on the shoreline are rare here, and many of the best known are in Tiburon and Belvedere. Homes that look out over the bay are far more common, and they reward a careful look. As a licensed USCG 100-ton master captain and a real estate agent, here's what I check before a client falls in love with the view.
 
 ## 1. Where will you actually see the water?
 

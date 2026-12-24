@@ -35,7 +35,7 @@ Both towns are served by the Reed Union School District and the Tamalpais Union 
 
 ## How I can help
 
-I'm based in San Francisco, and I know the water here as a licensed captain. For a Tiburon or Belvedere search, I can help you weigh the homes, the docks and the commute together, and bring in local experts where they're needed.
+I'm based in San Francisco, and I know the water here as a licensed USCG 100-ton master captain. For a Tiburon or Belvedere search, I can help you weigh the homes, the docks and the commute together, and bring in local experts where they're needed.
 
 ## Sources
 
