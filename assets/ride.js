@@ -8,6 +8,8 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches;
   // Android covers everything from very slow phones to very fast ones, so those start at the pictures' own sharpness and adjust from there.
   const droid = /Android/.test(navigator.userAgent) || (touch && !/iP(hone|ad|od)|Mac/.test(navigator.userAgent) && !/Windows/.test(navigator.userAgent)), weak = droid && ((navigator.deviceMemory || 4) <= 4 || (navigator.hardwareConcurrency || 8) <= 4);
+  // On a page where the ride is only one part (canvas data-from, 0 to 1), it begins there, waits until it is near, and rests while out of sight.
+  const FROM = +document.getElementById('scene').dataset.from || 0, part = FROM ? document.getElementById('ride') : null; let near = !part, seen = !part, nudge = () => {};
   let set = innerHeight > innerWidth ? 'p' : 'l', stop = () => {}, losses = 0, gaveUp = false;
   const net = navigator.connection || {}, thrifty = !!net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || '');
   const season = root.dataset.season || '';
@@ -26,9 +28,9 @@
     hallow: { w: [[1, 0.42, 0.05], [1, 0.42, 0.05], [0.55, 0.22, 1]], big: 1.25, drift: ['leaf', [[0.85, 0.32, 0.04], [0.5, 0.16, 0.04], [0.16, 0.08, 0.1]]] },
     thanks: { w: [[1, 0.52, 0.12], [1, 0.72, 0.32], [1, 0.34, 0.08]], drift: ['leaf', [[0.72, 0.24, 0.05], [0.82, 0.46, 0.08], [0.5, 0.12, 0.05]]] },
   };
-  const look = LOOKS[season] || (season ? LOOKS.xmas : null);
+  const look = LOOKS[season] || (season ? LOOKS.xmas : null), jets = root.dataset.jets === '1' || !!(look && look.jets);
   // Where each view sits on the ride. The home page has a clear stretch (data-view) for each, with nothing over the picture.
-  const VIEWS = { baybridge: 0.075, skyline: 0.205, alcatraz: 0.535, ghirardelli: 0.762, goldengate: 0.955 };
+  const VIEWS = { baybridge: 0.075, skyline: 0.205, alcatraz: 0.535, wheel: 0.69, ghirardelli: 0.762, goldengate: 0.955 };
   // Without WebGL (or while the phone has taken the graphics chip away), the five views fade in as plain pictures while the page scrolls.
   let failed = false, plain = null;
   const back = () => { failed = false; root.classList.remove('no-webgl'); if (plain) { plain(); plain = null; } };
@@ -78,7 +80,7 @@ ${FIND}void main(){v=(p*.5)*fit+.5;gl_Position=vec4(p,0.,1.);vec3 d=(v.x-.5)*kO.
  float za=rd,zb;vec4 a=find(0.,d,P[0],P[1],P[2],P[3],kP,nP,cp,za);zb=za;if(m>0.)a=find(1.,d,Q[0],Q[1],Q[2],Q[3],kQ,nQ,cq,zb);far=1./vec2(clamp(za,8.,2e4),clamp(zb,8.,2e4));}`;
   const FS = `#define STEPS 5
 #define HALF 2
-precision highp float;varying vec2 v,far;uniform sampler2D A,B,S;uniform float m,s,t,calm,glow,cut;${LIB}
+precision highp float;varying vec2 v,far;uniform sampler2D A,B,S;uniform float m,s,t,calm,glow,cut,thru;${LIB}
 ${FIND}float hash(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 tex(sampler2D T,vec2 u){return texture2D(T,vec2(u.x,1.-u.y)).rgb;}
@@ -92,7 +94,7 @@ void main(){vec2 q=v,o=vec2(0.);vec3 d=(q.x-.5)*kO.x*O[1]+(q.y-.5)*kO.y*O[2]-O[3
   float n=noise(vec2(q.x*kO.x*150.,q.y*kO.y*560.)+7.);k=mix(m,smoothstep(n-.5,n+.5,m*2.-.5),w*.75);} // ripples turn over a few at a time instead of all fading together, so the water keeps its texture while it moves
  float ma=(1.-k)*edge(a.xy)*a.w+1e-4,mb=k*edge(b.xy)*b.w;vec3 c=(tex(A,a.xy+o)*ma+tex(B,b.xy+o)*mb)/(ma+mb);if(s>0.)c=mix(c,tex(S,q+o),s);
  if(glow>0.){float l=dot(c,vec3(.3,.6,.1));if(l>.62){float tw=noise(q*vec2(420.,236.)+floor(t*7.)*17.);c*=1.+calm*glow*(tw-.5)*.12*smoothstep(.62,.95,l)*(1.-w*.4);}}
- c*=1.-dot(q-.5,q-.5)*.42;gl_FragColor=vec4(c,1.);}`; // the darker corners belong to the screen, not the pictures, so no edge shows as they slide
+ c*=1.-dot(q-.5,q-.5)*.42;gl_FragColor=vec4(c,1.-thru);}`; // the darker corners belong to the screen, not the pictures, so no edge shows as they slide
   // Points of light. Each is checked against the depth maps, so a bulb behind a tower stays hidden. mir draws the reflections.
   const LV = `precision highp float;attribute vec3 p,v,c;attribute vec4 z;varying vec3 col;varying float core;uniform float T,m,mir,H,on;uniform vec2 fit;${LIB}
 float see(float w,vec3 x,vec3 p,vec3 r,vec3 u,vec3 b,vec2 k,float nr,vec2 cell){vec3 q=x-p;float d=-dot(q,b);vec2 a=proj(q,r,u,b,k);float e=w<.5?texture2D(D,at(a,cell)).r:texture2D(E,at(a,cell)).r;
@@ -165,13 +167,14 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
     // ride.s is how much the picture has moved by each frame, so equal scrolling gives equal movement on the screen
     const len = ride.s, home = Object.fromEntries(Object.entries(VIEWS).map(([k, v]) => [k, ts.reduce((a, t, i) => (Math.abs(t - v) < Math.abs(ts[a] - v) ? i : a), 0)]));
     const toFrame = x => { if (x <= 0) return 0; for (let i = 1; i < n; i++) if (x <= len[i]) return i - 1 + (x - len[i - 1]) / (len[i] - len[i - 1]); return n - 1; };
+    const k0 = FROM ? ts.reduce((a, t, i) => (Math.abs(t - FROM) < Math.abs(ts[a] - FROM) ? i : a), 0) : 0;
     // The screen's size is read once and again only when its width changes: a phone's address bar sliding away must not move the ride.
     let screenW = cv.clientWidth || innerWidth, screenH = cv.clientHeight || innerHeight, pageH = 0;
-    let along = () => 0, target = 0;
+    let along = () => 0, target = 0; const gaps = {};
     // Ties the ride to the page: each view arrives as its clear stretch reaches the middle of the screen, whatever the screen size.
     function layoutRide() {
-      const VH = screenH, max = Math.max(1, root.scrollHeight - VH), at = [[0, 0]], xs = [0], ys = [0];
-      for (const el of document.querySelectorAll('[data-view]')) { const b = el.getBoundingClientRect(), y = b.top + scrollY + b.height / 2 - 0.65 * VH, v = len[home[el.dataset.view]]; if (y > at[at.length - 1][0] + 40 && y < max - 40 && v > at[at.length - 1][1]) at.push([y, v]); }
+      const VH = screenH, y0 = part ? Math.max(0, part.getBoundingClientRect().top + scrollY - VH) : 0, end = root.scrollHeight - VH, max = Math.max(y0 + 1, part ? Math.min(end, part.getBoundingClientRect().bottom + scrollY - VH) : end), at = [[y0, len[k0]]], xs = [y0], ys = [len[k0]];
+      for (const el of document.querySelectorAll('[data-view]')) { const b = el.getBoundingClientRect(); gaps[el.dataset.view] = [b.top + scrollY, b.height]; const y = b.top + scrollY + b.height / 2 - 0.65 * VH, v = len[home[el.dataset.view]]; if (y > at[at.length - 1][0] + 40 && y < max - 40 && v > at[at.length - 1][1]) at.push([y, v]); }
       at.push([max, len[n - 1]]);
       for (let i = 1; i < at.length; i++) { // a gentle slow-down while each view is clear
         if (i < at.length - 1) { const [y, v] = at[i], a = (v - at[i - 1][1]) / (y - at[i - 1][0]), b = (at[i + 1][1] - v) / (at[i + 1][0] - y), d = Math.min(0.2 * VH, (y - at[i - 1][0]) / 3, (at[i + 1][0] - y) / 3), g = Math.min(a, b) * 0.5 * d; xs.push(y - d, y + d); ys.push(v - g, v + g); }
@@ -195,14 +198,14 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
     const BUFS = weak || losses ? 8 : phone ? 10 : 13, blobs = new Array(n), ready = new Map(), busy = new Set(), raw = new Map(), asked = new Set(), sheets = [], stills = new Map(), spare = [];
     let stage = scrollY > 40 ? 2 : 0, pulling = 0, load = null; const cur0 = target;
     const level = i => (i === n - 1 || i % 8 === 0 ? 0 : i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3);
-    const wanted = i => i === cur0 || level(i) === 0 || (stage > 0 && level(i) <= 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16)));
+    const wanted = i => i >= k0 && (i === cur0 || level(i) === 0 || (stage > 0 && level(i) <= 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16))));
     const rank = i => { if (i === cur0) return -1000; const d = (i - cur) * dir; return (d > -3 ? Math.abs(d) : 24 - d * 1.5) + level(i) * 7; };
     const pick = () => { let b = -1, br = 1e9; for (let i = 0; i < n; i++) if (!asked.has(i) && wanted(i)) { const r = rank(i); if (r < br) { br = r; b = i; } } return b; };
     async function pull() { pulling++; for (let i; (i = pick()) >= 0;) { asked.add(i); try { const b = await get(`${set}/${String(i).padStart(3, '0')}.webp`, 'blob'); blobs[i] = b; stat.bytes += b.size; stat.loaded++; wake(); } catch (e) { /* the neighbours cover for it */ } } pulling--; }
     const more = to => { stage = Math.max(stage, to); for (let k = pulling; k < (thrifty ? 2 : 8) && pick() >= 0; k++) pull(); };
     const sheet = i => { const k = Math.floor(i / per); if (sheets[k] === undefined && k * per < n) { sheets[k] = null; get(`${set}d${k}.webp`, 'blob').then(b => { stat.bytes += b.size; return unpack(b, true); }).then(d => { d.tex = texture(gl.NEAREST); d.row = 0; d.k = k; d.fmt = gl.LUMINANCE; d.bytes = 1; gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, d.w, d.h, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, null); jobs.push(d); wake(); }).catch(() => { sheets[k] = undefined; }); } return sheets[k] || none; };
     const cell = i => [i % per % GX, Math.floor(i % per / GX)], jobs = [];
-    pull(); sheet(cur0); setTimeout(() => more(stage), 80); setTimeout(() => { for (let k = 0; k * per < n; k++) sheet(k * per); more(1); }, 1500);
+    pull(); sheet(cur0); setTimeout(() => more(stage), 80); setTimeout(() => { for (let k = Math.floor(k0 / per); k * per < n; k++) sheet(k * per); more(1); }, 1500);
     const go = () => { if (stage < 2) more(2); }; for (const e of ['touchstart', 'wheel', 'keydown']) on(window, e, go, { passive: true, once: true });
     on(window, 'scroll', () => { wake(); if (stage < 2 && scrollY > 40) go(); }, { passive: true });
     const ro = new ResizeObserver(relayout); ro.observe(document.body); ends.push(() => ro.disconnect && ro.disconnect());
@@ -216,7 +219,7 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
       if (v < 1) L.push(Math.floor(f), Math.ceil(f));
       if (droid && quiet > 0.05 && v < 32) { const g = Math.round(target); L.unshift(g, g - dir); } // the finger has let go: have the place it will stop at ready first
       let near = -1; for (let i = 0; i < n; i++) if (blobs[i] && (near < 0 || Math.abs(i - f) < Math.abs(near - f))) near = i;
-      need = [...new Set([...L.map(i => Math.max(0, Math.min(n - 1, i))), near])].filter(i => i >= 0).slice(0, BUFS - 1);
+      need = [...new Set([...L.map(i => Math.max(k0, Math.min(n - 1, i))), near])].filter(i => i >= 0).slice(0, BUFS - 1);
       for (const i of need) if (blobs[i] && !ready.has(i) && !raw.has(i) && !busy.has(i) && !(load && load.i === i) && busy.size + raw.size < 3) { busy.add(i); unpack(blobs[i]).then(d => { busy.delete(i); raw.set(i, d); wake(); }).catch(() => { busy.delete(i); blobs[i] = undefined; }); }
       for (const [i, d] of raw) if (!need.includes(i) && raw.size > 1) { d.bmp && d.bmp.close && d.bmp.close(); raw.delete(i); }
     }
@@ -295,13 +298,14 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
     const mix = (a, b, m) => a.map((x, j) => x + (b[j] - x) * m);
     function draw(now) {
       if (dead || gl.isContextLost()) return;
+      if (!seen) { asleep = true; last = 0; return; }
       const y = scrollY, dt0 = last ? (now - last) / 1000 : 0.016; // read here, once a frame: phones report scrolling late and unevenly
       if (Math.abs(y - seenY) > 0.4) { seenY = y; quiet = 0; } else quiet += last ? Math.min(0.1, dt0) : 0;
       const parked = quiet > 0.16, still = parked && Math.abs(target - cur) < 0.004 && Math.abs(vel) < 0.05;
       if (calm && still && restFor > 3 && !raw.size && !busy.size && !load && !jobs.length) { asleep = true; last = 0; restFor = 0; return; } // reduced motion: nothing moves unless the page does
       requestAnimationFrame(draw);
       if (weak && last && dt0 < 1 / 95) return; // a slow phone with a fast screen: an even 60 looks better than an uneven 90
-      if (still && !fleet && stat.first && dt0 < 0.03 && sharp === (sharpWant ? 1 : 0)) return; // at rest, 30 pictures a second are plenty for the water
+      if (still && !(fleet && fleet.busy) && stat.first && dt0 < 0.03 && sharp === (sharpWant ? 1 : 0)) return; // at rest, 30 pictures a second are plenty for the water
       const dt = Math.min(0.05, dt0); last = now; clock += dt; restFor = still ? restFor + 1 : 0;
       // A machine that can't keep up draws fewer points. Phones saving battery run at a steady 30 a second, which is not the same thing, and the change waits until the page is still.
       if (droid) { pace(dt0, still); if (dead) return; } else if (!still && dt0 < 0.2) { avg += (dt0 - avg) * 0.05; slow = avg > 1 / 24 || (!phone && avg > 1 / 48) ? slow + dt : Math.max(0, slow - dt); } if (!droid && slow > 1.2 && lite && half > 0.25) { half *= 0.75; slow = 0; avg = 1 / 60; resize = true; } else if (!droid && !lite && still && slow > 1.2 && room > 8e5) { room *= 0.7; slow = 0; avg = 1 / 60; resize = true; stat.room = room; }
@@ -316,7 +320,7 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
       want(f); feed(f, dt);
       let a = -1, b = -1; for (const i of ready.keys()) { if (i <= f && i > a) a = i; if (i >= f && (b < 0 || i < b)) b = i; }
       if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return; pa = a; pb = b;
-      if (a === b) f = Math.min(a + 1.2, Math.max(a - 1.2, f)); // in a hard flick only one picture may be ready: stay close to it, because bending it further tears it
+      if (a === b) f = Math.min(a + 0.4, Math.max(a - 0.4, f)); // in a hard flick only one picture may be ready: stay close to it, because bending it further tears it
       const i0 = Math.floor(f), gap = b - a, m0 = gap > 0 ? (f - a) / gap : 0;
       // Pictures far apart (a fast flick before the ones between have arrived) can't be lined up, so they dissolve like a film cut instead.
       const cut = gap > 7 || (gap > 5 && Math.abs(vel) < 24), m = cut ? (parked ? Math.round(m0) : Math.min(1, Math.max(0, (m0 - 0.3) / 0.4))) : m0, R = cut ? [...cams[m < 0.5 ? a : b]] : mix(cams[i0], cams[Math.min(n - 1, i0 + 1)], f - i0), night = ride.night[i0], A = cut ? R : cams[a], B = cut ? R : cams[b];
@@ -331,16 +335,19 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
       const bind = (u, x) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); }, da = sheet(a), db = sheet(b);
       bind(0, ready.get(a)); bind(1, ready.get(b)); bind(2, sharp ? shown : ready.get(b)); bind(4, da); bind(5, db); gl.viewport(0, 0, W, H);
       const common = g => { gl.useProgram(g.p); gl.uniform1i(g.u('D'), 4); gl.uniform1i(g.u('E'), 5); for (const [k, C] of [['O', R], ['P', A], ['Q', B]]) { gl.uniform3fv(g.u(k + '[0]'), C.slice(0, 12)); gl.uniform2f(g.u('k' + k), C[12], C[13]); } gl.uniform2fv(g.u('cp'), cell(a)); gl.uniform2fv(g.u('cq'), cell(b)); gl.uniform2f(g.u('grid'), GX, GY); gl.uniform1f(g.u('nP'), A[14]); gl.uniform1f(g.u('nQ'), B[14]); gl.uniform1f(g.u('rd'), R[15]); gl.uniform1f(g.u('m'), m); gl.uniform2fv(g.u('fit'), fit); };
-      common(film); gl.uniform1i(film.u('A'), 0); gl.uniform1i(film.u('B'), 1); gl.uniform1i(film.u('S'), 2); gl.uniform1f(film.u('s'), sharp * sharp * (3 - 2 * sharp)); gl.uniform1f(film.u('t'), clock % 1000); gl.uniform1f(film.u('calm'), calm ? 0 : 1); gl.uniform1f(film.u('cut'), cut ? 1 : 0); gl.uniform1f(film.u('glow'), Math.min(1, night / 0.5));
-      gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); const l = gl.getAttribLocation(film.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0);
-      if (pack && da !== none && db !== none) { common(lamp); lights(R, night); }
+      const hid = fleet && fleet.full; // the jets' opening picture covers the whole screen: no need to draw the ride under it
+      common(film); gl.uniform1i(film.u('A'), 0); gl.uniform1i(film.u('B'), 1); gl.uniform1i(film.u('S'), 2); gl.uniform1f(film.u('s'), sharp * sharp * (3 - 2 * sharp)); gl.uniform1f(film.u('t'), clock % 1000); gl.uniform1f(film.u('calm'), calm ? 0 : 1); gl.uniform1f(film.u('cut'), cut ? 1 : 0); gl.uniform1f(film.u('thru'), 0); gl.uniform1f(film.u('glow'), Math.min(1, night / 0.5));
+      gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); const l = gl.getAttribLocation(film.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); if (!hid) gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0);
+      if (!hid && pack && da !== none && db !== none) { common(lamp); lights(R, night); }
       if (fleet) {
         const pass = (C, col, dep, k) => { // a still picture with living water, laid over the ride at strength k
           bind(0, col); bind(1, col); bind(4, dep); bind(5, dep); gl.useProgram(film.p); for (const q of ['O', 'P', 'Q']) { gl.uniform3fv(film.u(q + '[0]'), C.slice(0, 12)); gl.uniform2f(film.u('k' + q), C[12], C[13]); } gl.uniform2f(film.u('cp'), 0, 0); gl.uniform2f(film.u('cq'), 0, 0); gl.uniform2f(film.u('grid'), 1, 1); gl.uniform1f(film.u('nP'), C[14]); gl.uniform1f(film.u('nQ'), C[14]); gl.uniform1f(film.u('rd'), C[15]); gl.uniform1f(film.u('m'), 0); gl.uniform1f(film.u('s'), 0); gl.uniform1f(film.u('glow'), 0);
-          for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); if (k < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, k); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND);
+          for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); if (k < 1) { gl.uniform1f(film.u('thru'), 1 - k); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND);
         };
         const near = k => { const d = Math.abs(cur - home[k === 'delta' ? 'skyline' : 'alcatraz']); return Math.max(0, Math.min(1, (13 - d) / 3)); };
-        fleet({ R, fit, asp: W / H, clock, dt, top: Math.min(1, Math.max(0, (y / screenH - 0.12) / 0.5)), near, film: pass, moving: stage > 1 });
+        // where a clear stretch of the page is now: its top and bottom edge in screens from the top of the screen, and where its top was before any scrolling
+        const gap = k => { const g = gaps[k]; return g ? [(g[0] - y) / screenH, (g[0] + g[1] - y) / screenH, g[0] / screenH] : [9, 9, 9]; };
+        fleet({ R, fit, asp: W / H, H, clock, dt, y: y / screenH, near, gap, film: pass, moving: stage > 1, gg: L && L.gg });
       }
       if (drift) {
         gl.useProgram(drift.p); gl.bindBuffer(gl.ARRAY_BUFFER, drift.buf); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); for (const [nm, k, o] of [['p', 4, 0], ['c', 3, 4]]) { const l = gl.getAttribLocation(drift.p, nm); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 28, o * 4); }
@@ -349,12 +356,17 @@ void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoot
       stat.frames++; if (!stat.first) { stat.first = performance.now(); root.classList.add('webgl-ready'); if (failed) back(); }
     }
     let sharpWant = false, shown = none, fleet = null;
-    if (look && look.jets && !calm && !thrifty && !weak) { const s = document.createElement('script'); s.src = document.querySelector('script[src*="ride.js"]').src.replace(/ride\.js.*/, 'fleet.js'); s.onload = () => window.rideFleet({ gl, make, texture, get, unpack, set, dir: 'f/', jobs, dead: () => dead }).then(f => { fleet = f; }).catch(() => {}); document.head.append(s); }
+    // The jets are fetched only once the page has opened and its first picture is up, so they never hold the page back.
+    if (jets && !calm && !thrifty && !weak) { const go = () => { if (dead) return; if (!stat.first || document.readyState !== 'complete') { later = setTimeout(go, 120); return; } const s = document.createElement('script'); s.src = document.querySelector('script[src*="ride.js"]').src.replace(/ride\.js.*/, 'fleet.js'); s.onload = () => window.rideFleet({ gl, make, texture, get, unpack, set, dir: 'f/', jobs, dead: () => dead }).then(f => { fleet = f; }).catch(() => {}); document.head.append(s); }; let later = setTimeout(go, 60); }
     window.rideAt = () => ({ cur, target, sharp, vel, a: pa, b: pb, have: ready.size, night: ride.night[Math.round(cur)] });
+    nudge = () => { wake(); };
     requestAnimationFrame(draw);
   }).catch(() => { if (!dead) fail(); });
   }
-  start();
+  if (!part) start(); else {
+    new IntersectionObserver((es, o) => { if (near || !es.some(e => e.isIntersecting)) return; near = true; o.disconnect(); start(); }, { rootMargin: '160% 0px 160% 0px' }).observe(part);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) nudge(); }, { rootMargin: '10% 0px' }).observe(part);
+  }
   // Turning a phone or opening a folding one: switch to the pictures made for that shape.
-  if (touch) { let wait = 0; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { const w = innerWidth, h = innerHeight, now = h > w ? 'p' : 'l'; if (now === set || gaveUp || (now === 'l' && /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''))) return; const old = document.getElementById('scene'), cv = old.cloneNode(false), gl = old.getContext('webgl'), x = gl && gl.getExtension('WEBGL_lose_context'); set = now; stop(); fail(); old.replaceWith(cv); x && x.loseContext(); start(); }, 250); }); }
+  if (touch) { let wait = 0; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { const w = innerWidth, h = innerHeight, now = h > w ? 'p' : 'l'; if (now === set || gaveUp || !near || (now === 'l' && /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ''))) return; const old = document.getElementById('scene'), cv = old.cloneNode(false), gl = old.getContext('webgl'), x = gl && gl.getExtension('WEBGL_lose_context'); set = now; stop(); fail(); old.replaceWith(cv); x && x.loseContext(); start(); }, 250); }); }
 })();

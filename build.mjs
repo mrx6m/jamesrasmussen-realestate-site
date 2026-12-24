@@ -2,6 +2,7 @@
 // Add a blog post: drop a Markdown file in posts/ with front matter (title, description, date, slug, tags).
 // Set "draft: true" in front matter to keep a post out of the build.
 import fs from 'node:fs';
+import cityHome from './home-city.mjs';
 import path from 'node:path';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
@@ -548,12 +549,12 @@ const faqs = [
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 // Seller articles shown on the home page, in this order (only the ones that are built).
 const sellerReads = ['what-a-free-home-valuation-covers', 'when-to-sell-your-san-francisco-home', 'pricing-near-san-francisco-transfer-tax-lines'].map(k => posts.find(p => p.meta.slug === k)).filter(Boolean);
-// The home page's scroll ride: ready-made pictures in assets/ride2/ (kept for a year by browsers, so a new set needs a new folder name) played by assets/ride.js.
+// The home page's scroll ride: ready-made pictures in assets/ride3/ (kept for a year by browsers, so a new set needs a new folder name) played by assets/ride.js.
 // The earlier live 3D (scene.js, bay-world.js) only comes back with a Google Maps key and ?classic.
-const RIDE = PREVIEW ? 'assets/ride2/' : '/assets/ride2/';
+const RIDE = PREVIEW ? 'assets/ride3/' : '/assets/ride3/';
 const importMap = cfg.googleMapsKey ? `<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin><link rel="modulepreload" href="/assets/scene.js"><link rel="modulepreload" href="/assets/bay-world.js">` : `<link rel="preload" as="image" type="image/webp" href="${RIDE}l/000.webp" media="(orientation:landscape)"><link rel="preload" as="image" type="image/webp" href="${RIDE}p/000.webp" media="(orientation:portrait)"><style>#poster{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;background:radial-gradient(farthest-corner,transparent,rgba(0,0,0,.05) 50%,rgba(0,0,0,.21)),url(${RIDE}l/000.webp) center/cover no-repeat #2a3550}@media(orientation:portrait){#poster{background-image:radial-gradient(farthest-corner,transparent,rgba(0,0,0,.05) 50%,rgba(0,0,0,.21)),url(${RIDE}p/000.webp)}}#scene{background:none;opacity:0;transition:opacity .5s}.webgl-ready #scene{opacity:1}.no-webgl #scene{display:none}#poster i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .9s}#poster i.on{opacity:1}@media(prefers-reduced-motion:reduce){#scene,#poster i{transition:none}}</style><style>:root{color-scheme:only light}@media(max-width:820px){.mnav nav{max-height:calc(100dvh - 7rem)}}.progress{width:100%;transform:scaleX(0);transform-origin:0 0;will-change:transform}/* plain dark glass over the ride everywhere: frosted glass over a moving picture halved the frame rate on laptops */@media all{.panel,header.top.solid,.hero .btn.ghost,.mnav summary,.mnav nav,.team-band{-webkit-backdrop-filter:none;backdrop-filter:none}.panel{background:rgba(9,11,16,.76)}.hero .panel{background:none}header.top.solid{background:rgba(7,9,12,.82)}.hero .btn.ghost,.mnav summary{background:rgba(7,9,13,.5)}.team-band{background:rgba(7,9,13,.6)}}</style>`;
 const home = `${head({ title: cfg.title, description: cfg.metaDescription || cfg.description, pathName: '/', jsonld: [agent, person, faqLd], extra: importMap })}
-<body class="home"><script>/* holiday touches by the visitor's date: lights Dec 1 to Jan 2, fireworks Dec 26 to Jan 2; ?season=xmas|newyear|off to look ahead */(function(){var q=(location.search.match(/[?&]season=(xmas|newyear|off)(?![a-z])/)||[])[1],d=new Date(),m=d.getMonth(),n=d.getDate();document.documentElement.dataset.season=q?(q==='off'?'':q):m===11&&n<=25?'xmas':(m===11&&n>=26)||(m===0&&n<=2)?'newyear':'';})();</script><div class="progress" id="progress"></div>${cfg.googleMapsKey ? `<canvas id="scene" aria-hidden="true" data-gkey="${esc(cfg.googleMapsKey)}"></canvas><div class="loader" aria-hidden="true"></div>` : `<div id="poster" aria-hidden="true"></div><canvas id="scene" aria-hidden="true" data-ride="${RIDE}"></canvas>`}${nav('/')}
+<body class="home"><script>${fs.readFileSync(path.join(root, 'data', 'season.js'), 'utf8').trim()}(new Date(),(location.search.match(/[?&]season=(?!today)([a-z]+)/)||[])[1]);</script><div class="progress" id="progress"></div>${cfg.googleMapsKey ? `<canvas id="scene" aria-hidden="true" data-gkey="${esc(cfg.googleMapsKey)}"></canvas><div class="loader" aria-hidden="true"></div>` : `<div id="poster" aria-hidden="true"></div><canvas id="scene" aria-hidden="true" data-ride="${RIDE}"></canvas>`}${nav('/')}
 <main id="content" tabindex="-1">
 <section class="chapter center hero" id="top"><div class="panel in">
 <p class="who-line"><img class="portrait hero-portrait" src="/assets/james-rasmussen-240.jpg" alt="James Rasmussen, Compass real estate agent, San Francisco" width="240" height="257" fetchpriority="high"><span><strong>James Rasmussen</strong>${esc(cfg.brokerage)} real estate agent, San Francisco</span></p>
@@ -563,7 +564,7 @@ ${addrStart}
 <p class="hero-alt"><a href="#contact">Schedule a conversation</a><a href="/buy/">Buying instead?</a></p>
 ${teamBand}
 <p class="creds-line">${dre} <span>Minchen Team member</span> <span>NauticEd sailing instructor</span></p>
-<p class="season-note" id="season-note" hidden></p><script>(function(){var s=document.documentElement.dataset.season,e=document.getElementById('season-note'),t={xmas:'Happy holidays from Ghirardelli Square',newyear:'Happy New Year from San Francisco'}[s];if(t){e.textContent=t;e.hidden=false;}})();</script></div></section>
+<p class="season-note" id="season-note" hidden></p><script>(function(){var t=document.documentElement.dataset.greeting,e=document.getElementById('season-note');if(t){e.textContent=t;e.hidden=false;}})();</script></div></section>
 
 <div class="view" data-view="baybridge" aria-hidden="true"></div>
 
@@ -595,6 +596,7 @@ ${shortQuote()}</div></section>
 <div class="posts two">${hoods.slice(0, 4).map(p => `<a class="post-card" href="/neighborhoods/${p.meta.slug}/">${p.meta.draft === 'true' ? '<time>Draft</time>' : ''}<strong>${esc(p.meta.title)}</strong><span>${esc(p.meta.intro || p.meta.description)}</span></a>`).join('')}</div>
 <a class="btn ghost" href="/buy/">How I help buyers</a>${hoods.length ? `<a class="btn ghost" href="/neighborhoods/">All ${hoods.length} guides</a>` : ''}</div></section>
 
+<div class="view" data-view="wheel" aria-hidden="true"></div>
 <div class="view" data-view="ghirardelli" aria-hidden="true"></div>
 
 <section class="chapter center" id="about"><div class="panel wide xl">
@@ -633,7 +635,11 @@ ${cfg.googleMapsKey ? `<script type="module">import(location.search.includes('cl
 ${formScript}
 <noscript><style>.panel{opacity:1;transform:none}.loader{display:none}</style></noscript>
 </body></html>`;
-write('index.html', home);
+// The home page is the city explorer (home-city.mjs). Set "home": "ride" in config.json to bring back the full scroll ride page above.
+const rideMeta = k => JSON.parse(fs.readFileSync(path.join(root, 'assets', 'ride3', k + '.json'), 'utf8')).t, RIDE_FROM = 0.665; // where the ride joins the page: 0.665 just before the Ferris wheel, 0.52 brings Alcatraz back
+const rideFirst = Object.fromEntries(['l', 'p'].map(k => { const t = rideMeta(k); return [k, String(t.reduce((a, v, i) => (Math.abs(v - RIDE_FROM) < Math.abs(t[a] - RIDE_FROM) ? i : a), 0)).padStart(3, '0')]; }));
+const seasonScript = home.match(/<body class="home">(<script>[\s\S]*?<\/script>)/)[1], seasonNote = home.match(/<p class="season-note"[\s\S]*?<\/script>/)[0];
+write('index.html', cfg.home === 'ride' ? home : cityHome({ cfg, root, esc, head, nav, footer, leadForm, formScript, bookingLink, saleGrid, sfPicks, sfSales, sfTotal, shortUsd, vars, pageOn, hoods, sellerReads, faqs, linkPhone, QUOTE, reviews, jsonld: [agent, person, faqLd], PREVIEW, link: p => PREVIEW ? relLink('index.html', p) : p, dre, rideDir: 'ride3', rideFrom: RIDE_FROM, rideFirst, seasonScript, seasonNote }));
 
 // ---------- 404, assets, sitemap, robots, feed, llms.txt ----------
 write('404.html', articlePage({ title: 'Page not found | James Rasmussen', description: 'Page not found.', pathName: '/404', crumbs: '', body: '<h1>Page not found</h1><p>Head back to the <a href="/">home page</a> or the <a href="/blog/">journal</a>.</p>', noindex: true }));

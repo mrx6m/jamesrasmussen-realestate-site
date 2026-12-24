@@ -459,3 +459,5 @@ footer.site{background:none;border-top:1px solid #bbb;color:#444;padding:1rem 0 
 footer.site a,footer.site strong{color:#222}
 img{max-width:100%!important;break-inside:avoid}
 }
+
+.view[data-view=wheel]{height:65vh;height:65svh}

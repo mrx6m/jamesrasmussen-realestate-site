@@ -1,0 +1,32 @@
+// Ordinary days only: six silver jets cross the sky over the skyline. Loaded after the opening has drawn, about 110 KB, never on
+// holidays (the holiday look has the sky then), with reduced motion or on a machine that can't keep up.
+// The sheet holds one pass seen from the ground, 16 steps; TAILS is where each jet's smoke starts in every step.
+window.cityJets = async (gl, src, pic) => {
+  const N = 16, NX = 4, NY = 4, TAILS = [[[.74,.52],[.6257,.451],[.5644,.6541],[.4615,.5931],[.5213,.388],[.3848,.7911]],[[.74,.52],[.6167,.4494],[.5647,.6497],[.4513,.5874],[.5036,.3847],[.3838,.7832]],[[.74,.52],[.6076,.4468],[.5658,.6448],[.4418,.5804],[.4859,.3796],[.3845,.7746]],[[.74,.52],[.5988,.4434],[.568,.6397],[.4331,.5722],[.4683,.3727],[.3873,.7652]],[[.74,.52],[.5904,.439],[.5713,.6344],[.4258,.5629],[.4513,.3638],[.3924,.7555]],[[.74,.52],[.5826,.4338],[.5758,.6291],[.4201,.5527],[.4353,.3532],[.4001,.7457]],[[.74,.52],[.5757,.4279],[.5815,.6241],[.4162,.542],[.4206,.3411],[.4104,.7362]],[[.74,.52],[.5696,.4218],[.5883,.6197],[.4145,.5316],[.4076,.3285],[.4235,.7279]],[[.74,.52],[.5646,.4156],[.5962,.6161],[.415,.5218],[.3964,.3155],[.439,.7208]],[[.74,.52],[.5606,.4093],[.6047,.613],[.4174,.5125],[.3873,.3024],[.4562,.7149]],[[.74,.52],[.5577,.4032],[.6138,.6107],[.4216,.504],[.3802,.2895],[.4748,.7103]],[[.74,.52],[.5558,.3974],[.6231,.609],[.4274,.4964],[.3752,.2772],[.4941,.707]],[[.74,.52],[.5549,.392],[.6325,.608],[.4345,.4899],[.372,.2656],[.5138,.7049]],[[.74,.52],[.5547,.3871],[.6417,.6075],[.4425,.4844],[.3706,.2551],[.5333,.7039]],[[.74,.52],[.5552,.3827],[.6508,.6075],[.4513,.48],[.3705,.2456],[.5524,.7038]],[[.74,.52],[.5563,.3789],[.6595,.6079],[.4604,.4766],[.3717,.2372],[.5708,.7045]]];
+  const im = await pic(src, true), S = 7.4; // seconds a pass takes
+  const V1 = 'attribute vec2 p;varying vec2 u;uniform vec4 box;uniform vec2 rot;uniform float asp;void main(){u=p*.5+.5;vec2 q=(p*.5+vec2(.5)-vec2(.70,.48))*box.zw;q.x*=asp;q=vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);q.x/=asp;vec2 s=box.xy+vec2(q.x,-q.y);gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}';
+  const F1 = 'precision mediump float;varying vec2 u;uniform sampler2D A;uniform vec4 c;uniform float m,k;void main(){vec2 q=clamp(vec2(u.x,1.-u.y),.004,.996),n=vec2(1./NX_.,1./NY_.);vec4 a=mix(texture2D(A,(c.xy+q)*n),texture2D(A,(c.zw+q)*n),m);vec3 l=a.rgb/max(a.a,.05);l=l*mix(vec3(1.24,1.08,1.02),vec3(.86,.94,1.24),smoothstep(.2,.75,u.y));gl_FragColor=vec4(l*a.a,a.a)*k;}';
+  const V2 = 'attribute vec2 p;varying vec2 u;uniform vec2 a,d;uniform float len,w0,w1,asp;void main(){u=vec2(p.x*.5+.5,p.y);vec2 n=vec2(-d.y,d.x),s=a*vec2(asp,1.)-d*len*u.x+n*p.y*mix(w0,w1,sqrt(u.x));gl_Position=vec4(s.x/asp*2.-1.,1.-s.y*2.,0.,1.);}';
+  const F2 = `precision highp float;varying vec2 u;uniform float k,x0,len;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){float x=x0-u.x*len,q=n(vec2(x*46.,u.y*1.6+3.))*.6+n(vec2(x*120.,u.y*3.+9.))*.4,e=1.-u.y*u.y,a=e*e*(.5+.8*q)*smoothstep(0.,.02,u.x)*pow(1.-u.x,1.5)*.5*k;gl_FragColor=vec4(vec3(.98,.86,.84)*a,a);}`;
+  let G = null;
+  const make = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error('link'); const u = {}; return { p, u: n => u[n] || (u[n] = gl.getUniformLocation(p, n)) }; };
+  const build = () => { G = { s: make(V1, F1.replace('NX_', NX).replace('NY_', NY)), r: make(V2, F2), q: gl.createBuffer(), t: gl.createTexture() }; gl.bindBuffer(gl.ARRAY_BUFFER, G.q); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, G.t); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); };
+  const use = g => { gl.useProgram(g.p); gl.bindBuffer(gl.ARRAY_BUFFER, G.q); const l = gl.getAttribLocation(g.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); return g.u; };
+  const mod = {
+    S: S + 2.2, lost() { G = null; },
+    // t: seconds into the pass. tall: a phone. The pass runs left to right, high over the towers.
+    draw(t, asp, tall, k) {
+      if (!G) build(); const z = Math.min(1.35, t / S), w = (tall ? .23 : .118) * (1 + .22 * Math.sin(Math.PI * Math.min(1, z))), h = w * asp * 224 / 320, P = s => [-.12 + 1.5 * s, tall ? .322 + .020 * Math.sin(3.3 * s) : .112 + .088 * Math.sin(2.7 * s)];
+      const c = P(z), e = P(z + .01); let dx = (e[0] - c[0]) * asp, dy = e[1] - c[1]; const m = Math.hypot(dx, dy); dx /= m; dy /= m;
+      const f = Math.min(N - 1.001, Math.max(0, z * (N - 1))), i = Math.floor(f), g = f - i, cell = j => [j % NX, Math.floor(j / NX)], rot = [dx, -dy], len = Math.min(tall ? .34 : .62, z * 1.5 * asp);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); let u = use(G.r); gl.uniform1f(u('asp'), asp); gl.uniform2f(u('d'), dx, dy); gl.uniform1f(u('len'), len); gl.uniform1f(u('k'), k); gl.uniform1f(u('x0'), c[0] * asp); gl.uniform1f(u('w0'), h * .011); gl.uniform1f(u('w1'), h * .085);
+      for (let j = 0; j < 6; j++) { const A = TAILS[i][j], B = TAILS[i + 1][j], q = [(A[0] + (B[0] - A[0]) * g - .70) * w * asp, (A[1] + (B[1] - A[1]) * g - .52) * h], x = q[0] * rot[0] + q[1] * rot[1], y = q[1] * rot[0] - q[0] * rot[1]; gl.uniform2f(u('a'), c[0] + x / asp, c[1] + y); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      u = use(G.s); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, G.t); gl.uniform1i(u('A'), 6); gl.uniform4f(u('box'), c[0], c[1], w, h); gl.uniform2f(u('rot'), rot[0], rot[1]); gl.uniform1f(u('asp'), asp); gl.uniform4f(u('c'), ...cell(i), ...cell(i + 1)); gl.uniform1f(u('m'), g * g * (3 - 2 * g)); gl.uniform1f(u('k'), k);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
+    }
+  };
+  return mod;
+};

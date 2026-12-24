@@ -1,32 +1,61 @@
 ---
-title: Buying a short-term rental in San Francisco? Read the rules first
-description: What San Francisco's short-term rental rules mean for anyone buying a home or investment property with Airbnb-style income in mind.
-date: 2026-12-17
+title: Can You Airbnb Your San Francisco Home? What Buyers Should Know Before Making an Offer
+seoTitle: Can you Airbnb your San Francisco home? Rules for buyers
+description: San Francisco's short-term rental rules for home buyers: the 275-night residency rule, the 90-night cap, what you need to register and which homes can't be listed.
+date: 2026-12-24
 slug: short-term-rentals-san-francisco-rules
-tags: investors, short-term rentals, San Francisco
+tags: buyers, short-term rentals, San Francisco
 ---
-Many buyers look at a San Francisco property and picture it on a vacation rental site. Before that picture shapes an offer, it's worth knowing that the city's rules are strict, and that they're built around the host living in the home.
+A lot of buyers ask me the same question on a first showing: "If I travel a few months a year, can I rent this place out while I'm gone?" In San Francisco the answer is yes, within limits, and those limits should shape which home you buy. Here's a plain guide based on the city's current rules from the Office of Short-Term Rentals and sf.gov.
 
-## The host has to live there
+## The home has to be where you live
 
-Under the city's short-term rental rules (Administrative Code Chapter 41A), the host must be the permanent resident of the unit. The city's Office of Short-Term Rentals describes that as spending at least 275 nights a year in the unit. A plan to move in someday doesn't qualify, and in a multi-unit building you can register only the unit you live in.
+San Francisco only lets you host short-term rentals (stays under 30 nights) in your primary residence. That means you're a permanent San Francisco resident, you own or rent the unit, and you live there at least 275 nights a year. You also need to have lived in the home at least 60 days before you apply. In a multi-unit building, only the unit you live in can be registered.
 
-## Limits when you're away
+So if your plan is to buy a second home in the city and run it full time as a vacation rental, San Francisco's rules don't allow that. If your plan is to live in your new home and host while you're away, read on.
 
-When the host isn't staying in the home, the city allows up to 90 unhosted nights in a calendar year. Hosted stays, where you're present overnight, aren't capped the same way.
+## Hosted vs. unhosted stays
 
-## Registration comes first
+- Hosted stays, where you're home overnight with guests, have no annual cap. Renting a spare bedroom fits here.
+- Unhosted stays, where you're away, are generally capped at 90 nights per calendar year.
 
-Hosts need a Business Registration Certificate from the Treasurer and Tax Collector and a separate registration with the Office of Short-Term Rentals. The registration number has to appear on every listing, and booking platforms are required to check it. The city lists the application fee as $925, valid for two years.
+That 90-night cap is the number to plan around if you want to rent the whole home during trips.
 
-## Units that can't be used
+## What you need to register
 
-Legally established in-law units (ADUs and junior ADUs) can't be used as short-term rentals in San Francisco. They can be rented for 30 days or longer per guest.
+1. A San Francisco Business Registration Number from the Treasurer and Tax Collector. The city treats any short-term rental income as a business.
+2. A short-term rental certificate from the Office of Short-Term Rentals. The application fee is $925, it isn't refundable, and the certificate is good for two years.
+3. Liability insurance of at least $500,000, or proof that your hosting platform provides equal coverage.
+4. Transient Occupancy Tax of 14% on stays under 30 nights.
 
-## What this means for buyers
+Approved hosts also file quarterly reports. Hosting without both registration numbers can lead to significant fines, and the city lists a penalty of $484 per day, per unit, for hosting after a denial.
 
-- A San Francisco property bought purely as a short-term rental investment usually won't qualify, because you'd need to live there.
-- Furnished rentals of 30 days or more fall outside the short-term rules, but they bring their own permits and tenant protections, so check those too.
-- Rules are very different a few miles away. Marin, the East Bay and vacation markets outside the Bay Area each have their own.
+## Homes that generally can't be registered
 
-Rules change, and this isn't legal advice. Read the city's own guide at [San Francisco Planning's short-term rental FAQs](https://sfplanning.org/str/faqs-short-term-rentals), and talk with me about a specific address before you make an offer.
+This is where buyers get surprised. Under the city's rules, these generally can't be used for stays under 30 nights:
+
+- Below-market-rate and other income-restricted units
+- Legally established ADUs and junior ADUs (30-night-plus rentals only)
+- Buildings with an Ellis Act eviction after November 1, 2014
+- Units on Treasure Island, Fort Mason or the Presidio
+- Boats, with a limited exception
+- Spaces not permitted for residential use
+
+If you're looking at a home with an in-law unit and hoping to Airbnb it, plan on a 30-night minimum for that unit instead.
+
+## Questions to ask before you buy
+
+- Is this unit legally eligible to register, or is it a BMR unit, an ADU or in a building with an Ellis Act history?
+- If it's a condo or TIC, what do the HOA rules or TIC agreement say about short-term rentals? Building rules can be stricter than the city's.
+- Would hosted stays (a spare room) work for you, or do you need the 90 unhosted nights?
+- Does the income still make sense after the 14% tax, insurance and platform fees?
+
+## Why this matters to me
+
+I'm a Realtor with Compass in San Francisco, and I've also run vacation rentals and charter operations for years. That means I look at a property the way a buyer and a host would at the same time. If you're weighing a home in Noe Valley, the Marina, Russian Hill or anywhere else in the city with hosting in mind, I can help you check eligibility early, before it costs you.
+
+Rules change, so confirm your own situation with the Office of Short-Term Rentals before you rely on any income.
+
+James Rasmussen, Compass
+
+DRE #02433749
