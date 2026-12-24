@@ -11,6 +11,22 @@
   let set = innerHeight > innerWidth ? 'p' : 'l', stop = () => {}, losses = 0, gaveUp = false;
   const net = navigator.connection || {}, thrifty = !!net.saveData || /(^|-)(2g|3g)$/.test(net.effectiveType || '');
   const season = root.dataset.season || '';
+  // What each holiday looks like. w: colours of the string lights, in turn. tree: the lit tree by the clock tower. fire: firework colours.
+  // drift: what floats across the view (petal, leaf, lantern) and its colours. Nothing here is a picture, so nothing is downloaded for it.
+  const WARM = [1, 0.7, 0.36], LOOKS = {
+    xmas: { w: [WARM], tree: 1, drift: ['glow', [[1, 0.8, 0.45], [1, 0.9, 0.7]]] },
+    newyear: { w: [WARM], tree: 1, drift: ['glow', [[1, 0.8, 0.42], [1, 0.92, 0.75]]], fire: [[1, 0.77, 0.37], [1, 0.82, 0.5], [0.95, 0.95, 0.9], [1, 0.65, 0.25], [0.48, 0.72, 1]] },
+    lunar: { w: [[1, 0.13, 0.06], [1, 0.13, 0.06], [1, 0.62, 0.2]], big: 1.7, drift: ['lantern', [[1, 0.36, 0.12], [1, 0.5, 0.18], [1, 0.24, 0.1]]] },
+    love: { w: [[1, 0.3, 0.36], [1, 0.62, 0.5]], drift: ['petal', [[0.62, 0.05, 0.1], [0.78, 0.12, 0.18], [0.9, 0.42, 0.45]]] },
+    clover: { w: [[0.12, 0.95, 0.38], [0.55, 1, 0.5], [1, 0.8, 0.42]], drift: ['glow', [[0.3, 1, 0.5], [0.6, 1, 0.55], [1, 0.84, 0.45]]] },
+    spring: { w: [[1, 0.72, 0.8], [1, 0.9, 0.7], [0.72, 0.84, 1]], drift: ['petal', [[1, 0.8, 0.85], [1, 0.9, 0.92], [0.98, 0.7, 0.78]]] },
+    flag: { w: [[1, 0.14, 0.1], [0.92, 0.92, 1], [0.2, 0.36, 1]] },
+    july4: { w: [[1, 0.14, 0.1], [0.92, 0.92, 1], [0.2, 0.36, 1]], fire: [[1, 0.22, 0.16], [0.95, 0.95, 1], [0.3, 0.48, 1], [1, 0.8, 0.45], [0.95, 0.95, 1]] },
+    fleet: { w: [[0.92, 0.94, 1], [1, 0.45, 0.16]], jets: 1 },
+    hallow: { w: [[1, 0.42, 0.05], [1, 0.42, 0.05], [0.55, 0.22, 1]], big: 1.25, drift: ['leaf', [[0.85, 0.32, 0.04], [0.5, 0.16, 0.04], [0.16, 0.08, 0.1]]] },
+    thanks: { w: [[1, 0.52, 0.12], [1, 0.72, 0.32], [1, 0.34, 0.08]], drift: ['leaf', [[0.72, 0.24, 0.05], [0.82, 0.46, 0.08], [0.5, 0.12, 0.05]]] },
+  };
+  const look = LOOKS[season] || (season ? LOOKS.xmas : null);
   // Where each view sits on the ride. The home page has a clear stretch (data-view) for each, with nothing over the picture.
   const VIEWS = { baybridge: 0.075, skyline: 0.205, alcatraz: 0.535, ghirardelli: 0.762, goldengate: 0.955 };
   // Without WebGL (or while the phone has taken the graphics chip away), the five views fade in as plain pictures while the page scrolls.
@@ -91,6 +107,16 @@ void main(){vec3 x=p;float a=1.,g=1.;
  if(d<4.||a<.004||abs(s.x)>.55||abs(s.y)>.55){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;}else{gl_Position=vec4(s*2.,0.,1.);gl_PointSize=min(big,64.);}
  col=c*a;core=mir;}`;
   const LF = 'precision mediump float;varying vec3 col;varying float core;void main(){vec2 q=gl_PointCoord-.5;if(core>.5)q.x*=4.;float d=length(q)*2.;float g=max(0.,1.-d);gl_FragColor=vec4(col*(core>.5?g:g*g*.55+smoothstep(.42,.12,d)),1.);}';
+  // Petals, leaves or lanterns floating past, close to the visitor. They slide a little with the page and turn as they fall.
+  const DV = `precision highp float;attribute vec4 p;attribute vec3 c;varying vec3 col;varying vec2 rot;varying float thin,al;uniform float T,H,sh,kind,night;
+void main(){float z=.35+.65*p.z,t=T*(.028+.03*p.w)*(kind>1.5?-.55:1.)*(.6+z*.7);vec2 q=vec2(fract(p.x+T*.011*(1.+p.w)*(kind>1.5?.3:1.)+sin(T*.35+p.w*40.)*.02),fract(p.y-t+sh*.35*z));q=q*1.16-.08;
+ q.x+=sin(T*(.5+p.w*.5)+p.x*30.)*.02;float a=T*(.7+p.w*1.3)+p.w*50.;rot=kind>1.5?vec2(0.,1.):vec2(sin(a*.6),cos(a*.6));thin=kind>1.5?.8:.35+.65*abs(sin(a));
+ al=smoothstep(-.06,.06,q.y)*smoothstep(1.06,.9,q.y);if(kind>2.5)al*=(.35+.65*p.z)*(.55+.45*sin(T*(.5+p.w)+p.x*40.))*mix(.8,.55,night);else if(kind>1.5)al*=smoothstep(.40,.56,q.y)*(.25+.75*night);col=c*(kind>1.5?1.:.34+.66*thin)*(kind>1.5?1.:mix(1.,.55,night));
+ gl_Position=vec4(q*2.-1.,0.,1.);gl_PointSize=min(60.,H*(kind>1.5?.030:.021)*(kind>1.5?.35+.9*p.z*p.z:.45+.75*z*z));}`;
+  const DF = `precision mediump float;varying vec3 col;varying vec2 rot;varying float thin,al;uniform highp float kind;
+void main(){vec2 q=(gl_PointCoord-.5)*2.;if(kind>2.5){float l=length(q),v=(smoothstep(1.,.0,l)*.35+smoothstep(.34,.08,l)*.75)*al;gl_FragColor=vec4(col*v,v*.35);return;}if(kind>1.5){q.y=-q.y;float b=smoothstep(.36,.26,abs(q.x)*(1.+.25*q.y))*smoothstep(.44,.36,abs(q.y)),g=max(0.,1.-length(q));float v=(b*(.62+.5*smoothstep(.4,-.5,q.y))+g*g*.55)*al;gl_FragColor=vec4(col*v,b*al*.5);return;}
+ q=vec2(q.x*rot.y-q.y*rot.x,q.x*rot.x+q.y*rot.y);q.x/=thin;if(kind<.5)q.x*=1.5+.35*q.y;float e,l=length(q);if(kind<.5){float n=atan(q.x,-q.y);e=.62+.24*cos(n)-.12*exp(-n*n*30.);}else{float n=atan(q.x,-q.y);e=(.46+.30*abs(cos(n*2.5)))*(.82+.10*cos(n*15.))*(1.-.25*smoothstep(2.2,3.1,abs(n)));}
+ float a=smoothstep(e,e-.16,l)*al*.9;gl_FragColor=vec4(col*(.86+.28*(1.-l))*a,a);}`;
   const make = (vs, fs) => {
     const p = gl.createProgram();
     for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(k); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
@@ -100,6 +126,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
   if (gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) { fail(); return; }
   let film, lamp; try { film = make(FV, FS); } catch (e) { fail(); return; }
   try { lamp = make(LV, LF); } catch (e) { lamp = null; } // the ride works without the extra lights
+  let drift = null; if (look && look.drift && !calm) { try { drift = make(DV, DF); drift.n = weak ? 16 : phone ? 26 : 44; drift.kind = { petal: 0, leaf: 1, lantern: 2, glow: 3 }[look.drift[0]]; const D = []; for (let i = 0; i < drift.n; i++) { const h = k => { const x = Math.sin((i + 1) * k) * 43758.5453; return x - Math.floor(x); }; D.push(h(12.9), h(78.2), h(37.7), h(4.1), ...look.drift[1][i % look.drift[1].length]); } drift.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, drift.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D), gl.STATIC_DRAW); } catch (e) { drift = null; } }
   const NX = phone ? 72 : 192, NY = phone ? 128 : 108, grid = gl.createBuffer(), tris = gl.createBuffer(), NT = NX * NY * 6;
   { const P = new Float32Array((NX + 1) * (NY + 1) * 2), T = new Uint16Array(NT); let k = 0; for (let y = 0; y <= NY; y++) for (let x = 0; x <= NX; x++) { P[k++] = x / NX * 2 - 1; P[k++] = y / NY * 2 - 1; }
     k = 0; for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const a = y * (NX + 1) + x, b = a + NX + 1; T[k++] = a; T[k++] = a + 1; T[k++] = b; T[k++] = b; T[k++] = a + 1; T[k++] = b + 1; }
@@ -168,7 +195,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
     const BUFS = weak || losses ? 8 : phone ? 10 : 13, blobs = new Array(n), ready = new Map(), busy = new Set(), raw = new Map(), asked = new Set(), sheets = [], stills = new Map(), spare = [];
     let stage = scrollY > 40 ? 2 : 0, pulling = 0, load = null; const cur0 = target;
     const level = i => (i === n - 1 || i % 8 === 0 ? 0 : i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3);
-    const wanted = i => i === cur0 || level(i) === 0 || ((stage > 1 || (stage > 0 && !phone)) && level(i) === 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16)));
+    const wanted = i => i === cur0 || level(i) === 0 || (stage > 0 && level(i) <= 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16)));
     const rank = i => { if (i === cur0) return -1000; const d = (i - cur) * dir; return (d > -3 ? Math.abs(d) : 24 - d * 1.5) + level(i) * 7; };
     const pick = () => { let b = -1, br = 1e9; for (let i = 0; i < n; i++) if (!asked.has(i) && wanted(i)) { const r = rank(i); if (r < br) { br = r; b = i; } } return b; };
     async function pull() { pulling++; for (let i; (i = pick()) >= 0;) { asked.add(i); try { const b = await get(`${set}/${String(i).padStart(3, '0')}.webp`, 'blob'); blobs[i] = b; stat.bytes += b.size; stat.loaded++; wake(); } catch (e) { /* the neighbours cover for it */ } } pulling--; }
@@ -209,17 +236,17 @@ void main(){vec3 x=p;float a=1.,g=1.;
         const d = load; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, d.tex);
         if (d.bmp) { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, d.fmt, gl.UNSIGNED_BYTE, d.bmp); d.bmp.close && d.bmp.close(); d.row = d.h; }
         else { const rows = Math.min(d.h - d.row, Math.ceil(9e5 / (d.w * d.bytes))), from = d.row * d.w * d.bytes; gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, d.row, d.w, rows, d.fmt, gl.UNSIGNED_BYTE, new Uint8Array(d.px.buffer, from, rows * d.w * d.bytes)); d.row += rows; }
-        if (!(d.row < d.h)) { if (d.k !== undefined) sheets[d.k] = d.tex; else if (d.still) { stills.set(d.still, d.tex); } else ready.set(d.i, d.tex); load = null; }
+        if (!(d.row < d.h)) { if (d.done) d.done(); else if (d.k !== undefined) sheets[d.k] = d.tex; else if (d.still) { stills.set(d.still, d.tex); } else ready.set(d.i, d.tex); load = null; }
         if (left < 99) left--; else if (!load && (pa >= 0 || ready.size)) left = 0;
       }
     }
 
     // ---------- lights drawn live ----------
     const L = ride.lights, STR = 13; let pack = null, count = 0, carAt = 0, fireAt = 0, fires = 0, nextFire = 1.2, slot = 0;
-    const SL = season === 'newyear' && !calm ? (phone ? 5 : 7) : 0, SP = phone ? 60 : 96, TAIL = 7, SN = SP * TAIL + 1, CARS = 18;
+    const SL = look && look.fire && !calm ? (phone ? 5 : 7) : 0, SP = phone ? 60 : 96, TAIL = 7, SN = SP * TAIL + 1, CARS = 18;
     if (lamp && L) {
       const a = [], add = (P, c, size, min, tw) => { for (let i = 0; i < P.length; i += 3) a.push(P[i], P[i + 1], P[i + 2], 0, 0, 0, ...c, size, -1, min, tw ? 0.01 + ((i * 7.13) % 1) + i % 17 : 0); };
-      if (season) { add(L.w, [1, 0.7, 0.36], 1.5, 2.6, 1); add(L.tree, [1, 0.76, 0.42], 1.3, 2.4, 1); add(L.star, [1, 0.86, 0.5], 5, 7, 0); }
+      if (look) { const k = look.w.length, g = look.big || 1; for (let j = 0; j < k; j++) add(k > 1 ? L.w.filter((_, i) => Math.floor(i / 3) % k === j) : L.w, look.w[j], 1.5 * g, 2.6 * g, 1); if (look.tree) { add(L.tree, [1, 0.76, 0.42], 1.3, 2.4, 1); add(L.star, [1, 0.86, 0.5], 5, 7, 0); } }
       const fixed = a.length / STR; add(L.beacon, [1, 0.16, 0.1], 3.4, 4, 0); add(L.light, [1, 0.94, 0.8], 7, 8, 0);
       carAt = a.length / STR; for (let i = 0; i < CARS * 4; i++) a.push(0, 0, -99, 0, 0, 0, ...(i < CARS * 2 ? [1, 0.9, 0.7] : [1, 0.14, 0.08]), 1.7, -1, 2.6, 0);
       fireAt = a.length / STR; for (let i = 0; i < SL * SN; i++) a.push(0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 1e6, 2.4, 0);
@@ -237,7 +264,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
       for (let i = 0; i < nb; i++) { const o = (bl + i) * STR; pack[o + 6] = 0.25 + blink; pack[o + 7] = 0.04 + blink * 0.12; pack[o + 8] = 0.03 + blink * 0.08; } { const o = (bl + nb) * STR; pack[o + 6] = 0.3 + 1.9 * beam; pack[o + 7] = 0.28 + 1.8 * beam; pack[o + 8] = 0.24 + 1.5 * beam; } up(bl, bl + nb + 1);
       if (SL && clock > nextFire) { // a new shell over the water ahead, it stays where it burst as the camera glides on
         nextFire = clock + 0.9 + Math.random() * 1.1; const f = [-R[9], -R[10], -R[11]], D = 850 + Math.random() * 650, sd = (Math.random() - 0.5) * 0.86 * R[12] * D, el = (0.16 + Math.random() * 0.24) * R[13] * D, sp = R[13] * D * (0.2 + Math.random() * 0.1);
-        const ox = R[0] + f[0] * D + R[3] * sd, oy = R[1] + f[1] * D + R[4] * sd, oz = R[2] + f[2] * D + el, pal = [[1, 0.77, 0.37], [1, 0.82, 0.5], [0.95, 0.95, 0.9], [1, 0.65, 0.25], [0.48, 0.72, 1]], c = pal[Math.random() < 0.15 ? 4 : Math.floor(Math.random() * 4)], c2 = Math.random() < 0.35 ? pal[2] : c;
+        const ox = R[0] + f[0] * D + R[3] * sd, oy = R[1] + f[1] * D + R[4] * sd, oz = R[2] + f[2] * D + el, pal = look.fire, c = pal[Math.random() < 0.15 ? 4 : Math.floor(Math.random() * 4)], c2 = Math.random() < 0.35 ? pal[2] : c;
         for (let i = 0; i < SP; i++) { // every spark drags a short fading tail
           const z = Math.random() * 2 - 1, a = Math.random() * 6.2832, r = Math.sqrt(1 - z * z), v = sp * (0.72 + Math.random() * 0.28), k = i & 1 ? c : c2, t0 = clock + Math.random() * 0.05;
           for (let j = 0; j < TAIL; j++) { const l = 1.25 * Math.pow(1 - j / TAIL, 1.5); pack.set([ox, oy, oz, r * Math.cos(a) * v, r * Math.sin(a) * v, z * v * 0.9, k[0] * l, k[1] * l, k[2] * l, D * 0.0042 * (1 - j * 0.07), t0 + j * 0.045, 2.2, 0], (fireAt + slot * SN + i * TAIL + j) * STR); }
@@ -274,7 +301,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
       if (calm && still && restFor > 3 && !raw.size && !busy.size && !load && !jobs.length) { asleep = true; last = 0; restFor = 0; return; } // reduced motion: nothing moves unless the page does
       requestAnimationFrame(draw);
       if (weak && last && dt0 < 1 / 95) return; // a slow phone with a fast screen: an even 60 looks better than an uneven 90
-      if (still && stat.first && dt0 < 0.03 && sharp === (sharpWant ? 1 : 0)) return; // at rest, 30 pictures a second are plenty for the water
+      if (still && !fleet && stat.first && dt0 < 0.03 && sharp === (sharpWant ? 1 : 0)) return; // at rest, 30 pictures a second are plenty for the water
       const dt = Math.min(0.05, dt0); last = now; clock += dt; restFor = still ? restFor + 1 : 0;
       // A machine that can't keep up draws fewer points. Phones saving battery run at a steady 30 a second, which is not the same thing, and the change waits until the page is still.
       if (droid) { pace(dt0, still); if (dead) return; } else if (!still && dt0 < 0.2) { avg += (dt0 - avg) * 0.05; slow = avg > 1 / 24 || (!phone && avg > 1 / 48) ? slow + dt : Math.max(0, slow - dt); } if (!droid && slow > 1.2 && lite && half > 0.25) { half *= 0.75; slow = 0; avg = 1 / 60; resize = true; } else if (!droid && !lite && still && slow > 1.2 && room > 8e5) { room *= 0.7; slow = 0; avg = 1 / 60; resize = true; stat.room = room; }
@@ -285,18 +312,19 @@ void main(){vec3 x=p;float a=1.,g=1.;
         if (parked && Math.abs(target - cur) < 0.004 && Math.abs(vel) < 0.05) { cur = target; vel = 0; }
       }
       if (Math.abs(vel) > 0.3) dir = vel > 0 ? 1 : -1;
-      const f = Math.min(n - 1, Math.max(0, cur));
+      let f = Math.min(n - 1, Math.max(0, cur));
       want(f); feed(f, dt);
       let a = -1, b = -1; for (const i of ready.keys()) { if (i <= f && i > a) a = i; if (i >= f && (b < 0 || i < b)) b = i; }
       if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return; pa = a; pb = b;
+      if (a === b) f = Math.min(a + 1.2, Math.max(a - 1.2, f)); // in a hard flick only one picture may be ready: stay close to it, because bending it further tears it
       const i0 = Math.floor(f), gap = b - a, m0 = gap > 0 ? (f - a) / gap : 0;
       // Pictures far apart (a fast flick before the ones between have arrived) can't be lined up, so they dissolve like a film cut instead.
-      const cut = !phone && gap > 5 && Math.abs(vel) < 24, m = cut ? (parked ? Math.round(m0) : Math.min(1, Math.max(0, (m0 - 0.3) / 0.4))) : m0, R = cut ? [...cams[m < 0.5 ? a : b]] : mix(cams[i0], cams[Math.min(n - 1, i0 + 1)], f - i0), night = ride.night[i0], A = cut ? R : cams[a], B = cut ? R : cams[b];
+      const cut = gap > 7 || (gap > 5 && Math.abs(vel) < 24), m = cut ? (parked ? Math.round(m0) : Math.min(1, Math.max(0, (m0 - 0.3) / 0.4))) : m0, R = cut ? [...cams[m < 0.5 ? a : b]] : mix(cams[i0], cams[Math.min(n - 1, i0 + 1)], f - i0), night = ride.night[i0], A = cut ? R : cams[a], B = cut ? R : cams[b];
       for (const o of [3, 6, 9]) { const l = Math.hypot(R[o], R[o + 1], R[o + 2]); R[o] /= l; R[o + 1] /= l; R[o + 2] /= l; }
       const stop = ride.stills && ride.stills[target]; sharpWant = false;
       if (stop && still && restFor > 6 && !thrifty && !phone && !stills.has(target)) { const k = target; stills.set(k, null); get(stop, 'blob').then(x => { stat.bytes += x.size; return unpack(x); }).then(d => { for (const [j, y] of stills) if (y && j !== k) { gl.deleteTexture(y); stills.delete(j); } d.tex = texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, d.w, d.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); d.still = k; d.fmt = gl.RGBA; d.bytes = 4; d.row = 0; jobs.push(d); }).catch(() => {}); }
       const S = still && stills.get(target); if (S) sharpWant = true; if (S || sharp) { sharp = Math.min(1, Math.max(0, sharp + (S ? 1 : -1) * dt * 3)); if (S) shown = S; if (!gl.isTexture(shown)) sharp = 0; }
-      const big = !lite || (still && restFor > 18); if (big !== full) { full = big; resize = true; } // an older laptop draws fewer points while the page moves and all of them once it rests
+      const big = !lite || (still && restFor > 18); if (big !== full) { full = big; resize = true; } // an older laptop draws half the points while the page moves and all of them once it rests
       if (resize) { resize = false; const px = Math.min(devicePixelRatio || 1, Math.sqrt(room * (full ? 1 : half) / (screenW * screenH || 1))); cv.width = Math.round(screenW * px); cv.height = Math.round(screenH * px); }
       const W = cv.width, H = cv.height;
       const va = W / H, asp = ride.aspect, zm = .985, fit = [(va > asp ? 1 : va / asp) * zm, (va > asp ? asp / va : 1) * zm];
@@ -306,9 +334,22 @@ void main(){vec3 x=p;float a=1.,g=1.;
       common(film); gl.uniform1i(film.u('A'), 0); gl.uniform1i(film.u('B'), 1); gl.uniform1i(film.u('S'), 2); gl.uniform1f(film.u('s'), sharp * sharp * (3 - 2 * sharp)); gl.uniform1f(film.u('t'), clock % 1000); gl.uniform1f(film.u('calm'), calm ? 0 : 1); gl.uniform1f(film.u('cut'), cut ? 1 : 0); gl.uniform1f(film.u('glow'), Math.min(1, night / 0.5));
       gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); const l = gl.getAttribLocation(film.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0);
       if (pack && da !== none && db !== none) { common(lamp); lights(R, night); }
+      if (fleet) {
+        const pass = (C, col, dep, k) => { // a still picture with living water, laid over the ride at strength k
+          bind(0, col); bind(1, col); bind(4, dep); bind(5, dep); gl.useProgram(film.p); for (const q of ['O', 'P', 'Q']) { gl.uniform3fv(film.u(q + '[0]'), C.slice(0, 12)); gl.uniform2f(film.u('k' + q), C[12], C[13]); } gl.uniform2f(film.u('cp'), 0, 0); gl.uniform2f(film.u('cq'), 0, 0); gl.uniform2f(film.u('grid'), 1, 1); gl.uniform1f(film.u('nP'), C[14]); gl.uniform1f(film.u('nQ'), C[14]); gl.uniform1f(film.u('rd'), C[15]); gl.uniform1f(film.u('m'), 0); gl.uniform1f(film.u('s'), 0); gl.uniform1f(film.u('glow'), 0);
+          for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); if (k < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, k); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0); gl.disable(gl.BLEND);
+        };
+        const near = k => { const d = Math.abs(cur - home[k === 'delta' ? 'skyline' : 'alcatraz']); return Math.max(0, Math.min(1, (13 - d) / 3)); };
+        fleet({ R, fit, asp: W / H, clock, dt, top: Math.min(1, Math.max(0, (y / screenH - 0.12) / 0.5)), near, film: pass, moving: stage > 1 });
+      }
+      if (drift) {
+        gl.useProgram(drift.p); gl.bindBuffer(gl.ARRAY_BUFFER, drift.buf); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); for (const [nm, k, o] of [['p', 4, 0], ['c', 3, 4]]) { const l = gl.getAttribLocation(drift.p, nm); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, k, gl.FLOAT, false, 28, o * 4); }
+        for (const [nm, v] of [['T', clock], ['H', H], ['sh', along(seenY) / len[n - 1] * 3], ['kind', drift.kind], ['night', Math.min(1, night / 0.6)]]) gl.uniform1f(drift.u(nm), v); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, drift.n); gl.disable(gl.BLEND);
+      }
       stat.frames++; if (!stat.first) { stat.first = performance.now(); root.classList.add('webgl-ready'); if (failed) back(); }
     }
-    let sharpWant = false, shown = none;
+    let sharpWant = false, shown = none, fleet = null;
+    if (look && look.jets && !calm && !thrifty && !weak) { const s = document.createElement('script'); s.src = document.querySelector('script[src*="ride.js"]').src.replace(/ride\.js.*/, 'fleet.js'); s.onload = () => window.rideFleet({ gl, make, texture, get, unpack, set, dir: 'f/', jobs, dead: () => dead }).then(f => { fleet = f; }).catch(() => {}); document.head.append(s); }
     window.rideAt = () => ({ cur, target, sharp, vel, a: pa, b: pb, have: ready.size, night: ride.night[Math.round(cur)] });
     requestAnimationFrame(draw);
   }).catch(() => { if (!dead) fail(); });

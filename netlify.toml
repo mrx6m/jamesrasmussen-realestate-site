@@ -20,6 +20,6 @@
 
 # The ride's pictures never change under the same name, so browsers may keep them
 [[headers]]
-  for = "/assets/ride1/*"
+  for = "/assets/ride2/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
