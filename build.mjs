@@ -268,7 +268,7 @@ function pageTitle(m) {
   return m.title.length > 52 ? m.title : `${m.title} | James Rasmussen`;
 }
 function articlePage({ title, description, pathName, crumbs, body, jsonld, noindex, wide = false, slim = false, bodyClass = '' }) {
-  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page${bodyClass ? ' ' + bodyClass : ''}">${slim ? slimHeader : nav(pathName)}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${slim ? slimFooter : footer}${body.includes('id="net-sheet"') ? '<script src="/assets/net-sheet.js" defer></script>' : ''}${body.includes('id="home-scan"') ? (PREVIEW ? '<script src="/assets/home-scan-sample.js"></script>' : '') + '<script src="/assets/home-scan.js" defer></script>' : ''}${body.includes('class="lead"') ? formScript : ''}</body></html>`;
+  return `${head({ title, description, pathName, jsonld, noindex })}<body class="page${bodyClass ? ' ' + bodyClass : ''}">${slim ? slimHeader : nav(pathName)}<main id="content" tabindex="-1" class="article${wide ? ' wide' : ''}">${crumbs}${body}</main>${slim ? slimFooter : footer}${body.includes('id="net-sheet"') ? '<script src="/assets/net-sheet.js" defer></script>' : ''}${body.includes('id="home-scan"') ? (PREVIEW ? '<script src="/assets/home-scan-sample.js"></script>' : '') + '<script src="/assets/home-scan.js" defer></script>' : ''}${/class="lead[" ]/.test(body) ? formScript : ''}</body></html>`;
 }
 const urls = ['/'];
 // Seller posts (tags include "sellers") point to the net sheet once its page is built (published, or any page in the preview).
