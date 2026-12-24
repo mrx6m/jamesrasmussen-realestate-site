@@ -17,3 +17,9 @@
   from = "/blog/buying-a-waterfront-home-bay-area/*"
   to = "/blog/buying-a-water-view-home-bay-area/"
   status = 301
+
+# The ride's pictures never change under the same name, so browsers may keep them
+[[headers]]
+  for = "/assets/ride1/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
