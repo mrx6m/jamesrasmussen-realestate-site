@@ -62,13 +62,13 @@ ${FIND}void main(){v=(p*.5)*fit+.5;gl_Position=vec4(p,0.,1.);vec3 d=(v.x-.5)*kO.
  float za=rd,zb;vec4 a=find(0.,d,P[0],P[1],P[2],P[3],kP,nP,cp,za);zb=za;if(m>0.)a=find(1.,d,Q[0],Q[1],Q[2],Q[3],kQ,nQ,cq,zb);far=1./vec2(clamp(za,8.,2e4),clamp(zb,8.,2e4));}`;
   const FS = `#define STEPS 5
 #define HALF 2
-precision highp float;varying vec2 v,far;uniform sampler2D A,B,S;uniform float m,s,t,calm,glow;${LIB}
+precision highp float;varying vec2 v,far;uniform sampler2D A,B,S;uniform float m,s,t,calm,glow,cut;${LIB}
 ${FIND}float hash(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec3 tex(sampler2D T,vec2 u){return texture2D(T,vec2(u.x,1.-u.y)).rgb;}
 void main(){vec2 q=v,o=vec2(0.);vec3 d=(q.x-.5)*kO.x*O[1]+(q.y-.5)*kO.y*O[2]-O[3];
  float za=1./far.x,zb=1./far.y;vec4 a=find(0.,d,P[0],P[1],P[2],P[3],kP,nP,cp,za),b=a;if(m>0.)b=find(1.,d,Q[0],Q[1],Q[2],Q[3],kQ,nQ,cq,zb);
- if(m>0.&&a.w>.8&&b.w>.8){if(zb<za*.95)a.w=.03;else if(za<zb*.95)b.w=.03;} // the nearer surface hides the farther one
+ if(cut<.5&&m>0.&&a.w>.8&&b.w>.8){if(zb<za*.95)a.w=.03;else if(za<zb*.95)b.w=.03;} // the nearer surface hides the farther one
  float w=mix(a.z,b.z,m),k=m;
  if(w>.01){float l1=d.z<-.0005?-O[0].z/d.z:1e4;vec2 g=vec2(d.x*O[3].y-d.y*O[3].x,1.)*l1;
   float r1=noise(g*vec2(.10,.34)+vec2(t*.35,t*.8))-.5,r2=noise(g*vec2(.31,.9)+vec2(-t*.5,t*1.3))-.5;
@@ -155,6 +155,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
     // While the page moves, the ride follows it continuously; once the page has been still for a moment it drifts onto the
     // nearest picture (or the view it is in), so a still page is a sharp page and a moving one never goes in steps.
     const follow = y => toFrame(along(y)), settle = y => { const f = follow(y); for (const k in home) if (Math.abs(f - home[k]) < 1.6) return home[k]; return Math.round(f); };
+    const lite = !phone && !droid && (navigator.hardwareConcurrency || 8) <= 4; let full = false, half = 0.5;
     let cur = 0, vel = 0, dir = 1, last = 0, clock = 0, sharp = 0, room = (weak ? 0.75e6 : droid && phone ? 1e6 : droid ? 1.3e6 : phone ? 1.4e6 : 2.6e6) * Math.pow(0.7, losses), held = 0, tried = 0, avg = 1 / 60, slow = 0, restFor = 0, seenY = scrollY, quiet = 1, asleep = false, resize = true;
     const wake = () => { if (asleep) { asleep = false; requestAnimationFrame(draw); } };
     const relayout = () => { const h = root.scrollHeight; if (Math.abs(h - pageH) < 2) return; pageH = h; layoutRide(); wake(); };
@@ -167,7 +168,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
     const BUFS = weak || losses ? 8 : phone ? 10 : 13, blobs = new Array(n), ready = new Map(), busy = new Set(), raw = new Map(), asked = new Set(), sheets = [], stills = new Map(), spare = [];
     let stage = scrollY > 40 ? 2 : 0, pulling = 0, load = null; const cur0 = target;
     const level = i => (i === n - 1 || i % 8 === 0 ? 0 : i % 4 === 0 ? 1 : i % 2 === 0 ? 2 : 3);
-    const wanted = i => i === cur0 || level(i) === 0 || (stage > 1 && level(i) === 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16)));
+    const wanted = i => i === cur0 || level(i) === 0 || ((stage > 1 || (stage > 0 && !phone)) && level(i) === 1) || (!thrifty && (stage > 1 || (stage > 0 && i < 16)));
     const rank = i => { if (i === cur0) return -1000; const d = (i - cur) * dir; return (d > -3 ? Math.abs(d) : 24 - d * 1.5) + level(i) * 7; };
     const pick = () => { let b = -1, br = 1e9; for (let i = 0; i < n; i++) if (!asked.has(i) && wanted(i)) { const r = rank(i); if (r < br) { br = r; b = i; } } return b; };
     async function pull() { pulling++; for (let i; (i = pick()) >= 0;) { asked.add(i); try { const b = await get(`${set}/${String(i).padStart(3, '0')}.webp`, 'blob'); blobs[i] = b; stat.bytes += b.size; stat.loaded++; wake(); } catch (e) { /* the neighbours cover for it */ } } pulling--; }
@@ -276,7 +277,7 @@ void main(){vec3 x=p;float a=1.,g=1.;
       if (still && stat.first && dt0 < 0.03 && sharp === (sharpWant ? 1 : 0)) return; // at rest, 30 pictures a second are plenty for the water
       const dt = Math.min(0.05, dt0); last = now; clock += dt; restFor = still ? restFor + 1 : 0;
       // A machine that can't keep up draws fewer points. Phones saving battery run at a steady 30 a second, which is not the same thing, and the change waits until the page is still.
-      if (droid) { pace(dt0, still); if (dead) return; } else if (!still && dt0 < 0.2) { avg += (dt0 - avg) * 0.05; slow = avg > 1 / 24 || (!phone && avg > 1 / 48) ? slow + dt : Math.max(0, slow - dt); } if (!droid && still && slow > 1.2 && room > 8e5) { room *= 0.7; slow = 0; avg = 1 / 60; resize = true; stat.room = room; }
+      if (droid) { pace(dt0, still); if (dead) return; } else if (!still && dt0 < 0.2) { avg += (dt0 - avg) * 0.05; slow = avg > 1 / 24 || (!phone && avg > 1 / 48) ? slow + dt : Math.max(0, slow - dt); } if (!droid && slow > 1.2 && lite && half > 0.25) { half *= 0.75; slow = 0; avg = 1 / 60; resize = true; } else if (!droid && !lite && still && slow > 1.2 && room > 8e5) { room *= 0.7; slow = 0; avg = 1 / 60; resize = true; stat.room = room; }
       target = calm || parked ? settle(y) : follow(y);
       if (calm) cur = target; else { // the camera follows the page like a heavy dolly, and has a top speed so a hard flick stays a ride
         const w = parked ? 5 : 8, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), gap = cur - target, q = (vel + w * gap) * dt, c0 = cur, top = 48; vel = (vel - w * q) * e; cur = target + (gap + q) * e;
@@ -288,18 +289,21 @@ void main(){vec3 x=p;float a=1.,g=1.;
       want(f); feed(f, dt);
       let a = -1, b = -1; for (const i of ready.keys()) { if (i <= f && i > a) a = i; if (i >= f && (b < 0 || i < b)) b = i; }
       if (a < 0) a = b; if (b < 0) b = a; if (a < 0) return; pa = a; pb = b;
-      const i0 = Math.floor(f), R = mix(cams[i0], cams[Math.min(n - 1, i0 + 1)], f - i0), night = ride.night[i0], A = cams[a], B = cams[b], m = b > a ? (f - a) / (b - a) : 0;
+      const i0 = Math.floor(f), gap = b - a, m0 = gap > 0 ? (f - a) / gap : 0;
+      // Pictures far apart (a fast flick before the ones between have arrived) can't be lined up, so they dissolve like a film cut instead.
+      const cut = !phone && gap > 5 && Math.abs(vel) < 24, m = cut ? (parked ? Math.round(m0) : Math.min(1, Math.max(0, (m0 - 0.3) / 0.4))) : m0, R = cut ? [...cams[m < 0.5 ? a : b]] : mix(cams[i0], cams[Math.min(n - 1, i0 + 1)], f - i0), night = ride.night[i0], A = cut ? R : cams[a], B = cut ? R : cams[b];
       for (const o of [3, 6, 9]) { const l = Math.hypot(R[o], R[o + 1], R[o + 2]); R[o] /= l; R[o + 1] /= l; R[o + 2] /= l; }
       const stop = ride.stills && ride.stills[target]; sharpWant = false;
       if (stop && still && restFor > 6 && !thrifty && !phone && !stills.has(target)) { const k = target; stills.set(k, null); get(stop, 'blob').then(x => { stat.bytes += x.size; return unpack(x); }).then(d => { for (const [j, y] of stills) if (y && j !== k) { gl.deleteTexture(y); stills.delete(j); } d.tex = texture(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, d.w, d.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); d.still = k; d.fmt = gl.RGBA; d.bytes = 4; d.row = 0; jobs.push(d); }).catch(() => {}); }
       const S = still && stills.get(target); if (S) sharpWant = true; if (S || sharp) { sharp = Math.min(1, Math.max(0, sharp + (S ? 1 : -1) * dt * 3)); if (S) shown = S; if (!gl.isTexture(shown)) sharp = 0; }
-      if (resize) { resize = false; const px = Math.min(devicePixelRatio || 1, Math.sqrt(room / (screenW * screenH || 1))); cv.width = Math.round(screenW * px); cv.height = Math.round(screenH * px); }
+      const big = !lite || (still && restFor > 18); if (big !== full) { full = big; resize = true; } // an older laptop draws fewer points while the page moves and all of them once it rests
+      if (resize) { resize = false; const px = Math.min(devicePixelRatio || 1, Math.sqrt(room * (full ? 1 : half) / (screenW * screenH || 1))); cv.width = Math.round(screenW * px); cv.height = Math.round(screenH * px); }
       const W = cv.width, H = cv.height;
       const va = W / H, asp = ride.aspect, zm = .985, fit = [(va > asp ? 1 : va / asp) * zm, (va > asp ? asp / va : 1) * zm];
       const bind = (u, x) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, x); }, da = sheet(a), db = sheet(b);
       bind(0, ready.get(a)); bind(1, ready.get(b)); bind(2, sharp ? shown : ready.get(b)); bind(4, da); bind(5, db); gl.viewport(0, 0, W, H);
       const common = g => { gl.useProgram(g.p); gl.uniform1i(g.u('D'), 4); gl.uniform1i(g.u('E'), 5); for (const [k, C] of [['O', R], ['P', A], ['Q', B]]) { gl.uniform3fv(g.u(k + '[0]'), C.slice(0, 12)); gl.uniform2f(g.u('k' + k), C[12], C[13]); } gl.uniform2fv(g.u('cp'), cell(a)); gl.uniform2fv(g.u('cq'), cell(b)); gl.uniform2f(g.u('grid'), GX, GY); gl.uniform1f(g.u('nP'), A[14]); gl.uniform1f(g.u('nQ'), B[14]); gl.uniform1f(g.u('rd'), R[15]); gl.uniform1f(g.u('m'), m); gl.uniform2fv(g.u('fit'), fit); };
-      common(film); gl.uniform1i(film.u('A'), 0); gl.uniform1i(film.u('B'), 1); gl.uniform1i(film.u('S'), 2); gl.uniform1f(film.u('s'), sharp * sharp * (3 - 2 * sharp)); gl.uniform1f(film.u('t'), clock % 1000); gl.uniform1f(film.u('calm'), calm ? 0 : 1); gl.uniform1f(film.u('glow'), Math.min(1, night / 0.5));
+      common(film); gl.uniform1i(film.u('A'), 0); gl.uniform1i(film.u('B'), 1); gl.uniform1i(film.u('S'), 2); gl.uniform1f(film.u('s'), sharp * sharp * (3 - 2 * sharp)); gl.uniform1f(film.u('t'), clock % 1000); gl.uniform1f(film.u('calm'), calm ? 0 : 1); gl.uniform1f(film.u('cut'), cut ? 1 : 0); gl.uniform1f(film.u('glow'), Math.min(1, night / 0.5));
       gl.bindBuffer(gl.ARRAY_BUFFER, grid); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tris); for (let i = 0; i < 4; i++) gl.disableVertexAttribArray(i); const l = gl.getAttribLocation(film.p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawElements(gl.TRIANGLES, NT, gl.UNSIGNED_SHORT, 0);
       if (pack && da !== none && db !== none) { common(lamp); lights(R, night); }
       stat.frames++; if (!stat.first) { stat.first = performance.now(); root.classList.add('webgl-ready'); if (failed) back(); }
