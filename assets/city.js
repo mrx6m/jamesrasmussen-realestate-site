@@ -218,7 +218,7 @@ function facts() {
     li.append(t, r); u.append(li);
   }
   const w = el('dl'), row = (a, b) => { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); w.append(d); };
-  row('Average summer high (Jun-Aug)', `${f.hi[0]}\u00b0F`); row('Average fall high (Sep-Oct)', `${f.hi[1]}\u00b0F`); row('Winter high / low (Dec-Feb)', `${f.hi[2]}\u00b0F / ${f.lo}\u00b0F`); row('Summer fog (Jun-Sep)', `about ${f.fog} hours a day`);
+  row('Average summer high (Jun-Aug)', `${f.hi[0]}\u00b0F`); row('Average fall high (Sep-Oct)', `${f.hi[1]}\u00b0F`); row('Winter high / low (Dec-Feb)', `${f.hi[2]}\u00b0F / ${f.lo}\u00b0F`); row('Summer fog', `about ${f.fog} hours a day`);
   panel.append(top, p('', v.n), el('h3', '', 'Closest public elementary schools'), p('', 'State ratings for 2026. The colors run from red (lowest) through orange, yellow and green to blue (highest), and count both this year\u2019s test results and the change from last year.'), u,
     p('note', 'Living nearby doesn\u2019t guarantee a seat. San Francisco Unified gives a tiebreaker at one school by address, and K-8 and language immersion schools have no attendance area. The district plans to move to neighborhood-based assignment for fall 2028. ', out('https://www.sfusd.edu/schools/enroll/apply', 'How enrollment works')),
     el('h3', '', 'Microclimate'), w, p('', `Across the neighborhoods on this map, summer fog runs from about ${lohi[0]} to ${lohi[1]} hours a day, counting low cloud, day and night. In general, summer afternoons are windier, when the sea breeze comes in, and hills shelter some blocks and not others. I haven\u2019t found measured wind averages by neighborhood, so visit a home in the afternoon and feel it for yourself.`),
