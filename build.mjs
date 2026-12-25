@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import cityHome from './home-city.mjs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'));
@@ -254,6 +255,13 @@ function relLink(fromRel, target) {
   const r = path.posix.relative(path.posix.dirname('/' + fromRel), p) || 'index.html';
   return r + (hash !== undefined ? '#' + hash : '');
 }
+// Phones can hold on to an old copy. Scripts and styles carry a stamp in their address, so a new page always brings its own; and a page
+// asks once, on opening and on coming back to it, whether a newer build is out (/build.txt), and loads that one if nothing has been typed
+const stamp = b => crypto.createHash('sha256').update(b).digest('hex').slice(0, 10), stamps = {};
+const stamped = html => html.replace(/(href|src)="(\/assets\/[\w-]+\.(?:js|css))"/g, (m, a, u) => { const f = path.join(root, u); if (!fs.existsSync(f)) return m; return `${a}="${u}?v=${stamps[u] ||= stamp(fs.readFileSync(f))}"`; });
+const BUILD = (() => { const h = crypto.createHash('sha256'), walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.(js|css|mjs|json|md|tsv|webp)$/.test(e.name)) h.update(e.name).update(fs.readFileSync(f)); } };
+  for (const d of ['assets', 'data', 'neighborhoods', 'pages', 'posts', 'features']) if (fs.existsSync(path.join(root, d))) walk(path.join(root, d)); for (const f of ['build.mjs', 'home-city.mjs', 'config.json']) h.update(fs.readFileSync(path.join(root, f))); return h.digest('hex').slice(0, 12); })();
+const newest = `<script>(function(v){var at=0;function ask(){if(Date.now()-at<6e4)return;at=Date.now();fetch('/build.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^[0-9a-f]{12}$/.test(t)||t===v)return;try{if(sessionStorage.build===t)return;sessionStorage.build=t}catch(e){return}var f=document.querySelectorAll('input,textarea');for(var i=0;i<f.length;i++)if(!/hidden|checkbox|radio|submit|button/.test(f[i].type)&&f[i].value!==f[i].defaultValue)return;location.reload()}).catch(function(){})}ask();addEventListener('pageshow',function(e){if(e.persisted)ask()});document.addEventListener('visibilitychange',function(){if(!document.hidden)ask()})})('${BUILD}')</script>`;
 function write(rel, html) {
   const f = path.join(out, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -261,6 +269,7 @@ function write(rel, html) {
     html = html.replace(/(href|src)="(\/[^"]*)"/g, (m, a, u) => `${a}="${relLink(rel, u)}"`);
     if (rel === 'index.html') html = html.replace('</title>', '</title><meta name="claude:search" content="A private preview of a San Francisco real estate agent website with a cinematic 3D scrolling scene of San Francisco Bay, from golden hour into night. It leads with buying and selling San Francisco homes, the agent team&#39;s past sales, a free home valuation request, neighborhood guides and a weekly featured property, with view homes, rental investing and boating as specialties.">');
   }
+  if (!PREVIEW && rel.endsWith('.html')) html = stamped(html).replace('</head>', newest + '</head>');
   fs.writeFileSync(f, html);
 }
 // Search titles: keep them near 60 characters and never repeat the name.
@@ -445,6 +454,18 @@ ${talkBlock('Work with the team', 'Selling')}`;
 // neighborhoods/*.md: title, description, slug, area (e.g. San Francisco, Marin), order, intro (one line for the hub card), draft.
 // Every guide ends with a Sources list. Keep them accurate and specific; no prices or market stats that go stale.
 // After each guide: the team's verified sales (credited to the team), a few other guides, and a direct contact line.
+// The same schools and weather as on the home page's neighborhoods (data/city-info.json, texts also in assets/city.js), right under a guide's first paragraph
+const hoodInfo = JSON.parse(fs.readFileSync(path.join(root, 'data/city-info.json'), 'utf8'));
+function hoodFacts(p) {
+  const f = hoodInfo[p.meta.slug]; if (!f) return '';
+  const out = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const rate = f.schools.map(([n, code, mi, gr, e, m]) => `<tr><th scope="row">${e ? out(`https://www.caschooldashboard.org/reports/3868478${code}/2026`, esc(n)) : esc(n)}<small>${gr}, ${mi < .1 ? 'under 0.1' : mi} mi</small></th>${e ? `<td><i class="${e}"></i>${e}</td><td><i class="${m}"></i>${m}</td>` : '<td colspan="2">Opened August 2026, not rated yet</td>'}</tr>`).join('');
+  return `<section class="hood-facts" aria-label="Schools and weather">
+<div><h2>Schools close by</h2><table><thead><tr><th scope="col">Public elementary</th><th scope="col">English</th><th scope="col">Math</th></tr></thead><tbody>${rate}</tbody></table>
+<p>State ratings for 2026, from red (lowest) through orange, yellow and green to blue (highest). They count this year's test results and the change from last year. Living nearby doesn't guarantee a seat. ${out('https://www.sfusd.edu/schools/enroll/apply', 'How enrollment works')}</p></div>
+<div><h2>Weather</h2><dl><div><dt>Average summer high</dt><dd>${f.hi[0]}&deg;F</dd></div><div><dt>Average fall high</dt><dd>${f.hi[1]}&deg;F</dd></div><div><dt>Winter high / low</dt><dd>${f.hi[2]}&deg;F / ${f.lo}&deg;F</dd></div><div><dt>Summer fog, low cloud</dt><dd>about ${f.fog} hours a day</dd></div></dl></div>
+<p class="src">The three schools are the closest to the middle of the neighborhood, chosen the same way for every guide. Charter and private schools aren't included. Ratings: ${out('https://www.caschooldashboard.org/reports/38684780000000/2026', 'California School Dashboard')}, October 2026. Temperatures: 1991-2020 averages, ${out('https://prism.oregonstate.edu', 'PRISM Group, Oregon State University, prism.oregonstate.edu')}, accessed December 24, 2026. Fog: June to September 1999-2009, read from a map by the ${out('https://www.usgs.gov/media/images/fog-and-low-cloud-cover-flcc-map-san-francisco-bay-area', 'U.S. Geological Survey')}. A single block can differ.</p></section>`;
+}
 function guideNext(p) {
   const others = hoods.filter(h => h !== p).sort((a, b) => ((b.meta.area || '') === (p.meta.area || '')) - ((a.meta.area || '') === (p.meta.area || ''))).slice(0, 4);
   return `<section class="guide-next">${teamBand}
@@ -460,7 +481,7 @@ if (hoods.length) {
       jsonld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: p.meta.title, description: p.meta.description, about: { '@type': 'Place', name: p.meta.place || p.meta.title }, author: { '@id': abs('/#person') } },
         { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Neighborhoods', '/neighborhoods/'], [p.meta.title, pathName]].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(u) })) }],
       crumbs: `<div class="crumbs"><a href="/">Home</a> / <a href="/neighborhoods/">Neighborhoods</a></div>`,
-      body: `${draftBanner(p.meta)}<p class="eyebrow">${esc(p.meta.area || 'San Francisco')}</p><h1>${esc(p.meta.title)}</h1>${p.html}
+      body: `${draftBanner(p.meta)}<p class="eyebrow">${esc(p.meta.area || 'San Francisco')}</p><h1>${esc(p.meta.title)}</h1>${hoodFacts(p) ? p.html.replace(/<h2/, m => hoodFacts(p) + '\n' + m) : p.html}
 ${guideNext(p)}
 <section class="form-block" id="talk"><h2>Thinking about ${esc(p.meta.short || p.meta.title)}?</h2><p>Tell me what you're looking for, or what your home here might be worth.</p>${leadForm('conversation')}<p class="small">Selling here? <a href="/sell/">Request a free home valuation</a>.</p></section>`
     }));
@@ -654,6 +675,7 @@ if (cfg.siteUrl) {
   write('robots.txt', 'User-agent: *\nAllow: /\n');
 }
 write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>James Rasmussen - Journal</title><link>${abs('/blog/')}</link><description>San Francisco and Bay Area real estate notes for buyers, sellers, owners and investors.</description>${posts.map(p => `<item><title>${esc(p.meta.title)}</title><link>${abs('/blog/' + p.meta.slug + '/')}</link><guid>${abs('/blog/' + p.meta.slug + '/')}</guid><pubDate>${new Date(p.meta.date + 'T16:00:00Z').toUTCString()}</pubDate><description>${esc(p.meta.description)}</description></item>`).join('')}</channel></rss>`);
+if (!PREVIEW) fs.writeFileSync(path.join(out, 'build.txt'), BUILD + '\n');
 write('llms.txt', `# James Rasmussen - San Francisco Bay Area real estate\n\n> ${cfg.description}\n\n- Brokerage: ${cfg.brokerage}\n${cfg.dre ? `- California DRE license: #${cfg.dre}\n` : ''}- ${cfg.licensedStates}\n- Credentials: USCG 100-ton master captain; NauticEd sailing instructor; vacation rental operator\n- Areas: ${cfg.areasServed.join(', ')}\n- Contact: ${cfg.phone}, ${cfg.email}\n\n## Pages\n${pages.map(p => `- [${p.meta.title}](${abs('/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}${hoods.some(h => h.meta.draft !== 'true') ? `\n\n## Neighborhood guides\n${hoods.filter(h => h.meta.draft !== 'true').map(h => `- [${h.meta.title}](${abs('/neighborhoods/' + h.meta.slug + '/')}): ${h.meta.description}`).join('\n')}` : ''}\n\n## Services\n- [Free home valuation and selling strategy](${abs('/home-value/')}): a free, no-obligation valuation and strategy discussion for San Francisco sellers\n- [Schedule a conversation](${abs('/#contact')}): buyers and sellers\n\n## Journal\n${posts.map(p => `- [${p.meta.title}](${abs('/blog/' + p.meta.slug + '/')}): ${p.meta.description}`).join('\n')}\n`);
 if (!cfg.dre) console.warn('WARNING: DRE license number missing in config.json - required before going live.');
 console.log(`Built ${urls.length} pages, ${posts.length} posts -> dist/`);

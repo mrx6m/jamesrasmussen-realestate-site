@@ -28,12 +28,17 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 #sold{margin:1.3rem 0 0;text-shadow:0 1px 14px rgba(5,10,30,.85);line-height:1.5}
 #sold strong{display:block;font:500 1.75rem/1.15 var(--serif);color:var(--lamp);font-variant-numeric:lining-nums}
 #sold:empty{display:none}
-.c-more{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin:.6rem 0 0}
-.city #more,#all,#facts{display:inline-block;margin:0;border:0;background:none;cursor:pointer;font-family:inherit;line-height:1.5;text-decoration:underline;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
+.c-more{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;margin:.6rem 0 0}
+#all,#wide{display:inline-block;margin:0;border:0;background:none;cursor:pointer;font-family:inherit;line-height:1.5;text-decoration:underline;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
 #say .season-note{margin:0 0 1rem}
 #say:not(.start) .season-note{display:none}
 #all{color:var(--lamp);font-weight:600}
-#all:hover,#facts:hover{color:#fff}
+/* the way to a neighborhood's own page */
+.city .info{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;margin:0;padding:.4rem 1rem;border:1px solid rgba(255,255,255,.55);border-radius:3px;background:rgba(8,15,38,.55);color:#fff;font:600 .92rem/1.25 var(--sans);text-decoration:none;cursor:pointer}
+.city .info[hidden]{display:none}
+.city .info::after{content:"";flex:none;width:.42rem;height:.42rem;margin-left:.6rem;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.city .info:hover{background:var(--ink);color:#0a1430}
+#all:hover,#wide:hover{color:#fff}
 #say.start .c-more{margin-top:.9rem}
 /* the scale of neighborhoods, from the bay to the south */
 #rail{position:absolute;z-index:4;right:clamp(.7rem,2vw,1.8rem);top:51%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end}
@@ -48,26 +53,27 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 @keyframes c-draw{from{stroke-dashoffset:1600}to{stroke-dashoffset:0}}
 #ring{position:absolute;z-index:2;left:-5px;top:-5px;width:10px;height:10px;border:1px solid #fff;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none}
 #pins{position:absolute;inset:0;z-index:3;pointer-events:none}
-.pin{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--sans);pointer-events:auto;cursor:pointer}
-.pin i{position:absolute;left:-.5px;bottom:0;width:1px;height:var(--h);background:linear-gradient(#fff,rgba(255,255,255,.35));transform-origin:0 100%;animation:c-up .5s cubic-bezier(.2,.7,.2,1) backwards}
-@keyframes c-up{from{transform:scaleY(0)}}
-.pin i::after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px 3px rgba(255,190,100,.75)}
-.pin span{position:absolute;bottom:calc(var(--h) - 1px);left:0;transform:translateX(-50%);padding:.32rem .58rem;background:rgba(8,15,38,.86);border:1px solid rgba(255,255,255,.3);border-radius:2px;font-size:.82rem;font-weight:600;line-height:1.2;white-space:nowrap}
-.pin span::before{content:"";position:absolute;inset:-9px -4px}
-.pin.dot span{opacity:0}
-.pin.dot i{height:0}
-.pin.dot::before{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px}
-.pin.dot:hover,.pin.dot:focus-visible,.pin:hover,.pin.on{z-index:2}
-.pin.dot:hover span,.pin.dot:focus-visible span,.pin.dot.on span{opacity:1}
-.pin:hover span,.pin.on span{background:var(--ink);color:#0a1430}
-/* the whole city: one light per home, a number where homes stand close together */
-.spot{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;color:#fff}
-.spot::before{content:"";position:absolute;inset:-15px}
-.spot i{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;background:rgba(9,16,40,.9);border:1.5px solid var(--lamp);box-shadow:0 0 16px 1px rgba(255,190,100,.5);font:600 .82rem/1 var(--sans);font-variant-numeric:lining-nums tabular-nums;transition:background .15s,color .15s;animation:c-pop .45s cubic-bezier(.2,.7,.2,1) backwards}
-@keyframes c-pop{from{transform:scale(.2);opacity:0}}
-.spot.one i{width:12px;height:12px;left:-6px;top:-6px;background:var(--lamp);border:0;box-shadow:0 0 12px 4px rgba(255,190,100,.6)}
-.spot:hover i,.spot:focus-visible i,.spot.on i{background:#fff;color:#0a1430}
-.spot:hover,.spot:focus-visible,.spot.on{z-index:2}
+.pin{position:absolute;width:0;height:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--sans);pointer-events:auto;cursor:pointer}
+/* the dot of a sold home, always there */
+.pin u{position:absolute;z-index:1;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--lamp);box-shadow:0 0 10px 3px rgba(255,190,100,.75);animation:c-fade .5s backwards}
+.pin::before{content:"";position:absolute;left:-10px;top:-10px;width:20px;height:20px}
+/* its line grows, then its price comes in on top */
+.pin i{position:absolute;z-index:1;left:-.5px;bottom:0;width:1px;height:var(--n);background:linear-gradient(#fff,rgba(255,255,255,.45));transform:rotate(var(--a)) scaleY(0);transform-origin:50% 100%;transition:transform .3s}
+.pin.up i,.pin.on i{transform:rotate(var(--a));transition:transform .5s cubic-bezier(.2,.7,.2,1) var(--t)}
+.pin span{position:absolute;z-index:2;bottom:calc(var(--h) - 1px);left:var(--x);transform:translate(-50%,6px);opacity:0;visibility:hidden;box-sizing:border-box;height:28px;background:rgba(8,15,38,.88);border:1px solid rgba(255,255,255,.3);border-radius:2px;font-size:13px;font-weight:600;line-height:26px;text-align:center;white-space:nowrap;font-variant-numeric:lining-nums;transition:opacity .25s,transform .25s,visibility 0s .25s}
+.pin.up span,.pin.on span{opacity:1;visibility:visible;transform:translateX(-50%);transition:opacity .35s calc(var(--t) + .3s),transform .35s calc(var(--t) + .3s),visibility 0s}
+.pin span::before{content:"";position:absolute;inset:-7px -3px}
+@keyframes c-fade{from{opacity:0}}
+/* the whole city: the same, smaller */
+.pin.small span{height:19px;line-height:17px;font-size:11px;border-color:rgba(255,255,255,.34)}
+.pin.small span::before{inset:-3px -1px}
+.pin.small u{left:-2.5px;top:-2.5px;width:5px;height:5px;box-shadow:0 0 8px 2px rgba(255,190,100,.7)}
+.pin:hover span,.pin:focus-visible span,.pin.on span{opacity:1;visibility:visible;transform:translateX(-50%);background:var(--ink);color:#0a1430;z-index:4}
+.pin:hover i,.pin:focus-visible i,.pin.on i{transform:rotate(var(--a));z-index:3;background:#fff}
+#wide{display:none}
+.near #wide{display:inline-block}
+.tip{display:none}
+.some .tip{display:block;color:var(--soft);font-size:.86rem}
 /* the list of homes */
 #homes{position:absolute;z-index:6;left:clamp(1.25rem,5vw,4rem);top:6rem;bottom:8.2rem;width:min(26rem,calc(100vw - 2.5rem));overflow-y:auto;overscroll-behavior:contain;background:#080f26;border:1px solid rgba(255,255,255,.3);border-radius:3px;padding:0 1.1rem .6rem;animation:c-in .35s;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
 #homes .h{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#080f26;padding:.7rem 0 .3rem}
@@ -146,21 +152,27 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
  .listing:not(.facts) #say{visibility:visible}
  .facts #homes{top:5rem}
  .at #intro{display:none}
+ .near.map #name,.near.map #sold{display:none}
+ .map{touch-action:pan-y}
  .c-shade{background:linear-gradient(180deg,rgba(7,12,34,.62),rgba(7,12,34,.34) 28%,rgba(7,12,34,0) 46%),linear-gradient(0deg,rgba(5,9,24,.94),rgba(5,9,24,.6) 22%,rgba(5,9,24,0) 42%)}
 }
+@media(max-width:899px){.pin.small span{height:21px;line-height:19px;font-size:12px}}
 @media(max-width:560px){
+ .c-more{gap:.4rem 1rem}
+ .city .info{padding:.4rem .75rem;font-size:.86rem}
  .city #name{font-size:clamp(2.7rem,13vw,3.6rem)}
  .city #name.long{font-size:clamp(2.1rem,9.8vw,2.8rem)}
  #say.start #name{font-size:clamp(1.75rem,8.1vw,2.7rem);line-height:1.02}
  #intro{margin-top:.9rem;font-size:.98rem;line-height:1.5}
  #sold{margin-top:.8rem;font-size:.95rem}#sold strong{font-size:1.5rem}
- .c-more{margin-top:.2rem}
+ .c-more{margin-top:.3rem}
  #say.start .c-more{margin-top:.3rem}
  .city .c-foot .addr-start .btn{padding:0 .95rem;font-size:.88rem;flex:none}
  .city .c-foot .addr-start input{padding:0 .8rem}
  #rail button{font-size:.9rem;padding-left:.9rem}
 }
-@media(max-width:899px) and (max-height:700px){#say{top:5.2rem}#sold{margin-top:.5rem}#say.start #intro{font-size:.92rem}}
+@media(max-width:899px) and (max-height:700px){.at .c-foot>p{display:none}#say{top:5.2rem}#sold{margin-top:.5rem}#say.start #intro{font-size:.92rem}}
+@media(max-width:380px){.city .info{padding:.4rem .6rem;font-size:.8rem}.c-more{gap:.4rem .8rem}}
 @media(max-width:350px){#rail{grid-template-columns:1fr}}
 @media(min-width:900px) and (max-height:680px){#say{top:5.6rem}.c-foot{padding-bottom:1rem}}
 

@@ -13,7 +13,9 @@ let gl, prog, U, cur = null, old = null, want = 0, raf = 0, W = 0, H = 0, shape 
 // ordinary days: jets over the skyline, see city-jets.js. pass: when the current one began, air: how far
 // it has come, in seconds (a visitor who scrolls hurries it along, so they still see it); three at most while the opening stays in view
 let jets = null, pass = 0, air = 99, air0 = 0, airAt = 0, flown = 0, jetsAsked = document.documentElement.dataset.jets !== '1' || calm || !!(navigator.connection && navigator.connection.saveData);
-const LIT = 2600, FADE = 850, PUSH = 3600, CITYLIT = 4600; // a view's lights, the fade between views, the slow push in, the opening's nightfall
+const LIT = 2600, FADE = 850, PUSH = 3600, CITYLIT = 4600, GLIDE = calm ? 1 : 700; // a view's lights, the fade between views, the slow push in, the opening's nightfall
+// the whole city can be zoomed: lens = where the screen's corner sits in the picture and how many times nearer, glide = the move there
+let lens = null, glide = null;
 let seen = true, liveTo = 0, wob = 0, tired = false; const FIRE = { newyear: [[1, .74, .32], [1, .86, .58], [.95, .95, .92], [.45, .7, 1]], july4: [[1, .2, .14], [.95, .95, 1], [.3, .48, 1]] }[season];
 
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
@@ -107,12 +109,15 @@ function fit(e) { // fill the screen, keep the horizon and the neighborhood in v
   const sa = W / H, pa = e.w / e.h, z = .97; let w = z, h = z; if (sa > pa) h = z * pa / sa; else w = z * sa / pa;
   const b = D.views[e.i].box; if (b) { // the map of the whole city: every home between the words, the list of neighborhoods and the address box
     const [x0, y0, x1, y1] = room(true), [bx0, by0, bx1, by1] = b[shape], k = gl ? near1(.12) : 1, q = sa / pa, mw = Math.min(z, z * q), W1 = (bx1 - bx0) / k * W / Math.max(60, x1 - x0), H1 = (by1 - by0) / k * H / Math.max(60, y1 - y0);
-    w = Math.min(mw, Math.max(W1, H1 * q, .3)); h = w / q; const c = v => .5 + (v - .5) / k, d = v => .52 + (v - .52) / k, m = (v, s) => Math.min(1 - .015 - s, Math.max(.015, v));
-    return [m(c((bx0 + bx1) / 2) - (x0 + x1) / 2 / W * w, w), m(d((by0 + by1) / 2) - (y0 + y1) / 2 / H * h, h), w, h];
+    w = Math.min(mw, Math.max(W1, H1 * q, .3)); h = w / q; const c = v => .5 + (v - .5) / k, d = v => .52 + (v - .52) / k, m = (v, s) => Math.min(1 - .015 - s, Math.max(.015, v)), rx = (x0 + x1) / 2 / W, ry = (y0 + y1) / 2 / H;
+    const f = [m(c((bx0 + bx1) / 2) - rx * w, w), m(H1 * q > mw ? d(by1) - y1 / H * h : d((by0 + by1) / 2) - ry * h, h), w, h]; fit.all = f; // too low a screen: the south stands clear of the address box, the north moves up
+    if (!lens) return moving(f);
+    const v = w / lens[2], u = h / lens[2], hold = (x, a, b) => Math.min(b, Math.max(a, x)); lens[0] = m(hold(lens[0], c(bx0) - rx * v, c(bx1) - rx * v), v); lens[1] = m(hold(lens[1], d(by0) - ry * u, d(by1) - ry * u), u); return moving([lens[0], lens[1], v, u]);
   }
   const slack = (s, a, d) => Math.min(1 - .005 - s, Math.max(.005, a + d)), [, dx, dy] = e.aim || [1, 0, 0];
   return [slack(w, .5 - w / 2, dx), slack(h, sa > pa ? (1 - h) * .42 : (1 - h) / 2, dy), w, h];
 }
+function moving(f) { if (!glide) return f; const t = io((performance.now() - glide.t) / GLIDE); if (t >= 1) { glide = null; return f; } const w = glide.f[2] * Math.pow(f[2] / glide.f[2], t), a = Math.abs(f[2] - glide.f[2]) < 1e-6 ? t : (w - glide.f[2]) / (f[2] - glide.f[2]), g = glide.f; return [g[0] + (f[0] - g[0]) * a, g[1] + (f[1] - g[1]) * a, w, w * f[3] / f[2]]; }
 const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3), io = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const stateOf = (e, now) => { const t = now - e.start, city = e.i === 0 ? 1 : 0; return [calm ? 1 : ease(t / (city ? 9000 : PUSH)) * (city ? .8 : (e.aim || [1])[0]) + (e === old ? .9 * io((now - cur.start) / FADE) : 0), calm ? 2 : city ? 1.5 * io((t - 900) / CITYLIT) : .02 + 1.45 * io((t - 180) / LIT), .55, city]; };
 const night = (e, now) => [calm ? .85 : io((now - e.start - 300) / CITYLIT), 1];
@@ -122,7 +127,7 @@ function frame(now) {
   const age = now - cur.start, busy = age < (cur.i === 0 ? 9200 : Math.max(LIT + 400, PUSH)), up = jets && cur.i === 0 && air < jets.S, alive = cur.i === 0 && !calm && !tired && (up || now < liveTo || (FIRE && now < cur.start + 60000));
   tx += (mx - tx) * .09; ty += (my - ty) * .09; const drift = Math.abs(mx - tx) + Math.abs(my - ty) > .0004;
   wob += ((alive || (busy && cur.i === 0) ? 1 : 0) - wob) * .05; if (!alive && wob < .01) wob = 0;
-  if (!busy && !drift && !old && !up && now - (frame.drew || 0) < 30) return kick(); // only the water is moving: 30 pictures a second are plenty
+  if (!busy && !drift && !old && !up && !glide && now - (frame.drew || 0) < 30) return kick(); // only the water is moving: 30 pictures a second are plenty
   // a machine that can't keep up gets a slightly smaller picture, then a still one
   if (frame.last) { const d = now - frame.last; if (d < 200) slow = slow * .85 + (d > (busy || up ? 30 : 48) ? 1 : 0) * .15; if (slow > .7) { if (scale > .6) { scale *= .8; size(); } else if (!busy) tired = true; slow = 0; } }
   const mixv = old ? Math.min(1, age / FADE) : 1, bind = (e, o) => e.tex.forEach((t, j) => { gl.activeTexture(gl.TEXTURE0 + o + j); gl.bindTexture(gl.TEXTURE_2D, t); });
@@ -136,7 +141,7 @@ function frame(now) {
   if (!hero.classList.contains('drawn')) hero.classList.add('drawn');
   if (mixv >= 1) old = null;
   frame.last = busy || alive ? now : 0; frame.drew = now;
-  if (busy || drift || old || alive || wob) kick();
+  if (busy || drift || old || alive || wob || glide) kick();
 }
 function callJets() { if (jetsAsked || !gl) return; jetsAsked = true; const s = el('script'); s.src = hero.dataset.jets + '.js'; s.onload = () => cityJets(gl, hero.dataset.jets + '.webp', pic).then(j => { jets = j; if (cur && cur.i === 0) kick(); }).catch(() => {}); document.head.append(s); }
 function fly(now) {
@@ -157,42 +162,104 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 // where marks may stand: clear of the header, the words, the neighborhoods and the address box
 function room(map) {
   const R = hero.getBoundingClientRect(), S = say.getBoundingClientRect(), slim = W < 900, foot = (slim ? $('#pick') : $('#ask')).getBoundingClientRect().top - R.top;
-  if (map) return slim ? [26, Math.min(S.bottom - R.top + 22, foot - 200), W - 26, foot - 26] : [Math.max(W * .3, 420), 104, rail.getBoundingClientRect().left - R.left - 34, Math.max(foot - 24, 300)];
+  if (map) return slim ? [26, Math.min(S.bottom - R.top + 22, foot - 200), W - 26, foot - 26] : [Math.max(W * .3, 420), 150, rail.getBoundingClientRect().left - R.left - 34, Math.max(foot - 24, 300)];
   // the words themselves, line by line, not the box around them
   const T = []; for (const n of say.querySelectorAll('h1,p,strong,span,a,button')) { if (n.hidden || n.closest('[hidden]') || !n.textContent || n.querySelector('strong,span')) continue; const g = document.createRange(); g.selectNodeContents(n); for (const q of g.getClientRects ? g.getClientRects() : [n.getBoundingClientRect()]) if (q.width) T.push([q.left - R.left - 10, q.top - R.top - 8, q.right - R.left + 10, q.bottom - R.top + 8]); }
   return { T, foot: foot - 14, right: slim ? W - 12 : rail.getBoundingClientRect().left - R.left - 6 };
 }
+// a home just behind the words or the address box stands right beside them
+function beside(x, y, r) { const free = (x, y) => y <= r.foot && !r.T.some(t => x > t[0] && x < t[2] && y > t[1] && y < t[3]); if (free(x, y)) return [x, y]; for (let d = 6; d <= 72; d += 6) for (const [a, b] of [[0, -d], [0, d], [d, 0], [-d, 0]]) if (x + a > 8 && x + a < r.right && free(x + a, y + b) && [1, -1].some(k => [18, 36, 54, 72].every(j => free(x + a, y + b + j * k)))) return [x + a, y + b]; return [x, y]; }
 const clear = (x, y, r) => x >= 12 && x <= r.right && y <= r.foot && y >= 96 && !r.T.some(t => x > t[0] - 8 && x < t[2] + 8 && y > t[1] - 8 && y < t[3] + 8);
 const at = (f, x, y, n, p) => { const z = gl ? near1(n, p) : 1; return [(.5 + (x - .5) / z - f[0]) / f[2] * W, (.52 + (y - .52) / z - f[1]) / f[3] * H]; }; // a point of the picture on the screen
 // a neighborhood is shown with as many of its homes as this screen can hold clear of the words: a gentler push in, or the picture a little to one side
 function aim(e) {
   const v = D.views[e.i]; e.aim = null; if (v.box || !v.pins) return; const r = room(), P = v.pins[shape]; let best = -1, a = null;
-  for (const [p, dx, dy] of aim.t) { e.aim = [p, dx, dy]; const f = fit(e), n = P.filter(q => clear(...at(f, q[1], q[2], q[3], p), r)).length - (1 - p) * .2 - (Math.abs(dx) + Math.abs(dy)) * 2; if (n > best) { best = n; a = e.aim; } }
+  for (const [p, dx, dy] of aim.t) { e.aim = [p, dx, dy]; const f = fit(e), n = P.reduce((n, q) => { const [x, y] = at(f, q[1], q[2], q[3], p); return n + (clear(x, y, r) ? clear(x - 24, y - 62, r) && clear(x + 24, y - 62, r) ? 1 : .95 : 0); }, 0) - (1 - p) * .2 - (Math.abs(dx) + Math.abs(dy)) * 2; if (n > best) { best = n; a = e.aim; } }
   e.aim = a;
 }
-aim.t = []; for (const p of [1, .7, .4, .15, 0]) for (const dx of [0, .04, -.04, .08, -.08, .13, -.13]) for (const dy of [0, .04, -.04, .08, -.08]) aim.t.push([p, dx, dy]);
+aim.t = []; for (const p of [1, .7, .4, .15, 0]) for (const dx of [0, .04, -.04, .08, -.08, .13, -.13]) for (const dy of [0, .04, -.04, .08, -.08, .12, -.12]) aim.t.push([p, dx, dy]);
 const many = (n, w) => n === 1 ? `1 ${w}` : `${n} ${w}s`;
-function place(e) { // sales stand where the homes stand, and homes too close to tell apart share one mark that opens a list
+function place(e) { // every sold home has its own dot where it stands
   pinsEl.textContent = ''; const v = D.views[e.i], map = !!v.box, f = fit(e), R = hero.getBoundingClientRect(), p1 = (e.aim || [1])[0], to = (x, y, n) => at(f, x, y, n, p1);
   const c = v.c && v.c[shape]; const mark = c && shape === 'l' && W >= 900; ring.hidden = !mark; guide.toggleAttribute('hidden', !mark);
   if (mark) { const [x, y] = to(c[0], c[1], c[2]), b = rail.children[e.i], q = b.getBoundingClientRect(), y1 = q.top - R.top + q.height / 2, x1 = q.left - R.left - 6; const s = $('#guide path'); { s.setAttribute('d', `M${x1} ${y1}H${Math.max(x + 30, x1 - 70)}L${x} ${y}`); ring.style.transform = `translate(${x}px,${y}px)`; } }
   if (!v.pins) return;
-  const slim = W < 900, size = n => map ? 11 + 2.1 * Math.sqrt(Math.min(n, 20)) : 15, lift = shape === 'p' ? 34 : 46, r = room(); let g = [];
-  for (const p of v.pins[shape]) { let [x, y] = to(p[1], p[2], p[3]); if (map) { x = Math.min(W - 14, Math.max(14, x)); y = Math.min(r.foot, Math.max(76, y)); } else if (!clear(x, y, r)) continue; g.push({ x, y, k: [p[0]] }); }
-  for (;;) { // join the two nearest marks until every one can be tapped by itself
-    let best = map ? 2 : 0, i1 = -1, j1 = -1; for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) { const d = Math.hypot(g[i].x - g[j].x, g[i].y - g[j].y) - size(g[i].k.length) - size(g[j].k.length); if (d < best) { best = d; i1 = i; j1 = j; } }
-    if (i1 < 0) break; const a = g[i1], b = g[j1], n = a.k.length, m = b.k.length; a.x = (a.x * n + b.x * m) / (n + m); a.y = (a.y * n + b.y * m) / (n + m); a.k = a.k.concat(b.k).sort((q, w) => q - w); g.splice(j1, 1);
+  // every home has its own dot, line and price. Where a small screen can't hold all the prices at once, they come down in turns
+  const slim = W < 900, r = room(), all = []; glide = null;
+  for (const p of v.pins[shape]) { let [x, y] = to(p[1], p[2], p[3]); if (!map) [x, y] = beside(x, y, r); if (map ? lens && !clear(x, y, r) : x < 6 || x > r.right + 6 || y > r.foot || y < 96) continue; all.push({ x, y, k: p[0] }); }
+  const F = map ? (slim ? 12 : 11) : 13, h = map ? (slim ? 21 : 19) : 28, B = { y1: r.foot + 6, x0: 5, x1: slim ? W - 5 : r.right - (map ? 20 : 0), y0: map && slim ? Math.max(80, say.getBoundingClientRect().bottom - R.top - 26) : 80, lift: map ? (slim ? 16 : 11) : shape === 'p' ? 34 : 46, max: map ? 200 : 230, side: map ? 150 : 190, bend: map ? .55 : 1.1 };
+  for (const q of all) { q.t = short(D.sales[q.k].p); q.w = Math.round([...q.t].reduce((n, c) => n + (c === '.' ? .3 : c === 'M' ? .9 : .62), 0) * F + (map ? 10 : 19)); }
+  const tidy = map && slim ? 95 : 150, set = (t, B) => { flags(t, h, B, r.T); return t.every(q => q.c < 1000) ? t.reduce((n, q) => n + q.c, 0) / Math.max(1, t.length) : 1e9; };
+  const full = all.reduce((n, q) => n + (q.w + 4) * (h + 4), 0) / ((B.x1 - B.x0) * (r.foot - B.y0)); let turns = [all]; if (full > (slim && map ? .2 : .42) || set(all, B) > tidy) {
+    const row = q => Math.floor(q.y / 26), P = [...all].sort((a, b) => row(a) - row(b) || (row(a) % 2 ? b.x - a.x : a.x - b.x)); let best = 1e10;
+    for (let n = Math.min(all.length, Math.max(2, Math.floor(full * 4))); n <= Math.min(9, all.length); n++) { const T = Array.from({ length: n }, (_, i) => P.filter((q, j) => j % n === i)), c = T.reduce((m, t) => m > tidy && m >= best ? m : Math.max(m, set(t, B)), 0); if (c < best) { best = c; turns = T; turns.at = T.map(t => t.map(q => [q.dx, q.l])); } if (c <= tidy) break; }
+    turns.forEach((t, i) => t.forEach((q, j) => { [q.dx, q.l] = turns.at[i][j]; }));
   }
-  const lab = [], half = q => q.k.length > 1 ? 34 : 31, hits = (q, l) => { const a = [q.x - half(q) - 5, q.y - l - 34, q.x + half(q) + 5, q.y - l + 4]; return a[0] < 4 || a[2] > r.right + (slim ? 8 : 0) || a[1] < 78 || r.T.some(t => a[0] < t[2] && a[2] > t[0] && a[1] < t[3] && a[3] + l - 4 > t[1]) || lab.some(b => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) || g.some(o => o !== q && o.x > a[0] - 9 && o.x < a[2] + 9 && o.y > a[1] - 9 && o.y < a[3] + 9); };
-  g.sort((a, b) => a.k[0] - b.k[0]);
-  for (const q of g) {
-    const n = q.k.length, s = D.sales[q.k[0]]; let b;
-    if (map) { b = el('button', n > 1 ? 'spot' : 'spot one'); b.style.setProperty('--d', Math.round(2 * size(n)) + 'px'); b.append(el('i', '', n > 1 ? n : '')); }
-    else { const l = [lift, lift + 30, lift - 16, lift + 60].find(l => !hits(q, l)); b = el('button', l ? 'pin' : 'pin dot'); if (l) lab.push([q.x - half(q) - 5, q.y - l - 34, q.x + half(q) + 5, q.y - l + 4]); b.style.setProperty('--h', (l || lift) + 'px'); b.append(el('i'), el('span', '', n > 1 ? many(n, 'sale') : short(s.p))); }
-    b.type = 'button'; b.dataset.k = q.k; b.style.transform = `translate(${q.x}px,${q.y}px)`; b.setAttribute('aria-label', n > 1 ? `${many(n, 'sale')} by the Minchen Team here, see the list` : `${s.a}, sold for ${usd(s.p)} by the Minchen Team`); b.onclick = () => n > 1 ? homes(q.k, b) : sale(q.k[0], b); pinsEl.append(b);
+  hero.classList.toggle('some', !!map && turns.length > 1);
+  turns.forEach((t, n) => t.sort((a, b) => a.x - b.x).forEach((q, j) => {
+    const s = D.sales[q.k], b = el('button', 'pin' + (map ? ' small' : '')), i = el('i'), u = el('u'), t = el('span', '', q.t), c = b.style; b.append(i, u, t);
+    c.left = q.x + 'px'; c.top = q.y + 'px'; c.setProperty('--h', (q.l > 0 ? q.l : q.l - h) + 'px'); c.setProperty('--x', q.dx + 'px'); c.setProperty('--n', Math.hypot(q.l, q.dx) + 'px'); c.setProperty('--a', Math.atan2(q.dx, q.l) + 'rad'); c.setProperty('--t', Math.round(j * Math.min(45, 700 / all.length)) + 'ms'); t.style.width = q.w + 'px';
+    b.type = 'button'; b.dataset.k = q.k; b.dataset.n = n; b.setAttribute('aria-label', `${s.a}, sold for ${usd(s.p)} by the Minchen Team`); b.onclick = e => tap(e, q, all, b); pinsEl.append(b);
+  }));
+  take(turns.length);
+}
+// a tap on a price opens that home. A tap on a dot among others too close to tell apart brings them nearer first
+function tap(e, q, all, b) {
+  if (D.views[want].box && W < 900 && e.detail && e.target.localName !== 'span') { const by = d => all.filter(o => Math.hypot(o.x - q.x, o.y - q.y) < d).map(o => o.k); if (by(17).length > 1) { if (!lens || lens[2] < NEAREST - .01) return zoom(by(46)); return homes(by(17).sort((a, b) => a - b), b); } }
+  sale(q.k, b);
+}
+// the prices of one turn come down, stay long enough to read, and make way for the next
+function take(n, i = 0) {
+  clearTimeout(take.t); const P = [...pinsEl.children]; void pinsEl.offsetWidth; const at = i % n; for (const b of P) b.classList.toggle('up', +b.dataset.n === at);
+  if (n > 1) take.t = setTimeout(function next() { if (!seen || document.hidden || !card.hidden || !panel.hidden || hero.classList.contains('open')) { take.t = setTimeout(next, 600); return; } if (P[0] && P[0].isConnected) take(n, i + 1); }, TURN);
+}
+const TURN = 3200;
+// where each price stands: above its home, as near and as straight as it can be, clear of the other prices, their lines and the words
+function flags(P, h, B, T) { // each line as short and straight as the others allow; P gets dx, l (up, or down below 0) and c, how hard it was to fit
+  const side = (a, b, c, d, e, f) => (c - a) * (f - b) - (d - b) * (e - a);
+  // a place for a price: [dx, l, cost, its left, top, right, bottom, then the box around price and line]
+  const spot = (q, dx, l, c) => { const x = q.x + dx, y = q.y - l, a = x - q.w / 2, b = l > 0 ? y - h : y, d = b + h; return [dx, l, c, a, b, a + q.w, d, Math.min(a, q.x) - 4, Math.min(b, q.y) - 5, Math.max(a + q.w, q.x) + 4, Math.max(d, q.y) + 5]; };
+  const thru = (x, y, dx, l, a0, b0, a1, b1) => { let a = 0, b = 1; for (let k = 0; k < 2; k++) { const p = k ? y : x, d = k ? -l : dx, lo = (k ? b0 : a0) - 1, hi = (k ? b1 : a1) + 1; if (Math.abs(d) < .01) { if (p < lo || p > hi) return false; continue; } const u = (lo - p) / d, v = (hi - p) / d; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } return a < b; };
+  const on = (q, s) => q.x > s[3] - 4 && q.x < s[5] + 4 && q.y > s[4] - 4 && q.y < s[6] + 5;
+  const pair = (q, s, o, t) => {
+    if (s[7] > t[9] || s[9] < t[7] || s[8] > t[10] || s[10] < t[8]) return 0;
+    if (s[3] < t[5] + 2 && s[5] > t[3] - 2 && s[4] < t[6] + 2 && s[6] > t[4] - 2) return 1000;
+    const a = q.x + s[0], b = q.y - s[1], c = o.x + t[0], d = o.y - t[1];
+    return 45 * (on(o, s) + on(q, t) + thru(q.x, q.y, s[0], s[1], t[3], t[4], t[5], t[6]) + thru(o.x, o.y, t[0], t[1], s[3], s[4], s[5], s[6])) + (side(q.x, q.y, a, b, o.x, o.y) * side(q.x, q.y, a, b, c, d) < 0 && side(o.x, o.y, c, d, q.x, q.y) * side(o.x, o.y, c, d, a, b) < 0 ? 24 : 0);
+  };
+  const C = []; for (let l = B.lift - (B.lift > 30 ? 14 : 0); l <= B.max; l += Math.max(6, h / 3.5)) for (let d = 0; d <= B.side; d += d < 28 ? 7 : 14) for (const x of d ? [d, -d] : [0]) C.push([x, l, Math.abs(l - B.lift) * .5 + d * B.bend + (d ? 5 : 0) + Math.max(0, d - 14 - l * 1.6) * 1.5]);
+  // right under the words there is no room above: there the line hangs down
+  for (const [x, l, c] of [...C]) if (l <= 150) C.push([x, -l, c + 60]);
+  C.sort((a, b) => a[2] - b[2]);
+  const order = [...P].sort((a, b) => a.y - b.y || a.x - b.x); for (const q of order) { q.s = null; q.f = q.f || []; q.i = q.i || 0; }
+  // the places on the screen, never on the words nor with a line through them, worked out as far as they are needed
+  const nth = (q, n) => { while (q.f.length <= n && q.i < C.length) { const c = C[q.i++], s = spot(q, c[0], c[1], c[2]); if (s[3] >= B.x0 && s[5] <= B.x1 && s[4] >= B.y0 && s[6] <= B.y1 && !T.some(t => (s[3] < t[2] + 2 && s[5] > t[0] - 2 && s[4] < t[3] + 2 && s[6] > t[1] - 2) || thru(q.x, q.y, s[0], s[1], t[0], t[1], t[2], t[3]))) q.f.push(s); } return q.f[n]; };
+  for (let turn = 0; turn < 8; turn++) {
+    let moved = 0; for (const q of order) {
+      const was = q.s, near = order.filter(o => o !== q && o.s && Math.abs(o.x - q.x) < 2 * B.side + 120); let best = 1e9, to = null;
+      for (let k = 0, s; (s = nth(q, k)) && s[2] < best; k++) { let n = s[2]; for (const o of near) if ((n += pair(q, s, o, o.s)) >= best) break; if (n < best) { best = n; to = s; } }
+      if (!to) { to = spot(q, 0, B.lift, 0); best = 5000; } q.s = to; q.dx = to[0]; q.l = to[1]; q.c = best; if (was !== to) moved++;
+    }
+    if (!moved) break;
   }
 }
-const pinOf = k => [...pinsEl.children].find(b => b.dataset.k.split(',').includes(String(k))), dim = () => pinsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+// ---------- zooming the map of the whole city: a tap among crowded dots, two fingers, or a drag once it is near ----------
+const NEAREST = 9;
+function look(l) { // go there, and put the prices back once the picture stands still
+  const e = cur || look.e, f = fit(e); shut(); clearTimeout(take.t); lens = l; hero.classList.toggle('near', !!l); if (l) sharp(e); pinsEl.textContent = ''; pinsEl.style.transform = ''; glide = { f, t: performance.now() }; fit(e); if (gl) kick(); else { glide = null; lay(e); }
+  clearTimeout(look.t); look.t = setTimeout(() => { if (want === e.i) place(e); }, gl ? GLIDE + 40 : 0);
+}
+function zoom(ks) {
+  const e = cur || look.e, v = D.views[e.i], P = v.pins[shape].filter(p => ks.includes(p[0])).map(p => { const z = gl ? near1(p[3]) : 1; return [.5 + (p[1] - .5) / z, .52 + (p[2] - .52) / z]; }), X = P.map(p => p[0]), Y = P.map(p => p[1]), mid = a => (Math.min(...a) + Math.max(...a)) / 2, span = a => Math.max(...a) - Math.min(...a);
+  const now = lens ? lens[2] : 1;
+  const w = fit.all[2], h = fit.all[3], top = W < 900 ? 130 : 110, foot = room().foot, k = Math.min(NEAREST, Math.max(now * 1.7, Math.min((W < 900 ? W - 110 : W * .5) * w / W / Math.max(1e-6, span(X)), (foot - top - 90) * h / H / Math.max(1e-6, span(Y)))));
+  const l = W < 900 ? 0 : W * .3; look([mid(X) - (l + W) / 2 / W * w / k, mid(Y) - ((top + foot) / 2 + 24) / H * h / k, k]);
+}
+function sharp(e) { // near, the phone's map needs a finer picture: fetched the first time only
+  if (!gl || e.fine || shape !== 'p' || !hero.dataset.fine || (navigator.connection || {}).saveData) return; e.fine = true;
+  Promise.all(['a', 'b'].map(x => pic(`${DIR}p/${D.views[e.i].s}-fine-${x}.webp`))).then(async p => { if (!e.tex || lost || Math.max(p[0].height, p[0].naturalHeight || 0) > gl.getParameter(gl.MAX_TEXTURE_SIZE)) return; const n = { p: [p[0]] }, m = { p: [p[1]] }; await upload(n); await upload(m); if (!n.tex || !m.tex || !e.tex) return; gl.deleteTexture(e.tex[0]); gl.deleteTexture(e.tex[1]); e.tex[0] = n.tex[0]; e.tex[1] = m.tex[0]; kick(); }).catch(() => {});
+}
+const pinOf = k => [...pinsEl.children].find(b => b.dataset.k === String(k)), dim = () => pinsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
 let from = null; // what opened the panel, so closing it goes back there
 const shut = back => { card.hidden = panel.hidden = true; hero.classList.remove('listing', 'facts'); dim(); if (back) back.focus({ preventScroll: true }); };
 function sale(k, b) {
@@ -229,21 +296,23 @@ const lohi = (a => [Math.min(...a), Math.max(...a)])(D.views.filter(v => v.info)
 function words(i) {
   const v = D.views[i]; say.classList.toggle('start', i === 0); hero.classList.toggle('at', i > 0); $('#name').textContent = v.h || v.n; $('#name').classList.toggle('long', v.n.length > 13);
   $('#intro').textContent = v.t || ''; const n = $('#sold'); n.textContent = ''; 
-  const c = (v.ids || []).length; if (v.box) n.append(el('span', '', v.sum)); else if (c) n.append(el('strong', '', `${many(c, 'home')} sold here`), el('span', '', `by the Minchen Team${c > 1 ? ', up to' : ' for'} ${usd(D.sales[v.ids[0]].p)}`));
+  const c = (v.ids || []).length; if (v.box) n.append(el('span', '', v.sum), el('span', 'tip', 'Pinch or tap to zoom in')); else if (c) n.append(el('strong', '', `${many(c, 'home')} sold here`), el('span', '', `by the Minchen Team${c > 1 ? ', up to' : ' for'} ${usd(D.sales[v.ids[0]].p)}`));
   const a = $('#all'); a.hidden = i && !c; a.textContent = !i ? `See all ${D.sales.length} homes on the map` : v.box ? 'See the full list' : c === 1 ? 'See the home' : c === 2 ? 'See both' : `See all ${c}`;
-  $('#facts').hidden = !v.info; const g = $('#more'); g.hidden = !v.g; if (v.g) { const t = `${v.gn || v.n} guide`; g.href = v.g; g.textContent = W < 560 ? 'Guide' : t.length > 20 ? 'Neighborhood guide' : t; g.setAttribute('aria-label', t); }
+  // the neighborhood's own page holds its schools and weather; one without a page yet opens the same facts here
+  const g = $('#more'); g.hidden = !v.g; $('#facts').hidden = !v.info || !!v.g; if (v.g) { g.href = v.g; g.setAttribute('aria-label', `More neighborhood information: ${v.gn || v.n}`); }
   $('#go').textContent = i && !v.box ? 'What would mine bring?' : 'Get my free valuation'; $('#address').placeholder = i && !v.box && v.n.length < 15 && W > 480 ? `Your ${v.n} address` : W < 480 ? 'Your address' : 'Your home\'s address';
   $('#list').firstChild.textContent = i ? v.r || v.n : 'Pick a neighborhood'; [...rail.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
 }
 const put = (e, k) => { place(e); const b = k !== undefined && !card.hidden && pinOf(k); if (b) b.classList.add('on'); };
 async function show(i, first, k) { // k: a home to point out once its neighborhood is up
-  let shown = false; want = i; shut(); words(i); pinsEl.textContent = ''; if (k !== undefined) sale(k); ring.hidden = true; guide.toggleAttribute('hidden', true); hero.classList.add('wait');
+  let shown = false; want = i; lens = glide = null; hero.classList.remove('near', 'some'); hero.classList.toggle('map', !!D.views[i].box); clearTimeout(look.t); pinsEl.style.transform = ''; shut(); words(i); pinsEl.textContent = ''; if (k !== undefined) sale(k); ring.hidden = true; guide.toggleAttribute('hidden', true); hero.classList.add('wait');
   if (!gl) return still(i, k); clearTimeout(show.t); show.t = setTimeout(() => { if (hero.classList.contains('wait')) hero.classList.add('late'); }, 350);
   try { const e = load(i); await e.ready; if (want !== i || e.shape !== shape) return; if (lost) return; shown = true; await upload(e); if (want !== i || !e.tex || e.shape !== shape) return; hero.classList.remove('wait', 'late'); aim(e); if (cur !== e) { old = first ? null : cur; cur = e; } e.start = performance.now(); frame.last = 0; liveTo = i ? 0 : e.start + 26000; kick(); setTimeout(() => { if (want === i && cur === e) put(e, k); }, calm ? 0 : first ? 1500 : 1100); if (i) soon(i); }
   catch (x) { hero.classList.remove('wait', 'late'); if (want === i && shown) { gl = null; still(i); } }
 }
 // without WebGL: the same pictures, laid over each other by the browser
-function still(i, k) { const s = $('#still'), b = `${DIR}${shape}/${D.views[i].s}-`; hero.classList.remove('wait', 'late'); s.style.backgroundImage = `url(${b}b.webp),url(${b}a.webp)`; s.hidden = false; const m = new Image(); m.onload = () => { if (want !== i) return; const e = { i, w: m.naturalWidth, h: m.naturalHeight }; aim(e); const f = fit(e); s.style.backgroundSize = `${W / f[2]}px ${H / f[3]}px`; s.style.backgroundPosition = `${-f[0] / f[2] * W}px ${-f[1] / f[3] * H}px`; put(e, k); }; m.src = b + 'a.webp'; }
+function still(i, k) { const s = $('#still'), b = `${DIR}${shape}/${D.views[i].s}-`; hero.classList.remove('wait', 'late'); s.style.backgroundImage = `url(${b}b.webp),url(${b}a.webp)`; s.hidden = false; const m = new Image(); m.onload = () => { if (want !== i) return; const e = look.e = { i, w: m.naturalWidth, h: m.naturalHeight }; aim(e); lay(e); put(e, k); }; m.src = b + 'a.webp'; }
+function lay(e) { const s = $('#still').style, f = fit(e); s.backgroundSize = `${W / f[2]}px ${H / f[3]}px`; s.backgroundPosition = `${-f[0] / f[2] * W}px ${-f[1] / f[3] * H}px`; }
 
 // on phones the arrows and a swipe go to the next neighborhood, so the next one is fetched ahead
 const thrifty = (navigator.connection || {}).saveData, soon = i => { if (shape === 'p' && gl && !thrifty) setTimeout(() => { if (want === i) load(i % (D.views.length - 1) + 1); }, 1200); };
@@ -252,13 +321,26 @@ const step = d => { const n = D.views.length; show((want + d + n) % n); };
 rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const was = hero.classList.contains('open'); sheet(false); show([...rail.children].indexOf(b)); if (was) $('#list').focus({ preventScroll: true }); } });
 $('#list').onclick = () => sheet(!hero.classList.contains('open')); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 hero.addEventListener('click', e => { if (hero.classList.contains('open') && !e.target.closest('#rail,#pick')) sheet(false); });
-$('#facts').onclick = facts; $('#all').onclick = () => want ? homes(D.views[want].ids) : show(1);
+$('#facts').onclick = facts; $('#wide').onclick = () => { look(null); $('#all').focus({ preventScroll: true }); }; $('#all').onclick = () => want ? homes(D.views[want].ids) : show(1);
 const mnav = document.querySelector('.mnav'); if (mnav) mnav.addEventListener('toggle', () => { if (mnav.open) hero.classList.remove('open'), $('#list').setAttribute('aria-expanded', false); });
-{ let x0 = 0, y0 = 0, on = false; hero.addEventListener('touchstart', e => { on = e.touches.length === 1 && !e.target.closest('#rail,#ask,#sale,#homes'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rouse(8000); }, { passive: true }); hero.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1); }, { passive: true }); }
+{ let x0 = 0, y0 = 0, on = false; hero.addEventListener('touchstart', e => { on = e.touches.length === 1 && !lens && !e.target.closest('#rail,#ask,#sale,#homes'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rouse(8000); }, { passive: true }); hero.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1); }, { passive: true }); }
+{ // two fingers on the map of the whole city bring it nearer; once it is near, one finger moves it. At its edge the page scrolls as always
+  let g = null; const map = e => hero.classList.contains('map') && (gl ? cur && cur.i === want : look.e) && !e.target.closest('#rail,.c-foot,#sale,#homes,.mnav'), mid = t => [(t[0].clientX + t[t.length - 1].clientX) / 2, (t[0].clientY + t[t.length - 1].clientY) / 2 - hero.getBoundingClientRect().top], gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  hero.addEventListener('touchstart', e => { const t = e.touches; if (!map(e) || t.length > 2 || (t.length === 1 && !lens)) { g = null; return; } const f = fit(cur || look.e); glide = null; g = { n: t.length, m: mid(t), d: t.length > 1 ? gap(t) : 0, f, k: lens ? lens[2] : 1 }; if (g.n > 1) e.preventDefault(); }, { passive: false });
+  hero.addEventListener('touchmove', e => {
+    const t = e.touches; if (!g || t.length !== g.n) return; const m = mid(t), E = cur || look.e, first = !g.on; if (first && g.n === 1 && Math.hypot(m[0] - g.m[0], m[1] - g.m[1]) < 6) return;
+    const k = g.n > 1 ? Math.min(NEAREST, Math.max(1, g.k * gap(t) / g.d)) : g.k, w = fit.all[2] / k, h = fit.all[3] / k, x = g.f[0] + g.m[0] / W * g.f[2], y = g.f[1] + g.m[1] / H * g.f[3], old = lens;
+    lens = [x - m[0] / W * w, y - m[1] / H * h, k]; const f = fit(E); if (first && g.n === 1 && Math.abs(f[1] - g.f[1]) < 1e-5 && Math.abs(m[1] - g.m[1]) > Math.abs(m[0] - g.m[0])) { lens = old; g = null; return; }
+    if (e.cancelable) e.preventDefault(); if (first) { g.on = true; shut(); hero.classList.add('near'); sharp(E); clearTimeout(look.t); if (g.n > 1) pinsEl.textContent = ''; }
+    if (g.n === 1) pinsEl.style.transform = `translate(${(g.f[0] - f[0]) / f[2] * W}px,${(g.f[1] - f[1]) / f[3] * H}px)`; if (gl) kick(); else lay(E);
+  }, { passive: false });
+  const done = e => { if (!g || !g.on) { g = null; return; } g = null; const E = cur || look.e; if (lens && lens[2] < 1.12) { look(null); return; } if (e.touches.length) pinsEl.textContent = ''; pinsEl.style.transform = ''; place(E); };
+  hero.addEventListener('touchend', done); hero.addEventListener('touchcancel', done); hero.addEventListener('gesturestart', e => { if (map(e)) e.preventDefault(); });
+}
 if (hover) { let h; rail.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(h); if (b && gl) h = setTimeout(() => load([...rail.children].indexOf(b)), 90); }); hero.addEventListener('pointermove', e => { if (calm || !cur) return; const r = hero.getBoundingClientRect(); mx = e.clientX / W - .5; my = (e.clientY - r.top) / H - .5; rouse(9000); kick(); }); }
-hero.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } if (!panel.hidden || !card.hidden) { shut(pinsEl.querySelector('.on') || (hero.classList.contains('facts') ? from : $('#all'))); return; } } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
+hero.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } if (lens && panel.hidden && card.hidden) { $('#wide').click(); return; } if (!panel.hidden || !card.hidden) { shut(pinsEl.querySelector('.on') || (hero.classList.contains('facts') ? from : $('#all'))); return; } } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
 new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { rouse(9000); kick(); } }).observe(hero);
-let rs; const resized = () => { clearTimeout(rs); rs = setTimeout(() => { const w = W, h = H, r = hero.getBoundingClientRect(); if (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1) return; if (size()) return show(want, true); if (cur) { shut(); aim(cur); kick(); place(cur); } }, 120); };
+let rs; const resized = () => { clearTimeout(rs); rs = setTimeout(() => { const w = W, h = H, r = hero.getBoundingClientRect(); if (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1) return; if (size()) return show(want, true); if (cur) { lens = glide = null; hero.classList.remove('near'); shut(); aim(cur); kick(); place(cur); } }, 120); };
 addEventListener('resize', resized); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (jets) jets.lost(); hero.classList.remove('drawn'); });
 cv.addEventListener('webglcontextrestored', () => { lost = false; for (const e of cache.values()) e.tex = null; try { setup(); size(); show(want, true); } catch (x) { gl = null; still(want); } });

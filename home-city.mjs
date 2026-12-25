@@ -34,9 +34,9 @@ export default function cityHome(x) {
   return `${head({ title: cfg.title, description: cfg.metaDescription || cfg.description, pathName: '/', jsonld, extra }).replace('content="#101312"', 'content="#0b1531"')}
 <body class="home city">${PREVIEW ? x.seasonScript.replace('location.search.match', "(location.search+location.hash.replace('#','?season=')).match") : x.seasonScript}${nav('/')}
 <main id="content" tabindex="-1">
-<section class="c-hero" id="city" data-dir="${DIR}" data-jets="${base}city-jets" data-sales="${base}sales/thumbs/" aria-label="San Francisco by neighborhood">
+<section class="c-hero" id="city" data-dir="${DIR}" data-jets="${base}city-jets" data-fine="1" data-sales="${base}sales/thumbs/" aria-label="San Francisco by neighborhood">
 <div id="still" hidden></div><canvas id="view" aria-hidden="true"></canvas><div class="c-shade"></div>
-<div id="say" class="start" aria-live="polite">${x.seasonNote.replace('=t;', "=t.replace('Ghirardelli Square','San Francisco');")}<h1 id="name">${esc(views[0].h)}</h1><p id="intro">${esc(views[0].t)}</p><p id="sold"></p><p class="c-more"><button type="button" id="all">See all ${sfSales.length} homes on the map</button><button type="button" id="facts" hidden>Schools and weather</button><a id="more" hidden href="/neighborhoods/"></a></p></div>
+<div id="say" class="start" aria-live="polite">${x.seasonNote.replace('=t;', "=t.replace('Ghirardelli Square','San Francisco');")}<h1 id="name">${esc(views[0].h)}</h1><p id="intro">${esc(views[0].t)}</p><p id="sold"></p><p class="c-more"><button type="button" id="all">See all ${sfSales.length} homes on the map</button><button type="button" id="wide">Whole city</button><a id="more" class="info" hidden href="/neighborhoods/">More neighborhood information</a><button type="button" id="facts" class="info" hidden>More neighborhood information</button></p></div>
 <svg id="guide" aria-hidden="true" hidden><path d="" fill="none" stroke="#fff" stroke-opacity=".7"/></svg><div id="ring" hidden></div><div id="pins"></div>
 <div id="rail" role="group" aria-label="Choose your neighborhood">${rail}</div>
 <div id="sale" role="status" hidden></div><div id="homes" role="region" aria-label="Homes sold by the Minchen Team" hidden></div>

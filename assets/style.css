@@ -461,3 +461,20 @@ img{max-width:100%!important;break-inside:avoid}
 }
 
 .view[data-view=wheel]{height:65vh;height:65svh}
+/* schools and weather on the neighborhood guides */
+.hood-facts{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 2.4rem;margin:2rem 0 2.4rem;padding:1.3rem 1.4rem 1.1rem;border:1px solid var(--line);border-radius:4px;background:rgba(255,255,255,.035)}
+.hood-facts h2{margin:0 0 .6rem;font-size:1.5rem}
+.hood-facts table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.35}
+.hood-facts th,.hood-facts td{padding:.5rem .5rem .5rem 0;text-align:left;font-weight:400;border-top:1px solid var(--line);vertical-align:top}
+.hood-facts thead th{border:0;padding:0 .5rem .35rem 0;font-size:.82rem;color:var(--muted)}
+.hood-facts small{display:block;color:var(--muted);font-size:.82rem}
+.hood-facts td{white-space:nowrap}
+.hood-facts td[colspan]{white-space:normal}
+.hood-facts i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.45rem;border:1px solid rgba(255,255,255,.75)}
+.hood-facts .Red{background:#d43c3c}.hood-facts .Orange{background:#ee8a2e}.hood-facts .Yellow{background:#f0cf3a}.hood-facts .Green{background:#3f9e57}.hood-facts .Blue{background:#3f7fe0}
+.hood-facts dl{margin:0;font-size:.95rem;line-height:1.35}
+.hood-facts dl div{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line)}
+.hood-facts dt{color:var(--muted)}.hood-facts dd{margin:0;text-align:right}
+.hood-facts p{margin:.7rem 0 0;font-size:.86rem;line-height:1.5;color:var(--muted)}
+.hood-facts .src{grid-column:1/-1;font-size:.78rem;border-top:1px solid var(--line);padding-top:.7rem;margin-top:1rem}
+@media(max-width:700px){.hood-facts{grid-template-columns:1fr;gap:1.5rem 0;padding:1.1rem 1rem}}
