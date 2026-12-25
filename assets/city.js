@@ -193,7 +193,8 @@ function place(e) { // sales stand where the homes stand, and homes too close to
   }
 }
 const pinOf = k => [...pinsEl.children].find(b => b.dataset.k.split(',').includes(String(k))), dim = () => pinsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
-const shut = back => { card.hidden = panel.hidden = true; hero.classList.remove('listing'); dim(); if (back) back.focus({ preventScroll: true }); };
+let from = null; // what opened the panel, so closing it goes back there
+const shut = back => { card.hidden = panel.hidden = true; hero.classList.remove('listing', 'facts'); dim(); if (back) back.focus({ preventScroll: true }); };
 function sale(k, b) {
   const s = D.sales[k]; shut(); if (b) b.classList.add('on'); card.textContent = '';
   if (s.t) { const i = el('img'); i.src = `${SALE}${s.t}.jpg`; i.alt = ''; i.width = 480; i.height = 320; card.append(i); }
@@ -201,17 +202,36 @@ function sale(k, b) {
 }
 // a list of homes: a mark that stands for several, or everything sold in this view
 function homes(ks, b) {
-  shut(); if (b) b.classList.add('on'); const v = D.views[want], every = ks.length === (v.ids || []).length, h = el('h2', '', every ? (v.box ? `${ks.length} San Francisco homes sold` : `${many(ks.length, 'home')} sold in ${v.n}`) : `${many(ks.length, 'sale')} here`), x = el('button', 'x', 'Close'), u = el('ul');
+  shut(); from = b; panel.setAttribute('aria-label', 'Homes sold by the Minchen Team'); if (b) b.classList.add('on'); const v = D.views[want], every = ks.length === (v.ids || []).length, h = el('h2', '', every ? (v.box ? `${ks.length} San Francisco homes sold` : `${many(ks.length, 'home')} sold in ${v.n}`) : `${many(ks.length, 'sale')} here`), x = el('button', 'x', 'Close'), u = el('ul');
   x.type = 'button'; x.onclick = () => shut(b || $('#all')); h.tabIndex = -1;
   for (const k of ks) { const s = D.sales[k], li = el('li'), o = el('button'), t = el('span', 't'); o.type = 'button'; if (s.t) { const i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.width = 480; i.height = 320; i.alt = ''; i.src = `${SALE}${s.t}.jpg`; t.append(i); } const d = el('span', 'd'); d.append(el('strong', '', usd(s.p)), el('span', '', s.a)); if (v.box) d.append(el('small', '', D.views[s.v].n)); o.append(t, d); o.onclick = () => { if (v.box) show(s.v, false, k); else sale(k, pinOf(k)); }; li.append(o); u.append(li); }
   panel.textContent = ''; const top = el('div', 'h'); top.append(h, x); panel.append(top, el('p', '', 'Sold by the Minchen Team at Compass'), u); panel.hidden = false; panel.scrollTop = 0; hero.classList.add('listing'); h.focus({ preventScroll: true });
 }
+// the public schools closest to the middle of a neighborhood, and its weather: the same facts, in the same order, everywhere
+const out = (href, x) => { const a = el('a', '', x); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+function facts() {
+  const v = D.views[want], f = v.info; if (!f) return; shut(); from = $('#facts'); panel.setAttribute('aria-label', `Schools and weather in ${v.n}`); panel.textContent = '';
+  const top = el('div', 'h'), h = el('h2', '', 'Schools and weather'), x = el('button', 'x', 'Close'), p = (c, ...n) => { const e = el('p', c); e.append(...n); return e; }; h.tabIndex = -1; x.type = 'button'; x.onclick = () => shut(from); top.append(h, x);
+  const u = el('ul', 'sch'); for (const [n, code, mi, gr, e, m] of f.schools) {
+    const li = el('li'), t = p('n', e ? out(`https://www.caschooldashboard.org/reports/3868478${code}/2026`, n) : el('b', '', n), el('small', '', `${gr}, ${mi < .1 ? 'under 0.1' : mi} mi`)), r = p('r');
+    if (e) for (const [s, c] of [['English', e], ['Math', m]]) { const q = el('span', '', `${s}: ${c}`); q.prepend(el('i', c)); r.append(q); } else r.append('Opened in August 2026, so no state rating yet');
+    li.append(t, r); u.append(li);
+  }
+  const w = el('dl'), row = (a, b) => { const d = el('div'); d.append(el('dt', '', a), el('dd', '', b)); w.append(d); };
+  row('Average summer high (Jun-Aug)', `${f.hi[0]}\u00b0F`); row('Average fall high (Sep-Oct)', `${f.hi[1]}\u00b0F`); row('Winter high / low (Dec-Feb)', `${f.hi[2]}\u00b0F / ${f.lo}\u00b0F`); row('Summer fog (Jun-Sep)', `about ${f.fog} hours a day`);
+  panel.append(top, p('', v.n), el('h3', '', 'Closest public elementary schools'), p('', 'State ratings for 2026. The colors run from red (lowest) through orange, yellow and green to blue (highest), and count both this year\u2019s test results and the change from last year.'), u,
+    p('note', 'Living nearby doesn\u2019t guarantee a seat. San Francisco Unified gives a tiebreaker at one school by address, and K-8 and language immersion schools have no attendance area. The district plans to move to neighborhood-based assignment for fall 2028. ', out('https://www.sfusd.edu/schools/enroll/apply', 'How enrollment works')),
+    el('h3', '', 'Microclimate'), w, p('', `Across the neighborhoods on this map, summer fog runs from about ${lohi[0]} to ${lohi[1]} hours a day, counting low cloud, day and night. In general, summer afternoons are windier, when the sea breeze comes in, and hills shelter some blocks and not others. I haven\u2019t found measured wind averages by neighborhood, so visit a home in the afternoon and feel it for yourself.`),
+    p('src', 'The three schools are the closest to the middle of the neighborhood in a straight line, chosen the same way everywhere. Charter and private schools aren\u2019t included. Ratings: ', out('https://www.caschooldashboard.org/reports/38684780000000/2026', 'California School Dashboard'), ', California Department of Education, released October 2026. Temperatures: 1991-2020 averages, ', out('https://prism.oregonstate.edu', 'PRISM Group, Oregon State University, prism.oregonstate.edu'), ', accessed December 24, 2026. Fog: June to September 1999-2009, read from a map by the ', out('https://www.usgs.gov/media/images/fog-and-low-cloud-cover-flcc-map-san-francisco-bay-area', 'U.S. Geological Survey'), '. A single block can differ.'));
+  panel.hidden = false; panel.scrollTop = 0; hero.classList.add('listing', 'facts'); h.focus({ preventScroll: true });
+}
+const lohi = (a => [Math.min(...a), Math.max(...a)])(D.views.filter(v => v.info).map(v => v.info.fog));
 function words(i) {
   const v = D.views[i]; say.classList.toggle('start', i === 0); hero.classList.toggle('at', i > 0); $('#name').textContent = v.h || v.n; $('#name').classList.toggle('long', v.n.length > 13);
   $('#intro').textContent = v.t || ''; const n = $('#sold'); n.textContent = ''; 
   const c = (v.ids || []).length; if (v.box) n.append(el('span', '', v.sum)); else if (c) n.append(el('strong', '', `${many(c, 'home')} sold here`), el('span', '', `by the Minchen Team${c > 1 ? ', up to' : ' for'} ${usd(D.sales[v.ids[0]].p)}`));
   const a = $('#all'); a.hidden = i && !c; a.textContent = !i ? `See all ${D.sales.length} homes on the map` : v.box ? 'See the full list' : c === 1 ? 'See the home' : c === 2 ? 'See both' : `See all ${c}`;
-  const g = $('#more'); g.hidden = !v.g; if (v.g) { g.href = v.g; g.textContent = `${v.gn || v.n} guide`; }
+  $('#facts').hidden = !v.info; const g = $('#more'); g.hidden = !v.g; if (v.g) { const t = `${v.gn || v.n} guide`; g.href = v.g; g.textContent = W < 560 ? 'Guide' : t.length > 20 ? 'Neighborhood guide' : t; g.setAttribute('aria-label', t); }
   $('#go').textContent = i && !v.box ? 'What would mine bring?' : 'Get my free valuation'; $('#address').placeholder = i && !v.box && v.n.length < 15 && W > 480 ? `Your ${v.n} address` : W < 480 ? 'Your address' : 'Your home\'s address';
   $('#list').firstChild.textContent = i ? v.r || v.n : 'Pick a neighborhood'; [...rail.children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
 }
@@ -232,11 +252,11 @@ const step = d => { const n = D.views.length; show((want + d + n) % n); };
 rail.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const was = hero.classList.contains('open'); sheet(false); show([...rail.children].indexOf(b)); if (was) $('#list').focus({ preventScroll: true }); } });
 $('#list').onclick = () => sheet(!hero.classList.contains('open')); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 hero.addEventListener('click', e => { if (hero.classList.contains('open') && !e.target.closest('#rail,#pick')) sheet(false); });
-$('#all').onclick = () => want ? homes(D.views[want].ids) : show(1);
+$('#facts').onclick = facts; $('#all').onclick = () => want ? homes(D.views[want].ids) : show(1);
 const mnav = document.querySelector('.mnav'); if (mnav) mnav.addEventListener('toggle', () => { if (mnav.open) hero.classList.remove('open'), $('#list').setAttribute('aria-expanded', false); });
 { let x0 = 0, y0 = 0, on = false; hero.addEventListener('touchstart', e => { on = e.touches.length === 1 && !e.target.closest('#rail,#ask,#sale,#homes'); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; rouse(8000); }, { passive: true }); hero.addEventListener('touchend', e => { if (!on) return; on = false; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.8) step(dx < 0 ? 1 : -1); }, { passive: true }); }
 if (hover) { let h; rail.addEventListener('pointerover', e => { const b = e.target.closest('button'); clearTimeout(h); if (b && gl) h = setTimeout(() => load([...rail.children].indexOf(b)), 90); }); hero.addEventListener('pointermove', e => { if (calm || !cur) return; const r = hero.getBoundingClientRect(); mx = e.clientX / W - .5; my = (e.clientY - r.top) / H - .5; rouse(9000); kick(); }); }
-hero.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } if (!panel.hidden || !card.hidden) { shut(pinsEl.querySelector('.on') || $('#all')); return; } } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
+hero.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hero.classList.contains('open')) { sheet(false); $('#list').focus(); return; } if (!panel.hidden || !card.hidden) { shut(pinsEl.querySelector('.on') || (hero.classList.contains('facts') ? from : $('#all'))); return; } } const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d || !e.target.closest('#rail')) return; e.preventDefault(); const n = (want + d + D.views.length) % D.views.length; rail.children[n].focus({ preventScroll: true }); show(n); });
 new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { rouse(9000); kick(); } }).observe(hero);
 let rs; const resized = () => { clearTimeout(rs); rs = setTimeout(() => { const w = W, h = H, r = hero.getBoundingClientRect(); if (Math.abs(r.width - w) < 1 && Math.abs(r.height - h) < 1) return; if (size()) return show(want, true); if (cur) { shut(); aim(cur); kick(); place(cur); } }, 120); };
 addEventListener('resize', resized); document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });

@@ -29,11 +29,11 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 #sold strong{display:block;font:500 1.75rem/1.15 var(--serif);color:var(--lamp);font-variant-numeric:lining-nums}
 #sold:empty{display:none}
 .c-more{display:flex;flex-wrap:wrap;gap:0 1.6rem;margin:.6rem 0 0}
-.city #more,#all{display:inline-block;margin:0;border:0;background:none;cursor:pointer;font-family:inherit;line-height:1.5;text-decoration:underline;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
+.city #more,#all,#facts{display:inline-block;margin:0;border:0;background:none;cursor:pointer;font-family:inherit;line-height:1.5;text-decoration:underline;padding:.6rem 0;color:var(--ink);font-size:.94rem;text-underline-offset:.35em;text-decoration-thickness:1px;text-shadow:0 1px 14px rgba(5,10,30,.85)}
 #say .season-note{margin:0 0 1rem}
 #say:not(.start) .season-note{display:none}
 #all{color:var(--lamp);font-weight:600}
-#all:hover{color:#fff}
+#all:hover,#facts:hover{color:#fff}
 #say.start .c-more{margin-top:.9rem}
 /* the scale of neighborhoods, from the bay to the south */
 #rail{position:absolute;z-index:4;right:clamp(.7rem,2vw,1.8rem);top:51%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end}
@@ -83,6 +83,26 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
 #homes .d>*{display:block;line-height:1.35;font-size:.9rem}
 #homes .d strong{font:500 1.22rem/1.15 var(--serif);font-variant-numeric:lining-nums}
 #homes .d small{color:var(--soft);font-size:.8rem}
+/* schools and weather */
+.city #homes h3{font:600 1rem/1.3 var(--sans);text-transform:none;letter-spacing:0;color:var(--lamp);margin:1.1rem 0 .35rem}
+.facts #homes{padding-bottom:1.1rem;line-height:1.5}
+.facts #homes a{color:var(--ink);text-underline-offset:.25em;text-decoration-thickness:1px}
+.facts #homes a:hover{color:var(--lamp)}
+#homes .sch{margin:.7rem 0 .8rem;border-bottom:1px solid rgba(255,255,255,.14)}
+#homes .sch li{padding:.35rem 0 .6rem}
+#homes .n{display:flex;justify-content:space-between;align-items:baseline;gap:.9rem;margin:0;font-size:1rem;color:var(--ink)}
+#homes .n a{padding:.35rem 0}
+#homes .n small{flex:none;color:var(--soft);font-size:.82rem}
+#homes .r{display:flex;gap:1.4rem;margin:0;color:var(--ink);font-size:.9rem}
+#homes .r span{display:inline-flex;align-items:center;gap:.45rem;white-space:nowrap}
+#homes .r i{flex:none;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.75)}
+#homes i.Red{background:#d43c3c}#homes i.Orange{background:#ee8a2e}#homes i.Yellow{background:#f0cf3a}#homes i.Green{background:#3f9e57}#homes i.Blue{background:#3f7fe0}
+#homes dl{margin:.4rem 0 .8rem}
+#homes dl div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.5rem 0;border-top:1px solid rgba(255,255,255,.14)}
+#homes dl div:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+#homes dt{font-size:.9rem;color:var(--soft)}
+#homes dd{margin:0;font-weight:600;font-size:.95rem;white-space:nowrap;font-variant-numeric:lining-nums}
+#homes .src{margin:.9rem 0 0;font-size:.78rem}
 .listing #say,.listing #ring{visibility:hidden}
 #sale{position:absolute;z-index:6;left:clamp(1.25rem,5vw,4rem);bottom:9rem;width:min(25rem,calc(100vw - 2.5rem));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem;align-items:center;background:rgba(8,15,38,.95);border:1px solid var(--rule);border-radius:3px;padding:.8rem;animation:c-in .35s}
 #sale img{width:132px;height:88px;object-fit:cover;border-radius:2px}
@@ -123,7 +143,8 @@ body.city{--deep:#0b1531;--deeper:#070d20;--soft:#c3cbe0;--lamp:#ffd08a;--rule:r
  #sale{bottom:calc(var(--foot,170px) + 10px)}
  #homes{left:clamp(1.25rem,5vw,4rem);right:clamp(1.25rem,5vw,4rem);width:auto;top:max(5rem,34%);bottom:calc(var(--foot,170px) + 8px);animation-name:c-up2}
  @keyframes c-up2{from{opacity:0;transform:translateY(24px)}}
- .listing #say{visibility:visible}
+ .listing:not(.facts) #say{visibility:visible}
+ .facts #homes{top:5rem}
  .at #intro{display:none}
  .c-shade{background:linear-gradient(180deg,rgba(7,12,34,.62),rgba(7,12,34,.34) 28%,rgba(7,12,34,0) 46%),linear-gradient(0deg,rgba(5,9,24,.94),rgba(5,9,24,.6) 22%,rgba(5,9,24,0) 42%)}
 }
